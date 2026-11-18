@@ -1,6 +1,6 @@
 # Handoff: Avalon (Codegeist 2026), after the TWG spike and the engine
 
-Written 18 Nov 2026, ~15:30 UTC. Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
+Written 18 Nov 2026, updated 19:00 UTC. Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
 
 ## 1. Goal and constraints (unchanged)
 
@@ -90,48 +90,73 @@ cd ~/Avalon/spike && forge deploy -e development --non-interactive < /dev/null
 forge logs -e development -n 300 -s 1h < /dev/null > logs/dev-run-N.txt
 ```
 
-## 5. Open items and blockers (need Ebuka, in the browser)
+## 5. Status at end of session (18 Nov 2026, 19:00 UTC)
 
-**Update, 18 Nov later:**
+### Confirmed (tested)
 
-- Sharing link (Jira) obtained.
-- The production install from the link on a **second site** (a fresh free Jira site, second account) works. SCRUM-5 returned 3 PRs, 6 reviewer statuses and 1 deployment through TWG in 7 s. Items 2 and 3 below are **done**.
-- The Confluence install was removed.
-- Seeder fixes from this test: it pads missing users with synthetic `avalon-demo-*` identities (fresh sites have one user), and it falls back to the first project when the typed key is missing. Carry both into the real seeder.
-- The first agent test went to the default Rovo agent (`assests/fp.png`), so item 1 is still open: pick "Avalon Spike" in the agent picker.
+| # | Fact | Evidence |
+| --- | --- | --- |
+| 1 | App-submitted PRs (with reviewer `approvalStatus`) and production deployments come back through TWG curated queries, as the user, from a **UI resolver**, in 7–24 s. | `spike/logs/SPIKE-RESULTS.md` §2; PLAT-33510/33511 |
+| 2 | TWG returns PR `author` and `reviewers[].user` as **null**. Jira's devinfo store keeps only the accountId; identity comes from `GET /rest/devinfo/0.10/repository/{id}` (as the app). | SPIKE-RESULTS run 2 |
+| 3 | Production deploy with `rovo:agent`, `action` and `rovo:mcp` works, and the **sharing-link install on a second site** (fresh free Jira site, second account) works end to end (SCRUM-5: 3 PRs, 6 reviewer statuses, 1 deployment). | SPIKE-RESULTS §4 |
+| 4 | Fresh sites have one user and unpredictable project keys. The seeder pads with synthetic `avalon-demo-*` people and falls back to the first project. | `spike/src/seed.js` |
+| 5 | The Rovo agent calls the app's GET action, and `asUser().requestJira` works inside it. | Logs 16:36–18:54 UTC |
+| 6 | **TWG from inside a Rovo action fails**: "User is not permitted to query this organization" (`/graphStore/cypherQueryV2` null). Same user, ARI and query work from the UI resolver. Ruled out: a wrong ARI or cloudId (logged and correct) and a missing `read:chat:rovo` (added in dev v3; no change). | SPIKE-RESULTS §3 |
+| 7 | Control rules v0.1 confirmed by Ebuka: strict C3 (sole independent reviewer = approver fails), `changesRequestedBlocks: true`, `countFailedDeployments: true`. Real app on Node 22 + stable `@forge/*`. | `engine/CONTROLS.md` |
+| 8 | Engine: 40/40 fixtures agree, `npm test` 45/45, 8/8 mutations caught. | `engine/results/fixtures-results.md` |
 
-1. **Rovo agent test (dev).** Ask Rovo Chat → Avalon Spike: "What evidence is linked to PLAT-33511?". This checks whether asUser TWG works inside an action invocation. If the action throws, nothing is logged with the `AVALON_SPIKE` prefix; read raw `forge logs`.
-2. **Sharing link.** Enable sharing at https://developer.atlassian.com/console/myapps/d5a062e1-e206-46e7-af7a-955d63434bc5/manage/distribution.
-3. **Second site.** A friend's demo site or a free developer site. Install from the link as an admin; record any warnings for `rovo:agent` / `rovo:mcp`; seed and query there.
-4. **Late identities.** Re-query PLAT-33510 at about +4 h and +24 h (Query button on the spike page).
-5. ~~Confirm the control rules~~ **Confirmed 18 Nov: strict C3, strict C1/C2 defaults. Real app: Node 22 + stable @forge packages.**
-6. **Commit.** Not done; Ebuka hasn't asked. Suggest committing `.gitignore`, `.env.example`, `spike/`, `engine/` and `HANDOFF.md`. Never commit `.env`. Ask before committing.
+### Decision taken because of #6 (safe for the near future)
+
+- The **page drives all TWG reads** (as already planned in brief I1 #1). Results are stored in Forge SQL.
+- **Rovo actions and MCP tools read stored results only**; they never call TWG.
+  - `test_change(changeKey)` returns the change's latest stored verdict and evidence, with its run ID and age.
+  - `sample_population` and `get_exceptions` read stored runs.
+- This also guarantees the agent can't compute or override verdicts.
+- Cost: an MCP client can't trigger a fresh live retest; the "Retest" button in the UI does that. State this in the README.
+- If staff confirm a fix, an action can call TWG later without redesign.
+- The `read:chat:rovo` scope added to the spike didn't help. Don't carry it into the real app unless staff say it's needed.
+
+### Left to confirm
+
+1. **Staff answer** on TWG inside actions: post `spike/logs/STAFF-QUESTION.md` to the developer community (Codegeist category). Ebuka posts it.
+2. **Late identities:** re-query PLAT-33510 on the spike page about 24 h after 12:49 UTC on 18 Nov. Do identities ever appear?
+3. **External MCP:** the admin toggle "Expose tools via external MCP endpoint" and an external client call (proof P5). Not tried yet.
+4. Whether Rovo exists on free (non-demo) Jira sites. Not needed; judges use demo sites with Rovo.
+
+### Uncommitted
+
+Since commit `ddac54d`: spike seeder/action fixes, the `read:chat:rovo` scope, `SPIKE-RESULTS.md` updates, `STAFF-QUESTION.md`, this file, `CLAUDE.md`. Ask Ebuka before committing; never commit `.env`. Git identity is repo-local (GitHub no-reply) and nothing has been pushed.
 
 Failed or abandoned approaches:
 
-- `forge register` without a Developer Space hangs, so a space was created in the browser.
-- Running `forge lint` with a fake UUID fails ("app could not be found").
+- `forge register` without a Developer Space hangs.
+- `forge lint` with a fake UUID fails.
 - Email-only dev-info identities are discarded by Jira.
+- TWG inside a Rovo action fails (#6).
+- `forge deploy` sometimes hits ETIMEDOUT; retry.
+- Scope changes need `forge deploy --approve MAJOR_VERSION_RULE`, then `forge install --upgrade --confirm-scopes`.
 
 ## 6. Remaining work, in order
 
-1. Close the spike: items 5.1–5.4, then finish `spike/logs/SPIKE-RESULTS.md` sections 3–4 and tick the decision box.
-2. Choose the build home. Recommended: build the real app in `Avalon/` (app `5fd1f336-…`). Switch it to `nodejs22.x` and stable `@forge/*` versions (8.5.0 api, 7.3.0 bridge, 12.5.0 react, 2.0.2 resolver), unless Ebuka wants Node 24. Import `engine/src/evaluate.js`, and port `spike/src/twg.js` + `seed.js`.
-3. Data access layer:
+1. Prepare `Avalon/` (app `5fd1f336-e698-4ba0-a37f-37e30398389b`) as the real app:
+   - switch to `nodejs22.x` and stable `@forge/api 8.5.0`, `@forge/bridge 7.3.0`, `@forge/react 12.5.0`, `@forge/resolver 2.0.2`;
+   - import `engine/src/evaluate.js`;
+   - port `spike/src/twg.js` and `seed.js`, including both fresh-site fixes.
+2. Data access layer:
    - change records (JSM change type or JQL) with approval source (b) = "Approved by" field + transition time;
    - linked work items;
-   - TWG PRs/deployments, plus the devinfo read-back for identities;
+   - TWG PRs and deployments, plus the devinfo read-back for identities;
    - deployment count cross-check;
    - errors → `evidence.errors`.
-4. Demo seeder: 40 changes mirroring the fixtures, idempotent via a seed tag, with Reset.
-5. Page-driven batched run (10–20 changes per resolver call) and Forge SQL storage (runs, results, population snapshot, input hashes).
-6. Custom UI global page per brief I3/I4 (Atlaskit + tokens, yellow/black brand accent), issue panel, admin settings (UI Kit).
-7. Confluence workpaper with seeded sampling and an integrity hash.
-8. Rovo agent + GET actions, and `rovo:mcp` with `test_change`, `sample_population` and `get_exceptions`.
-9. Production deploy and clean install from the link on a fresh site; follow the written instructions word for word.
-10. Proofs:
-    - P2 control mapping, P3 time trial, P5 MCP session, P6 real-data replay;
-    - P7 practitioner outreach: **send by 1 Dec**.
-11. README evidence sections 1–8, then video, then Devpost by 21 Dec.
+3. Demo seeder: 40 changes mirroring the fixtures, idempotent by seed tag, with Reset.
+4. Page-driven batched run (10–20 changes per resolver call) and Forge SQL (runs, results, population snapshot, input hashes).
+5. Custom UI global page per brief I3/I4 (Atlaskit + tokens, yellow/black accent), issue panel, admin settings (UI Kit).
+6. Confluence workpaper with seeded sampling and an integrity hash.
+7. Rovo agent and GET actions, and `rovo:mcp` (`test_change`, `sample_population`, `get_exceptions`), all **reading stored results**.
+8. Production deploy, then a clean install from the link on the second site, following the written instructions word for word.
+9. Proofs:
+   - P2 mapping, P3 time trial, P5 MCP session, P6 real-data replay;
+   - **P7 practitioner outreach: send by 1 Dec.**
+10. README evidence sections 1–8, then the video, then Devpost by 21 Dec.
 
-**Exact next action:** ask Ebuka for items 5.1–5.3 (agent test result, sharing link, second-site details) and 5.5 (rule sign-off). While waiting, start step 2 (prepare `Avalon/` as the real app), after confirming the Node 22 vs 24 choice.
+**Exact next action:** step 1 (prepare `Avalon/`). Before that, ask Ebuka whether to commit the uncommitted files listed above.

@@ -83,3 +83,4 @@ permissions:
     - read:graph:pull-request:external
     - read:graph:deployment:external
     - read:graph:user:atlassian
+    - read:chat:rovo

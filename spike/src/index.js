@@ -113,9 +113,14 @@ export const handler = resolver.getDefinitions();
 export async function getChangeEvidence(payload, context) {
   const key = String(payload.changeKey || payload.issueKey || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(key)) return { error: 'changeKey must look like ABC-123' };
-  const cloudId = (payload.context && payload.context.cloudId) || (context && context.cloudId);
+  // In Rovo Chat without a page open, payload.context may carry no cloudId.
+  // Fall back to the function context, then to the install context ARI
+  // (ari:cloud:jira::site/<cloudId>).
+  const installCloudId = String((context && context.installContext) || '').split('/').pop() || null;
+  const cloudId = (payload.context && payload.context.cloudId) || (context && context.cloudId) || installCloudId;
   const id = await issueId(key);
-  const t = await queryWorkItem(workItemAri(cloudId, id), { introspect: false });
+  const ari = workItemAri(cloudId, id);
+  const t = await queryWorkItem(ari, { introspect: false });
   const out = {
     changeKey: key,
     pullRequests: t.pullRequests.nodes.map((p) => ({
@@ -127,6 +132,13 @@ export async function getChangeEvidence(payload, context) {
     deploymentCount: t.deployments.nodeCount,
     errors: [...t.pullRequests.errors, ...t.deployments.errors].map((e) => e.message),
   };
-  logResult('action', { payloadKeys: Object.keys(payload || {}), out });
+  logResult('action', {
+    payloadKeys: Object.keys(payload || {}),
+    payloadContextKeys: Object.keys((payload && payload.context) || {}),
+    contextKeys: Object.keys(context || {}),
+    installContext: context && context.installContext,
+    ari,
+    out,
+  });
   return out;
 }

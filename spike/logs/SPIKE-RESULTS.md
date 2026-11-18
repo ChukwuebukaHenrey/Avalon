@@ -64,7 +64,18 @@ Conclusions:
 ## 3. Rovo agent and MCP
 
 - Agent visible in Rovo Chat:
-- Agent called `get-change-evidence` and the TWG call worked from the action (asUser): **not yet.** Ebuka messaged the agent on 18 Nov. Neither environment's logs show any `get-change-evidence` invocation, so the action was not called. Screenshot `assests/fp.png` shows why: the question went to the default **Rovo** agent, not to "Avalon Spike". Rovo answered from Jira fields ("no supporting evidence"). Retest with Avalon Spike selected. The Confluence production install was removed on 18 Nov, leaving only the Jira dev install on this site.
+- Agent called `get-change-evidence` and the TWG call worked from the action (asUser): **not yet.** Ebuka messaged the agent on 18 Nov. Neither environment's logs show any `get-change-evidence` invocation, so the action was not called. Screenshot `assests/fp.png` shows why: the question went to the default **Rovo** agent, not to "Avalon Spike". Rovo answered from Jira fields ("no supporting evidence"). Retest with Avalon Spike selected.
+
+**Retest (18 Nov 16:36–17:16 UTC, Avalon Spike agent):**
+
+- The agent **did call** `get-change-evidence` (3 invocations). The asUser Jira read worked.
+- **Both TWG queries failed** with `User is not permitted to query this organization`. The internal error path is `/graphStore/cypherQueryV2` returning null. The agent honestly reported "0 PRs, 0 deployments" plus the error.
+- Payload keys: `changeKey`, `context`, `orgId`, `contextToken`.
+- Suspected cause: my action built the ARI from `payload.context.cloudId`, which is likely absent in Rovo Chat, giving `ari:cloud:jira:undefined:…`.
+- Fix deployed (dev): fall back to `context.installContext`, and log the ARI and context keys.
+- **Disproved (17:20–17:21 UTC).** The ARI was already correct (`ari:cloud:jira:530de97c…:issue/66401`, identical to the page query, and `payload.context.cloudId` is present). The same TWG query, as the same user with the same scopes, works from a UI resolver and is refused inside a Rovo action invocation.
+- Action context: `payload.context` = {agentId, accountId, cloudId, moduleKey, userAccess}; function context = {principal, installContext, installation, workspaceId}.
+- Test 2 (18 Nov ~18:55 UTC): added scope `read:chat:rovo` (major version, dev install upgraded). Result: *pending retest*. The Confluence production install was removed on 18 Nov, leaving only the Jira dev install on this site.
 - External MCP toggle found and client call result:
 
 ## 4. Production and sharing link
