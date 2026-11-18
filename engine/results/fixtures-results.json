@@ -1,0 +1,1157 @@
+{
+  "generatedAt": "2026-11-18T15:19:40.155Z",
+  "engine": "engine/src/evaluate.js",
+  "spec": "engine/CONTROLS.md v0.1",
+  "total": 40,
+  "agreed": 40,
+  "agreementPct": 100,
+  "failures": [],
+  "cases": [
+    {
+      "id": "F01",
+      "title": "Clean change: approved, peer-reviewed, independent approver",
+      "tags": [
+        "baseline"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F02",
+      "title": "Two production deployments, approval before the first",
+      "tags": [
+        "baseline",
+        "multi-deploy"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 2 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F03",
+      "title": "Deployed 2 h 14 min before the change was approved (CHG-131 pattern)",
+      "tags": [
+        "C1",
+        "deploy-before-approval",
+        "P4b"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.5 deployed to production 2 h 14 min before the change was approved",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F04",
+      "title": "Approved at exactly the deployment time",
+      "tags": [
+        "C1",
+        "boundary"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T11:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F05",
+      "title": "Approved after the first deployment but before the second",
+      "tags": [
+        "C1",
+        "multi-deploy"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.5 deployed to production 22 h 0 min before the change was approved",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 2 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F06",
+      "title": "Change declined but deployed anyway",
+      "tags": [
+        "C1",
+        "declined"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.2 change declined but deployed to production at 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.2 no approval to test for independence",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F07",
+      "title": "No approval recorded, deployed",
+      "tags": [
+        "C1",
+        "no-approval"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.2 change never approved but deployed to production at 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.2 no approval to test for independence",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F08",
+      "title": "Approver set but approval time missing",
+      "tags": [
+        "C1",
+        "missing-timestamp"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.3 approval time missing",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F09",
+      "title": "Emergency change retro-approved 24 h after deploy (window 72 h)",
+      "tags": [
+        "C1",
+        "emergency",
+        "on-time"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.5 emergency change retro-approved 24 h 0 min after first production deploy (window 72 h)",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F10",
+      "title": "Emergency change retro-approved 96 h after deploy (window 72 h)",
+      "tags": [
+        "C1",
+        "emergency",
+        "late"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.5 emergency change approved 96 h 0 min after first production deploy, outside the 72 h window",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F11",
+      "title": "Emergency change exactly at the 72 h window edge",
+      "tags": [
+        "C1",
+        "emergency",
+        "boundary"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.5 emergency change retro-approved 72 h 0 min after first production deploy (window 72 h)",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F12",
+      "title": "Emergency change never approved",
+      "tags": [
+        "C1",
+        "emergency",
+        "no-approval"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.2 change never approved but deployed to production at 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.2 no approval to test for independence",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F13",
+      "title": "Late approval on a non-emergency change is not rescued by the window",
+      "tags": [
+        "C1",
+        "not-emergency"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.5 deployed to production 24 h 0 min before the change was approved",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F14",
+      "title": "Failed production deploy before approval, successful one after",
+      "tags": [
+        "C1",
+        "failed-deploy"
+      ],
+      "expected": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "fail",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.5 deployed to production 1 h 0 min before the change was approved",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 2 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F15",
+      "title": "Same as F14 with failed deployments not counted",
+      "tags": [
+        "C1",
+        "failed-deploy",
+        "config"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T12:00:00Z, before first production deploy 2026-10-05T13:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F16",
+      "title": "Only staging deployments: not in the production population",
+      "tags": [
+        "population"
+      ],
+      "expected": {
+        "C1": "not_applicable",
+        "C2": "not_applicable",
+        "C3": "not_applicable",
+        "C4": "not_applicable",
+        "overall": "not_applicable"
+      },
+      "actual": {
+        "C1": "not_applicable",
+        "C2": "not_applicable",
+        "C3": "not_applicable",
+        "C4": "not_applicable",
+        "overall": "not_applicable"
+      },
+      "reasons": {
+        "C1": "no production deployment: not in population",
+        "C2": "no production deployment: not in population",
+        "C3": "no production deployment: not in population",
+        "C4": "no production deployment: not in population"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F17",
+      "title": "Self-approval: the author is the only approver",
+      "tags": [
+        "C2",
+        "self-approval"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: approved only by its author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "fail"
+    },
+    {
+      "id": "F18",
+      "title": "Author approved, second reviewer never responded",
+      "tags": [
+        "C2",
+        "author-only-approval"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: approved only by its author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "fail"
+    },
+    {
+      "id": "F19",
+      "title": "Merged PR with no reviewers",
+      "tags": [
+        "C2",
+        "no-review"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: no reviewers",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "fail"
+    },
+    {
+      "id": "F20",
+      "title": "Two reviewers: one approved, one requested changes (spike shape)",
+      "tags": [
+        "C2",
+        "changes-requested"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: merged with an unresolved change request",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F21",
+      "title": "Same as F20 with changesRequestedBlocks off",
+      "tags": [
+        "C2",
+        "changes-requested",
+        "config"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F22",
+      "title": "Two PRs: one peer-reviewed, one not reviewed",
+      "tags": [
+        "C2",
+        "multi-pr"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr2: no approval from a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "fail"
+    },
+    {
+      "id": "F23",
+      "title": "Only approval came from the deployment service account",
+      "tags": [
+        "C2",
+        "service-account"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "fail",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: approved only by a service account",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F24",
+      "title": "Dependency-update PR authored by the bot, approved by bob",
+      "tags": [
+        "C2",
+        "service-account",
+        "bot-author"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F25",
+      "title": "PR author identity unmapped",
+      "tags": [
+        "C2",
+        "identity",
+        "unmapped"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: PR author identity unmapped",
+        "C3": "C3.7 PR author identity unmapped: pr1",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F26",
+      "title": "Only approver identity unmapped",
+      "tags": [
+        "C2",
+        "identity",
+        "unmapped"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 pr1: only approval is from an unmapped identity",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "fail"
+    },
+    {
+      "id": "F27",
+      "title": "One approver unmapped, another known non-author approved",
+      "tags": [
+        "C2",
+        "identity"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F28",
+      "title": "No PRs linked to the change",
+      "tags": [
+        "C2",
+        "no-pr"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.2 no merged pull requests linked",
+        "C3": "C3.6 no merged pull requests linked, so builders are not fully known",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F29",
+      "title": "Unreviewed declined PR plus a reviewed merged PR",
+      "tags": [
+        "C2",
+        "declined-pr"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F30",
+      "title": "Change approver is the implementer",
+      "tags": [
+        "C3",
+        "approver-is-implementer"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.4 change approver acct-alice is the implementer",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F31",
+      "title": "Change approver authored one of the PRs (implementer is someone else)",
+      "tags": [
+        "C3",
+        "approver-is-pr-author"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.4 change approver acct-alice is a PR author",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F32",
+      "title": "Change approver is also the sole PR approver (CHG-118: the planted SoD failure)",
+      "tags": [
+        "C3",
+        "sod",
+        "P1",
+        "P4a"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "fail",
+        "C4": "pass",
+        "overall": "fail"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.5 change approver acct-dave is also the only independent reviewer of pr1",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F33",
+      "title": "Change approver is one of two independent PR approvers",
+      "tags": [
+        "C3",
+        "sod"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F34",
+      "title": "Change approver identity unmapped",
+      "tags": [
+        "C3",
+        "identity"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "insufficient",
+        "C4": "pass",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.3 change approver identity unmapped",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F35",
+      "title": "No assignee on the change, PR authors known",
+      "tags": [
+        "C3",
+        "no-implementer"
+      ],
+      "expected": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "actual": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "overall": "pass"
+      },
+      "reasons": {
+        "C1": "C1.4 approved 2026-10-05T09:00:00Z, before first production deploy 2026-10-05T11:00:00Z",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 1 production deployment(s) traced to this change"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F36",
+      "title": "Linked work item in a project the tester cannot see",
+      "tags": [
+        "coverage",
+        "restricted-project"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.1 linked work item(s) not visible to the tester: SEC-9",
+        "C2": "C2.1 linked work item(s) not visible to the tester: SEC-9",
+        "C3": "C3.1 linked work item(s) not visible to the tester: SEC-9",
+        "C4": "C4 linked work item(s) not visible to the tester: SEC-9"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F37",
+      "title": "Graph returned 1 deployment, Jira reports 2 (silent row loss)",
+      "tags": [
+        "coverage",
+        "row-loss"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.1 deployment count mismatch: graph 1, Jira 2",
+        "C2": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "C3": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "C4": "C4 deployment count mismatch: graph 1, Jira 2"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F38",
+      "title": "Teamwork Graph rate-limited while reading PRs",
+      "tags": [
+        "coverage",
+        "rate-limit"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1.1 read errors: RATE_LIMIT_EXCEEDED",
+        "C2": "C2.1 read errors: RATE_LIMIT_EXCEEDED",
+        "C3": "C3.1 read errors: RATE_LIMIT_EXCEEDED",
+        "C4": "C4 read errors: RATE_LIMIT_EXCEEDED"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F39",
+      "title": "Production deployment linked to no change record (orphan)",
+      "tags": [
+        "C4",
+        "orphan-deployment"
+      ],
+      "expected": {
+        "C4": "fail"
+      },
+      "actual": {
+        "C4": "fail"
+      },
+      "reasons": {
+        "C4": "production deployment linked to no change record"
+      }
+    },
+    {
+      "id": "F40",
+      "title": "Staging deployment linked to no change record",
+      "tags": [
+        "C4",
+        "non-production"
+      ],
+      "expected": {
+        "C4": "not_applicable"
+      },
+      "actual": {
+        "C4": "not_applicable"
+      },
+      "reasons": {
+        "C4": "environment staging is not production"
+      }
+    }
+  ]
+}

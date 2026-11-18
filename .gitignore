@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# node / forge
+node_modules/
+dist/
+build/
+.forge/
+*.log
+
+# spike logs may contain account ids
+spike/logs/*.raw.json

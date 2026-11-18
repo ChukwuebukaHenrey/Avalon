@@ -1,0 +1,16 @@
+{
+  "name": "@avalon/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Avalon change-management control engine: pure, deterministic evaluate()",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/evaluate.js",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "fixtures": "node scripts/run-fixtures.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
