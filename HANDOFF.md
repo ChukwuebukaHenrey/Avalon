@@ -138,10 +138,13 @@ Failed or abandoned approaches:
 
 ## 6. Remaining work, in order
 
-1. Prepare `Avalon/` (app `5fd1f336-e698-4ba0-a37f-37e30398389b`) as the real app:
-   - switch to `nodejs22.x` and stable `@forge/api 8.5.0`, `@forge/bridge 7.3.0`, `@forge/react 12.5.0`, `@forge/resolver 2.0.2`;
-   - import `engine/src/evaluate.js`;
-   - port `spike/src/twg.js` and `seed.js`, including both fresh-site fixes.
+1. ~~Prepare `Avalon/`~~ **Done 19 Nov** (uncommitted). `forge lint` clean; deployed dev **v3.0.0**; installed (development) in Jira on the demo site, page: https://one-atlas-cznl.atlassian.net/jira/apps/5fd1f336-e698-4ba0-a37f-37e30398389b/1e6f5f5f-8b70-451a-817c-e986cc683aed Ebuka confirmed on 19 Nov that it shows "Control engine loaded".
+   - `manifest.yml`: `nodejs22.x`; global page + issue panel (UI Kit placeholders); devinfo/deployment providers; spike scopes minus `read:chat:rovo`, plus `delete:dev-info:jira` and `delete:deployment-info:jira` (lint requires them for Reset). No Rovo/SQL modules yet (steps 4, 7).
+   - `package.json`: stable `@forge/api 8.5.0`, `bridge 7.3.0`, `react 12.5.0`, `resolver 2.0.2`. `npm test` = `node --test "test/**/*.test.mjs"` (6/6 pass).
+   - Engine: `src/engine/evaluate.js` is a **generated copy** (Forge bundles only the app folder). After any engine change run `npm run sync-engine`; `test/engine-sync.test.mjs` fails on drift.
+   - `src/lib/twg.js`: fixed selections (from the spike's introspection), `fetchLinked` paging, `fetchWorkItemDevEvidence(cloudId, issueId)` → engine-shaped PRs/deployments + `errors`.
+   - `src/lib/identity.js` (pure, tested): fills null TWG identities from the devinfo repository read-back. Reviewers can't be joined one by one, so the devinfo list replaces the TWG list only when the approval-status multisets match.
+   - `src/lib/devinfo.js` (submit, `getRepository`, delete by `avalonSeed` property for Reset); `src/lib/seed.js` (`resolveProject` and `pickPeople` fresh-site fixes, `createWorkItem`, PR/deployment record builders, `SEED_LABEL = 'avalon-demo'`); `src/lib/http.js`.
 2. Data access layer:
    - change records (JSM change type or JQL) with approval source (b) = "Approved by" field + transition time;
    - linked work items;
@@ -159,4 +162,4 @@ Failed or abandoned approaches:
    - **P7 practitioner outreach: send by 1 Dec.**
 10. README evidence sections 1–8, then the video, then Devpost by 21 Dec.
 
-**Exact next action:** step 1 (prepare `Avalon/`). Before that, ask Ebuka whether to commit the uncommitted files listed above.
+**Exact next action:** step 2 (data access layer) in `Avalon/src/lib/`. Step 1 was committed. Commits: never add a Co-Authored-By or Claude line (Ebuka's rule); ask before committing. The dashboard mockup PNGs in `assests/` and the txt note are deliberately left uncommitted (unreferenced).
