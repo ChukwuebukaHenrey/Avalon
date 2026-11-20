@@ -1,6 +1,6 @@
 # Handoff: Avalon (Codegeist 2026), after the TWG spike and the engine
 
-Written 18 Nov 2026, updated 19:00 UTC. Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
+Written 18 Nov 2026, updated 20 Nov 2026 (TWG-in-action resolved; step 2 done; engine v0.2; step 3 started). Last commit f6f6f66; everything after is uncommitted. Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
 
 ## 1. Goal and constraints (unchanged)
 
@@ -101,9 +101,10 @@ forge logs -e development -n 300 -s 1h < /dev/null > logs/dev-run-N.txt
 | 3 | Production deploy with `rovo:agent`, `action` and `rovo:mcp` works, and the **sharing-link install on a second site** (fresh free Jira site, second account) works end to end (SCRUM-5: 3 PRs, 6 reviewer statuses, 1 deployment). | SPIKE-RESULTS §4 |
 | 4 | Fresh sites have one user and unpredictable project keys. The seeder pads with synthetic `avalon-demo-*` people and falls back to the first project. | `spike/src/seed.js` |
 | 5 | The Rovo agent calls the app's GET action, and `asUser().requestJira` works inside it. | Logs 16:36–18:54 UTC |
-| 6 | **TWG from inside a Rovo action fails**: "User is not permitted to query this organization" (`/graphStore/cypherQueryV2` null). Same user, ARI and query work from the UI resolver. Ruled out: a wrong ARI or cloudId (logged and correct) and a missing `read:chat:rovo` (added in dev v3; no change). | SPIKE-RESULTS §3 |
+| 6 | **(Superseded by #9)** TWG from inside a Rovo action failed on 18–19 Nov: "User is not permitted to query this organization" (`/graphStore/cypherQueryV2` null). Same user, ARI and query work from the UI resolver. Ruled out: a wrong ARI or cloudId (logged and correct) and a missing `read:chat:rovo` (added in dev v3; no change). | SPIKE-RESULTS §3 |
 | 7 | Control rules v0.1 confirmed by Ebuka: strict C3 (sole independent reviewer = approver fails), `changesRequestedBlocks: true`, `countFailedDeployments: true`. Real app on Node 22 + stable `@forge/*`. | `engine/CONTROLS.md` |
-| 8 | Engine: 40/40 fixtures agree, `npm test` 45/45, 8/8 mutations caught. | `engine/results/fixtures-results.md` |
+| 8 | Engine: 40/40 fixtures agree, `npm test` 45/45, 8/8 mutations caught. **v0.2 (20 Nov): 43/43 fixtures, engine `npm test` 48/48.** | `engine/results/fixtures-results.md` |
+| 9 | **TWG inside a Rovo action works after a redeploy** (20 Nov: action 5/5, page 5/5; #6 below was environmental). Design still: actions/MCP read stored results. | SPIKE-RESULTS §3 Test 4 |
 
 ### Decision taken because of #6 (safe for the near future)
 
@@ -118,8 +119,9 @@ forge logs -e development -n 300 -s 1h < /dev/null > logs/dev-run-N.txt
 
 ### Left to confirm
 
-1. **Staff answer** on TWG inside actions: post `spike/logs/STAFF-QUESTION.md` to the developer community (Codegeist category). Ebuka posts it.
-2. **Late identities:** re-query PLAT-33510 on the spike page about 24 h after 12:49 UTC on 18 Nov. Do identities ever appear?
+1. **Staff answer** on TWG inside actions: **answered 20 Nov** (topic 104086, AdamMoore). It worked from their `action`; they hit the error once and couldn't reproduce it. Advice: redeploy, new chat session, retry; if it persists, log a support ticket. Spike redeployed to development on 20 Nov (v3.1.0). Retest after the redeploy (20 Nov): **Rovo action 5/5 and spike page 5/5 succeeded** (SPIKE-RESULTS §3 Test 4). No support ticket needed. Design unchanged (actions/MCP read stored results); a live retest from MCP is now a feasible optional extra, not MVP. Keep the TWG retry (step 2) because staff saw the error once. PLAT-33511 now has 2 production deployments (Seed pressed by mistake).
+2. **Late identities:** re-query PLAT-33510 on the spike page about 24 h after 12:49 UTC on 18 Nov. Do identities ever appear? (Overdue; combine with check 5.)
+5. **Resolved 20 Nov:** page path 5/5 after the redeploy (see item 1). Original note: **Is the page path also intermittent on this demo site?** (added 19 Nov) The Rovo action failed again on 19 Nov at 04:35:51 and 04:35:59 UTC (PLAT-33511, correct ARI, `read:chat:rovo` present), so it is now 0 of about 7 calls (SPIKE-RESULTS §3 "Test 3"). A public report ([community thread 103690](https://community.developer.atlassian.com/t/teamwork-graph-curated-fields-intermittently-return-user-is-not-permitted-to-query-this-organization/103690), 4 Nov, no staff reply) shows the same error **intermittently (~70%) from an issue-panel resolver on a demo site**, and 0% on a developer site. Atlassian has published no fix (changelog checked 19 Nov). Ebuka was asked to query PLAT-33511 about 5 times on the spike page and paste the results, or to read `forge logs` in `spike/`. If all succeed, the failure is action-specific and the design is unchanged. If some fail, the page path is flaky too: the retry below matters more, and the README must state it.
 3. **External MCP:** the admin toggle "Expose tools via external MCP endpoint" and an external client call (proof P5). Not tried yet.
 4. Whether Rovo exists on free (non-demo) Jira sites. Not needed; judges use demo sites with Rovo.
 
@@ -145,21 +147,31 @@ Failed or abandoned approaches:
    - `src/lib/twg.js`: fixed selections (from the spike's introspection), `fetchLinked` paging, `fetchWorkItemDevEvidence(cloudId, issueId)` → engine-shaped PRs/deployments + `errors`.
    - `src/lib/identity.js` (pure, tested): fills null TWG identities from the devinfo repository read-back. Reviewers can't be joined one by one, so the devinfo list replaces the TWG list only when the approval-status multisets match.
    - `src/lib/devinfo.js` (submit, `getRepository`, delete by `avalonSeed` property for Reset); `src/lib/seed.js` (`resolveProject` and `pickPeople` fresh-site fixes, `createWorkItem`, PR/deployment record builders, `SEED_LABEL = 'avalon-demo'`); `src/lib/http.js`.
-2. Data access layer:
-   - change records (JSM change type or JQL) with approval source (b) = "Approved by" field + transition time;
-   - linked work items;
-   - TWG PRs and deployments, plus the devinfo read-back for identities;
-   - deployment count cross-check;
-   - errors → `evidence.errors`.
-3. Demo seeder: 40 changes mirroring the fixtures, idempotent by seed tag, with Reset.
+2. Data access layer. **Mostly done 20 Nov** (uncommitted; app `npm test` 22/22, `forge lint` clean, not deployed):
+   - `src/lib/twg.js`: `withRetry` / `isTransient` (pure, tested in `test/twg-retry.test.mjs`). Retries rate limits, 502/503/504, thrown errors and "not permitted to query this organization" / `cypherQueryV2`: up to 6 attempts, backoff 0.25 → 4 s, stops inside a 12 s budget. Persistent failure → `ok:false` + errors.
+   - `src/lib/changes.js` (pure parts tested in `test/changes.test.mjs`): `DEFAULT_CHANGE_SETTINGS` (`changeJql` default `labels = avalon-demo-change`, `periodField` `created`, `approvedByFieldId` null → must be set, `declinedStatuses`, `emergencyLabel`), `buildPopulationJql` (end-exclusive period), `searchChangeRecords` (POST `/rest/api/3/search/jql`, token paging), `readChangeRecord` (asUser issue + changelog; approval source (b): `approvedAt` = latest changelog entry where the "Approved by" field changed to the current approver, else null → C1 insufficient; **so the seeder must set the field by an edit after create, not on create**), visibility = links read asUser vs asApp (hidden items become `hidden-N` placeholders), `findFieldId(name)`.
+   - `src/lib/evidence.js` (pure parts tested in `test/evidence.test.mjs`): `assembleChange(cloudId, changeKey, settings)` → engine input; PRs/deployments de-duplicated across work items; identities filled from devinfo per repository; all read problems in `evidence.errors`.
+   - `devinfo.js`, `seed.js`: imports now use `./http.js` (needed for Node tests).
+   - **Not done:** Jira-side deployment count for `deploymentCountCheck.jira` (stays null; no public REST source found yet); a live run against the demo site (needs a resolver + the "Approved by" field, i.e. step 3).
+   - **Rule question answered (20 Nov):** Ebuka approved the population guard. Engine **v0.2** in `engine/CONTROLS.md` (Verdicts section): no production deployment + incomplete evidence (errors, hidden item, count mismatch) → `insufficient` on all controls, `inPopulation: true`. Fixtures F41–F43 added (suite now 43; `engine/test/fixtures.test.mjs` asserts 43). `engine/src/evaluate.js` `evaluateChange` changed; synced into the app.
+3. Demo seeder. **Started 20 Nov.** Done so far (app `npm test` 27/27; `forge lint` clean):
+   - `scripts/sync-engine.mjs` now copies **two** files: engine → `src/engine/evaluate.js` and `engine/fixtures/cases.mjs` → `src/engine/cases.js`. `test/engine-sync.test.mjs` checks both.
+   - `src/lib/scenario.js` (pure, `test/scenario.test.mjs`): `buildScenario()` turns fixtures into seed specs. **34 seedable, 9 engine-only** (F15, F21 config overrides; F34 unmapped approver; F36, F42 hidden project; F37, F43 count mismatch; F38, F41 injected errors). Roles alice/bob/carol/dave/erin/bot map to site users via `pickPeople(ROLES, me)`; `bot` must be saved as the service account in settings. Approval modes: `after-create` (set "Approved by" by an edit after create → changelog time), `on-create` (F08: set on create → no changelog → approvedAt null; if the create screen rejects the field, skip F08), `none`, `declined` (F06: transition to a status named in `declinedStatuses` if the workflow has one, else skip). Times: `placeTime(offsetMs, realApprovalMs)` keeps ≤0 offsets exactly, compresses >0 offsets 1 h → 1 s, base = approval time rounded up to the second; `readyAt()` = when deployments can be submitted (all in the past). The test proves all 34 keep their hand-labelled verdicts after this mapping. A null reviewer/author role = seed the PR person with **name only, no accountId** (devinfo then has no accountId → identity null).
+   - `@forge/kvs` 2.1.2 and `@forge/sql` 4.0.10 installed (package.json updated).
+   - **Next (seeder IO, `src/lib/demo.js` + resolvers):**
+     1. `ensureApprovedByField()`: `findFieldId('Approved by')`, else `POST /rest/api/3/field` (userpicker, searcher userpickergroupsearcher). Needs scope **`manage:jira-configuration`** → scope change: `forge deploy --approve MAJOR_VERSION_RULE`, then `forge install --upgrade --confirm-scopes`. Save field id in KVS settings (`@forge/kvs`) with `changeJql: labels = avalon-demo-change`, `serviceAccounts: [bot]`.
+     2. Set the field with `PUT /rest/api/3/issue/{id}?overrideScreenSecurity=true` (as the user; needs Jira admin) so the field need not be on a screen. Untested: verify on the demo site first.
+     3. Page-driven phases (25 s resolver limit; ~4–5 cases per call): **phase A** per change: create change record (labels `avalon-demo`, `avalon-demo-change`, `emergency` if set; assignee = implementer role), create its work item, link them ("Relates"), set approval per mode; store keys + real anchor (read changelog for approvedAt, or created) in KVS. F39/F40: work item only, no change link. **phase B** (when `now ≥ readyAt` for all): submit PRs (`pullRequestRecord`, repo per case) and deployments (`deploymentRecord` with `placeTime` times) tagged `withSeedTag(seedTag)`.
+     4. Idempotent: KVS record of the seed tag + created keys; re-running skips existing. Reset = `deleteSeededDevData(seedTag)` + delete issues labelled `avalon-demo` (needs `delete` permission; or transition/close them).
+     5. Verify live: run `assembleChange` + `evaluateChange` for each seeded change and compare with `spec.expected` (this is the end-to-end proof).
 4. Page-driven batched run (10–20 changes per resolver call) and Forge SQL (runs, results, population snapshot, input hashes).
 5. Custom UI global page per brief I3/I4 (Atlaskit + tokens, yellow/black accent), issue panel, admin settings (UI Kit).
 6. Confluence workpaper with seeded sampling and an integrity hash.
-7. Rovo agent and GET actions, and `rovo:mcp` (`test_change`, `sample_population`, `get_exceptions`), all **reading stored results**.
+7. Rovo agent and GET actions, and `rovo:mcp` (`test_change`, `sample_population`, `get_exceptions`), all **reading stored results**. Agent prompt must say: report errors and verdicts word for word, never guess a cause, never name third-party products. (On 19 Nov the spike agent invented "GitHub/Bitbucket organization access" as the cause.)
 8. Production deploy, then a clean install from the link on the second site, following the written instructions word for word.
 9. Proofs:
    - P2 mapping, P3 time trial, P5 MCP session, P6 real-data replay;
    - **P7 practitioner outreach: send by 1 Dec.**
 10. README evidence sections 1–8, then the video, then Devpost by 21 Dec.
 
-**Exact next action:** step 2 (data access layer) in `Avalon/src/lib/`. Step 1 was committed. Commits: never add a Co-Authored-By or Claude line (Ebuka's rule); ask before committing. The dashboard mockup PNGs in `assests/` and the txt note are deliberately left uncommitted (unreferenced).
+**Exact next action:** step 3 "Next (seeder IO)" item 1: add `manage:jira-configuration` to `Avalon/manifest.yml`, write `src/lib/demo.js` (`ensureApprovedByField`, settings in KVS) and a resolver to call it, deploy with `--approve MAJOR_VERSION_RULE`, upgrade the install, then test the field create + `overrideScreenSecurity` edit on one issue before writing phases A/B. Uncommitted: everything since f6f6f66; ask Ebuka before committing; never add a Co-Authored-By or Claude line.

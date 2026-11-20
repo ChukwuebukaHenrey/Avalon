@@ -1,4 +1,4 @@
-// Runs the 40-case fixture suite and writes engine/results/fixtures-results.{json,md}.
+// Runs the fixture suite and writes engine/results/fixtures-results.{json,md}.
 // Usage: node scripts/run-fixtures.mjs   (exit code 1 if any verdict disagrees)
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

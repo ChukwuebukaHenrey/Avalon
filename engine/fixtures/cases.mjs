@@ -1,4 +1,4 @@
-// The 40-case fixture suite. Every `expected` value was labelled by hand against
+// The fixture suite (40 cases in v0.1; F41-F43 added in v0.2 for the population guard). Every `expected` value was labelled by hand against
 // engine/CONTROLS.md (v0.1) BEFORE evaluate() was written, and `why` records the
 // reasoning. Do not edit an expected verdict to make a test pass: change
 // CONTROLS.md first, then relabel.
@@ -422,6 +422,48 @@ export const cases = [
     input: { deployment: dep('dep-stg', T('07T16:00:00'), 'staging'), tracedChangeKeys: [] },
     expected: { C4: 'not_applicable' },
     why: 'Only production deployments are in scope for C4.',
+  },
+
+  // ---------------- population guard (CONTROLS.md v0.2) ----------------
+  {
+    id: 'F41',
+    title: 'Deployment read failed after retries: no deployments came back',
+    tags: ['coverage', 'population-guard'],
+    input: change('CHG-141', {
+      deployments: [],
+      evidence: {
+        errors: [{ source: 'jiraWorkItemLinkedExternalDeployments', message: 'User is not permitted to query this organization' }],
+        deploymentCountCheck: { graph: 0, jira: null },
+      },
+    }),
+    expected: v('insufficient', 'insufficient', 'insufficient', 'insufficient', 'insufficient'),
+    why: 'An empty result from a failed read is not evidence of "never reached production". Keep the change in the population as insufficient.',
+  },
+  {
+    id: 'F42',
+    title: 'Only visible work item has no deployment; another linked item is hidden',
+    tags: ['coverage', 'population-guard', 'restricted-project'],
+    input: change('CHG-142', {
+      deployments: [],
+      workItems: [
+        { key: 'PLAT-142', visible: true },
+        { key: 'SEC-12', visible: false },
+      ],
+      evidence: { errors: [], deploymentCountCheck: { graph: 0, jira: 0 } },
+    }),
+    expected: v('insufficient', 'insufficient', 'insufficient', 'insufficient', 'insufficient'),
+    why: 'The hidden item may carry the production deployment. Partial coverage never removes a change from the population.',
+  },
+  {
+    id: 'F43',
+    title: 'Graph shows only a staging deployment, Jira counts two deployments',
+    tags: ['coverage', 'population-guard', 'row-loss'],
+    input: change('CHG-143', {
+      deployments: [dep('d1', T('05T11:00:00'), 'staging')],
+      evidence: { errors: [], deploymentCountCheck: { graph: 1, jira: 2 } },
+    }),
+    expected: v('insufficient', 'insufficient', 'insufficient', 'insufficient', 'insufficient'),
+    why: 'The dropped row may be the production deployment. Contrast F16 (staging only, counts agree) which is out of population.',
   },
 ];
 

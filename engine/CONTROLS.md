@@ -1,6 +1,6 @@
-# Avalon control definitions (v0.1)
+# Avalon control definitions (v0.2)
 
-These rules are the contract for `evaluate()`. The 40 fixtures in `fixtures/cases.json` were hand-labelled against this document before the engine was written. If a rule changes, change it here first, then relabel the affected fixtures, then change the code.
+These rules are the contract for `evaluate()`. The fixtures in `fixtures/cases.mjs` (40 in v0.1, 43 since v0.2) were hand-labelled against this document before the engine was written. If a rule changes, change it here first, then relabel the affected fixtures, then change the code.
 
 ## Verdicts
 
@@ -11,7 +11,9 @@ These rules are the contract for `evaluate()`. The 40 fixtures in `fixtures/case
 | `insufficient` | The evidence is missing, hidden, unmapped or inconsistent, so Avalon cannot decide. **Never reported as pass.** |
 | `not_applicable` | Out of population, for example a change that never reached production. |
 
-A change's **overall** verdict is `fail` if any control fails, otherwise `insufficient` if any control is insufficient, otherwise `pass`. A change with no production deployment is `not_applicable` on every control and is not part of the population.
+A change's **overall** verdict is `fail` if any control fails, otherwise `insufficient` if any control is insufficient, otherwise `pass`. A change with no production deployment is `not_applicable` on every control and is not part of the population, **provided the evidence is complete**.
+
+**Population guard (v0.2, 20 Nov 2026).** If no production deployment is found but the evidence is incomplete (read errors, a linked work item the tester cannot see, or a graph and Jira deployment count mismatch), the change is `insufficient` on every control and **stays in the population**. A failed or partial read must never quietly remove a change from the population, because the missing deployment may be exactly the one that was not found.
 
 ## Inputs
 

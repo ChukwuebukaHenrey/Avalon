@@ -1,9 +1,11 @@
-// Guards against the app shipping a stale copy of the control engine.
+// Guards against the app shipping a stale copy of the control engine or fixtures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TARGET, expected } from '../scripts/sync-engine.mjs';
+import { COPIES, expectedFor } from '../scripts/sync-engine.mjs';
 
-test('src/engine/evaluate.js matches engine/src/evaluate.js', () => {
-  assert.equal(readFileSync(TARGET, 'utf8'), expected(), 'engine copy is stale: run `npm run sync-engine`');
-});
+for (const copy of COPIES) {
+  test(`${copy.target.split(/[\\/]/).slice(-2).join('/')} matches ${copy.from}`, () => {
+    assert.equal(readFileSync(copy.target, 'utf8'), expectedFor(copy), 'copy is stale: run `npm run sync-engine`');
+  });
+}

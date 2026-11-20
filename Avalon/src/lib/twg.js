@@ -4,10 +4,14 @@
 // the selections below are the fields it confirmed (spike/logs/SPIKE-RESULTS.md §2).
 //
 // Facts this file relies on:
-// - requestTeamworkGraph exists only on api.asUser(). It works from a UI resolver
-//   but NOT from inside a Rovo action ("User is not permitted to query this
-//   organization", HANDOFF §5 #6). So only page-driven resolvers call this file;
-//   actions and MCP tools read stored results instead.
+// - requestTeamworkGraph exists only on api.asUser(). Only page-driven resolvers
+//   call this file; actions and MCP tools read stored results instead (design
+//   choice: the agent can never compute or override a verdict).
+// - "User is not permitted to query this organization" (cypherQueryV2 null) has
+//   been seen from both resolvers and actions. It came and went, and cleared
+//   after a redeploy (spike/logs/SPIKE-RESULTS.md §3, Tests 3-4), so it is
+//   retried like a gateway error. If it outlasts the retries, the call returns
+//   ok:false and the change is reported `insufficient`, never pass or fail.
 // - Operation names must be `avalon_<operation>` with the operation >= 4 chars,
 //   or the call returns HTTP 200 with a DataFetchingException.
 // - Some failures come back as HTTP 200 with `errors` in the body, so every call
@@ -18,59 +22,80 @@
 import api from '@forge/api';
 
 const OP_PREFIX = 'avalon_';
-const TRANSIENT = /RATE_LIMIT|THROTTL|429|502|503|504/i;
+// Errors worth retrying: rate limits, gateway errors, and the intermittent
+// TWG permission error described in the header.
+const TRANSIENT = /RATE_LIMIT|THROTTL|\b429\b|\b50[234]\b|not permitted to query this organization|cypherQueryV2/i;
 const PAGE_SIZE = 25;
 const MAX_PAGES = 10;
+export const MAX_ATTEMPTS = 6;
+// Stop retrying once this much time has passed, so a resolver call stays well
+// inside Forge's 25 s invocation limit. A normal call takes about 0.3 s.
+export const RETRY_BUDGET_MS = 12000;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** True when a failed call is worth retrying. */
+export function isTransient({ thrown, status, errors }) {
+  if (thrown != null) return true;
+  return TRANSIENT.test(JSON.stringify(errors || '') + ' ' + String(status));
+}
+
+/** Backoff before retry number `attempt` (0-based): ~0.25, 0.5, 1, 2, 4 s, plus jitter. */
+export const backoffMs = (attempt, random = Math.random) =>
+  Math.min(4000, 250 * 2 ** attempt) + Math.floor(random() * 250);
+
 /**
- * Runs one TWG query as the current user, retrying transient failures
- * (rate limits, gateway errors, thrown network errors) up to 4 times.
+ * Calls `callOnce` until it succeeds, fails for a non-transient reason, uses
+ * MAX_ATTEMPTS, or would run past RETRY_BUDGET_MS. Pure apart from the
+ * injected `callOnce`, `wait` and `now`, so it is unit-tested.
+ *
+ * @param {() => Promise<{status, body, thrown}>} callOnce
+ * @returns {Promise<{ok, status, latencyMs, attempts, data, errors}>}
+ */
+export async function withRetry(callOnce, { wait = sleep, now = Date.now, random = Math.random } = {}) {
+  const t0 = now();
+  for (let attempt = 0; ; attempt++) {
+    const started = now();
+    const { status = null, body = null, thrown = null } = await callOnce();
+    const errors = (body && body.errors) || null;
+    const ok = !thrown && status === 200 && !errors && body != null && body.data != null;
+    const delay = backoffMs(attempt, random);
+    const outOfTime = now() - t0 + delay > RETRY_BUDGET_MS;
+    if (ok || !isTransient({ thrown, status, errors }) || attempt + 1 >= MAX_ATTEMPTS || outOfTime) {
+      return {
+        ok,
+        status,
+        latencyMs: now() - started,
+        attempts: attempt + 1,
+        data: body ? body.data : null,
+        errors: ok ? null : errors || [{ message: thrown || `HTTP ${status}` }],
+      };
+    }
+    await wait(delay);
+  }
+}
+
+/**
+ * Runs one TWG query as the current user, with retries (see withRetry).
  *
  * @param {string} opName   operation name without the `avalon_` prefix (>= 4 chars)
  * @param {string} query    GraphQL text starting with `query OP`; OP is renamed
  * @param {object} variables
- * @returns {Promise<{ok, status, latencyMs, data, errors}>}
  */
 export async function twg(opName, query, variables = {}) {
   const operationName = `${OP_PREFIX}${opName}`;
   const text = query.replace(/^\s*query\s+OP\b/, `query ${operationName}`);
-  for (let attempt = 0; ; attempt++) {
-    const started = Date.now();
-    let status = null;
-    let body = null;
-    let thrown = null;
+  const result = await withRetry(async () => {
     try {
       const res = await api.asUser().requestTeamworkGraph(text, variables, operationName);
       // On the backend this is a fetch-like Response.
-      if (res && typeof res.json === 'function') {
-        status = res.status;
-        body = await res.json();
-      } else {
-        status = 200;
-        body = res;
-      }
+      if (res && typeof res.json === 'function') return { status: res.status, body: await res.json() };
+      return { status: 200, body: res };
     } catch (e) {
-      thrown = String(e && e.message ? e.message : e);
+      return { thrown: String(e && e.message ? e.message : e) };
     }
-    const errors = (body && body.errors) || null;
-    const errText = JSON.stringify(errors || '') + (thrown || '') + String(status);
-    const transient = thrown != null || TRANSIENT.test(errText);
-    if (!transient || attempt === 3) {
-      return {
-        operationName,
-        ok: !thrown && status === 200 && !errors && body != null && body.data != null,
-        status,
-        latencyMs: Date.now() - started,
-        attempts: attempt + 1,
-        data: body ? body.data : null,
-        errors: errors || (thrown ? [{ message: thrown }] : null),
-      };
-    }
-    // Exponential backoff with jitter: ~200 ms, 400 ms, 800 ms.
-    await sleep(Math.min(1200, 200 * 2 ** attempt) + Math.floor(Math.random() * 250));
-  }
+  });
+  return { operationName, ...result };
 }
 
 // Fields confirmed by the spike. Identity fields are selected even though they

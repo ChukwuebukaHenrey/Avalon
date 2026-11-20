@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-18T15:19:40.155Z",
+  "generatedAt": "2026-11-20T03:33:52.927Z",
   "engine": "engine/src/evaluate.js",
   "spec": "engine/CONTROLS.md v0.1",
-  "total": 40,
-  "agreed": 40,
+  "total": 43,
+  "agreed": 43,
   "agreementPct": 100,
   "failures": [],
   "cases": [
@@ -1152,6 +1152,95 @@
       "reasons": {
         "C4": "environment staging is not production"
       }
+    },
+    {
+      "id": "F41",
+      "title": "Deployment read failed after retries: no deployments came back",
+      "tags": [
+        "coverage",
+        "population-guard"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1 no production deployment found, but evidence is incomplete: read errors: User is not permitted to query this organization",
+        "C2": "C2 no production deployment found, but evidence is incomplete: read errors: User is not permitted to query this organization",
+        "C3": "C3 no production deployment found, but evidence is incomplete: read errors: User is not permitted to query this organization",
+        "C4": "C4 no production deployment found, but evidence is incomplete: read errors: User is not permitted to query this organization"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F42",
+      "title": "Only visible work item has no deployment; another linked item is hidden",
+      "tags": [
+        "coverage",
+        "population-guard",
+        "restricted-project"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1 no production deployment found, but evidence is incomplete: linked work item(s) not visible to the tester: SEC-12",
+        "C2": "C2 no production deployment found, but evidence is incomplete: linked work item(s) not visible to the tester: SEC-12",
+        "C3": "C3 no production deployment found, but evidence is incomplete: linked work item(s) not visible to the tester: SEC-12",
+        "C4": "C4 no production deployment found, but evidence is incomplete: linked work item(s) not visible to the tester: SEC-12"
+      },
+      "repositoryLevelCheck": "pass"
+    },
+    {
+      "id": "F43",
+      "title": "Graph shows only a staging deployment, Jira counts two deployments",
+      "tags": [
+        "coverage",
+        "population-guard",
+        "row-loss"
+      ],
+      "expected": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "actual": {
+        "C1": "insufficient",
+        "C2": "insufficient",
+        "C3": "insufficient",
+        "C4": "insufficient",
+        "overall": "insufficient"
+      },
+      "reasons": {
+        "C1": "C1 no production deployment found, but evidence is incomplete: deployment count mismatch: graph 1, Jira 2",
+        "C2": "C2 no production deployment found, but evidence is incomplete: deployment count mismatch: graph 1, Jira 2",
+        "C3": "C3 no production deployment found, but evidence is incomplete: deployment count mismatch: graph 1, Jira 2",
+        "C4": "C4 no production deployment found, but evidence is incomplete: deployment count mismatch: graph 1, Jira 2"
+      },
+      "repositoryLevelCheck": "pass"
     }
   ]
 }

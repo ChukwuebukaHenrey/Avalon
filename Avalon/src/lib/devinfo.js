@@ -5,7 +5,7 @@
 // - seed synthetic demo PRs and deployments (seed.js), and
 // - read back PR identities that TWG returns as null (identity.js).
 import api, { route } from '@forge/api';
-import { call, jsonRequest } from './http';
+import { call, jsonRequest } from './http.js';
 
 /** Submits repositories with pull requests. Jira answers 202 Accepted. */
 export const submitDevInfo = (payload) =>

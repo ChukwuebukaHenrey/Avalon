@@ -1,0 +1,91 @@
+For the Jira work item PLAT-33511, here is the change evidence:
+Pull Requests
+PLAT-33511 Rotate signing key [acct]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511
+
+PLAT-33511 Rotate signing key [email]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-email
+
+PLAT-33511 Rotate signing key [me]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-me
+
+
+Production Deployments
+Number of production deployments: 1
+
+For the Jira work item PLAT-33511, here is the change evidence:
+Pull Requests
+PLAT-33511 Rotate signing key [acct]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+PLAT-33511 Rotate signing key [email]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-email
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+PLAT-33511 Rotate signing key [me]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-me
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+
+Production Deployments
+Count: 1
+
+For the Jira work item PLAT-33511, here is the change evidence:
+Pull Requests
+PLAT-33511 Rotate signing key [acct]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+PLAT-33511 Rotate signing key [email]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-email
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+PLAT-33511 Rotate signing key [me]
+Status: MERGED
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-me
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+
+
+Production Deployments
+Number of production deployments: 1
+
+
+For the Jira work item PLAT-33511, here is the change evidence:
+Pull Requests
+PLAT-33511 Rotate signing key [acct]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511
+
+PLAT-33511 Rotate signing key [email]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-email
+
+PLAT-33511 Rotate signing key [me]
+Status: MERGED
+Reviewer Approvals: 1 APPROVED, 1 NEEDSWORK
+URL: https://code.example.com/avalon-demo/payments-service/pull/plat-33511-me
+
+
+Production Deployments
+Count: 1
+
+PLAT-33511: 3 PR(s), 6 reviewer(s) [APPROVED, NEEDSWORK, APPROVED, NEEDSWORK, APPROVED, NEEDSWORK], 1 deployment(s). 136587s after seeding.
+
+I accidently ran seed after the first teamgraphquery and here are the results:PLAT-33511: 3 PR(s), 6 reviewer(s) [APPROVED, NEEDSWORK, APPROVED, NEEDSWORK, APPROVED, NEEDSWORK], 2 deployment(s). 89s after seeding.
+PLAT-33511: 3 PR(s), 6 reviewer(s) [APPROVED, NEEDSWORK, APPROVED, NEEDSWORK, APPROVED, NEEDSWORK], 2 deployment(s). 128s after seeding.
+PLAT-33511: 3 PR(s), 6 reviewer(s) [APPROVED, NEEDSWORK, APPROVED, NEEDSWORK, APPROVED, NEEDSWORK], 2 deployment(s). 139s after seeding.
+PLAT-33511: 3 PR(s), 6 reviewer(s) [APPROVED, NEEDSWORK, APPROVED, NEEDSWORK, APPROVED, NEEDSWORK], 2 deployment(s). 161s after seeding.

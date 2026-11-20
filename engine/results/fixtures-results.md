@@ -1,8 +1,8 @@
 # Fixture results
 
-Generated 2026-11-18T15:19:40.155Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.1.
+Generated 2026-11-20T03:33:52.927Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.1.
 
-**Agreement with hand-labelled verdicts: 40/40 (100%).** No disagreements.
+**Agreement with hand-labelled verdicts: 43/43 (100%).** No disagreements.
 
 ## Per-case verdicts (actual; every cell matched its label unless listed above)
 
@@ -48,6 +48,9 @@ Generated 2026-11-18T15:19:40.155Z by `node engine/scripts/run-fixtures.mjs` aga
 | F38 | Teamwork Graph rate-limited while reading PRs | insufficient | insufficient | insufficient | insufficient | insufficient |
 | F39 | Production deployment linked to no change record (orphan) |  |  |  | **FAIL** |  |
 | F40 | Staging deployment linked to no change record |  |  |  | n/a |  |
+| F41 | Deployment read failed after retries: no deployments came back | insufficient | insufficient | insufficient | insufficient | insufficient |
+| F42 | Only visible work item has no deployment; another linked item is hidden | insufficient | insufficient | insufficient | insufficient | insufficient |
+| F43 | Graph shows only a staging deployment, Jira counts two deployments | insufficient | insufficient | insufficient | insufficient | insufficient |
 
 ## P4: why per-change, not per-repository
 

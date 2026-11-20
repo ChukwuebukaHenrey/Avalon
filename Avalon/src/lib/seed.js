@@ -9,7 +9,7 @@
 //
 // The 40-change demo scenario that uses these lives in step 3 of HANDOFF §6.
 import api, { route } from '@forge/api';
-import { call, jsonRequest } from './http';
+import { call, jsonRequest } from './http.js';
 
 /** Label and devinfo property that mark everything the seeder creates. */
 export const SEED_LABEL = 'avalon-demo';

@@ -4,9 +4,9 @@ import { cases } from '../fixtures/cases.mjs';
 import { runFixtures } from '../scripts/run-fixtures.mjs';
 import { evaluateChange, repositoryLevelCheck } from '../src/evaluate.js';
 
-test('suite has 40 uniquely numbered cases', () => {
-  assert.equal(cases.length, 40);
-  assert.equal(new Set(cases.map((c) => c.id)).size, 40);
+test('suite has 43 uniquely numbered cases', () => {
+  assert.equal(cases.length, 43);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 43);
 });
 
 const { rows } = runFixtures();

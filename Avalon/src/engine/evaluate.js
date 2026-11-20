@@ -164,11 +164,18 @@ function c4Change(cov, prodDeps) {
 export function evaluateChange(change, config) {
   const c = cfg(config);
   const prodDeps = productionDeployments(change, c);
+  const cov = coverage(change);
   if (!prodDeps.length) {
+    // Population guard (CONTROLS.md v0.2): incomplete evidence never removes a
+    // change from the population; the missing deployment may be the one not found.
+    const why = coverageReason(cov, { includeCount: true });
+    if (why) {
+      const ins = (id) => verdict('insufficient', `${id} no production deployment found, but evidence is incomplete: ${why}`);
+      return { key: change.key, inPopulation: true, overall: 'insufficient', controls: { C1: ins('C1'), C2: ins('C2'), C3: ins('C3'), C4: ins('C4') } };
+    }
     const na = verdict('not_applicable', 'no production deployment: not in population');
     return { key: change.key, inPopulation: false, overall: 'not_applicable', controls: { C1: na, C2: na, C3: na, C4: na } };
   }
-  const cov = coverage(change);
   const controls = {
     C1: c1(change, c, prodDeps, cov),
     C2: c2(change, c, cov).v,
