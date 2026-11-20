@@ -1,6 +1,6 @@
 # Handoff: Avalon (Codegeist 2026), after the TWG spike and the engine
 
-Written 18 Nov 2026, updated 20 Nov 2026 13:00 UTC (steps 1–4 done and committed, last commit 4ebcb9f; 5a/5b/5d deployed as dev v5.4.0, uncommitted). **Jump to §7 for the current state, the commit plan and the check list.** Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
+Written 18 Nov 2026, updated 20 Nov 2026 13:00 UTC (steps 1–4, 5a, 5b, 5d done; 5a/5b/5d committed as 4e5b088 and deployed as dev v5.4.0; Ebuka's v5.4.0 check list pending). **Jump to §7 for the current state, the commit plan and the check list.** Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
 
 ## 1. Goal and constraints (unchanged)
 
@@ -229,11 +229,11 @@ Step 4 committed as `4ebcb9f` (Ebuka: never commit `assests/*.png`, `tests.txt`,
 
 ## 7. Current state (20 Nov 2026, ~13:00 UTC) — read this first
 
-- **Live:** dev **v5.4.0** (tests 44/44, `vite build` OK, `forge lint` clean). Last commit `4ebcb9f` (step 4). **Steps 5a, 5b, 5d are uncommitted.** 5c (Exceptions follow-ups/export) not started.
+- **Live:** dev **v5.4.0** (tests 44/44, `vite build` OK, `forge lint` clean). **Steps 5a, 5b, 5d committed as `4e5b088`** (Ebuka approved, 20 Nov). Nothing uncommitted except the excluded files below. 5c (Exceptions follow-ups/export) not started.
 - **Stray process:** a `python -` (PID 21428, started 12:32, under bash 27280/19344/5692) left by the 5b subagent is idle waiting on stdin. Harmless; stopping it was blocked by the permission classifier. Ebuka can close it (Task Manager or `Stop-Process -Id 21428`).
 - **Build/deploy:** `cd Avalon/static/main && npx vite build` (~1.5–3 min) then `cd ../.. && forge deploy -e development --non-interactive < /dev/null` (run deploy from `Avalon/`, not `static/`).
 
-### Commit prepared (ask Ebuka before running)
+### Commit 4e5b088 (done) — what it included
 
 Include: `Avalon/manifest.yml`, `Avalon/src/` (frontend `admin.jsx` (renamed from `index.jsx`), `panel.jsx`; lib `admin.js`, `settings.js`, `demo.js`, `evidence.js`, `identity.js`, `runner.js`, `runs.js`, `store.js`, `twg.js`; `resolvers/index.js`), `Avalon/test/runs.test.mjs`, `Avalon/test/settings.test.mjs`, `Avalon/static/main/` (source, `package.json`, `package-lock.json`, `index.html`, `vite.config.js`, `src/assets/*.png`; `build/` and `node_modules/` are gitignored), `HANDOFF.md`.
 Exclude (Ebuka's rule): `assests/*.png`, `assests/cards.webp`, `assests/logo*.png`, `tests.txt`, `read as soon as you finish opus.txt`. Never `.env`. No Claude co-author trailer (memory: no-coauthor-trailer).
@@ -265,7 +265,7 @@ Report problems with screenshots in `assests/` (don't commit them).
 
 ### Then, in order
 
-1. Fix what the check list turns up; commit (ask first).
+1. **Exact next action:** Ebuka runs the v5.4.0 check list above and reports. Fix what it turns up; commit (ask first).
 2. **5c:** Exceptions tab follow-ups (owner/note per exception, stored in SQL) and export (CSV of the run's exceptions). Small; Sonnet can do the page side, the SQL/resolver side needs care (store.js migrations v005+).
 3. **Step 6:** Confluence workpaper with seeded sampling and an integrity hash.
 4. Steps 7–10 as listed in §6. P7 practitioner outreach due **1 Dec**.
