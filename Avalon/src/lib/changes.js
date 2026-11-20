@@ -69,6 +69,19 @@ export function approvalFromChangelog(histories, fieldId, approver) {
   return latest ? new Date(latest).toISOString() : null;
 }
 
+/** The field's current value (accountId or null) from its latest changelog entry. */
+export function currentFromChangelog(histories, fieldId) {
+  let latest = null;
+  for (const h of histories || []) {
+    for (const item of h.items || []) {
+      if ((item.fieldId === fieldId || item.field === fieldId) && (latest == null || Date.parse(h.created) >= Date.parse(latest.at))) {
+        latest = { at: h.created, to: item.to || null };
+      }
+    }
+  }
+  return latest ? latest.to : null;
+}
+
 /** Returns `{ id, key }` for every issue linked to the change, in either direction. */
 export function linkedWorkItems(issuelinks) {
   const seen = new Map();
@@ -103,8 +116,14 @@ export function parseChangeRecord(issue, histories, settings) {
   const f = issue.fields || {};
   const statusName = String((f.status && f.status.name) || '');
   const declined = (settings.declinedStatuses || []).some((s) => s.toLowerCase() === statusName.toLowerCase());
-  const approverField = settings.approvedByFieldId ? f[settings.approvedByFieldId] : null;
-  const approver = (approverField && approverField.accountId) || null;
+  const fieldId = settings.approvedByFieldId;
+  // Jira returns the field empty (or leaves it out) when it is on no screen.
+  // The changelog records every change, so its latest entry is the current
+  // value; if the field was really cleared, that entry is empty too.
+  const fromField = (fieldId && f[fieldId] && f[fieldId].accountId) || null;
+  const fromChangelog = fromField || !fieldId ? null : currentFromChangelog(histories, fieldId);
+  const approver = fromField || fromChangelog;
+  const approverSource = fromField ? 'field' : fromChangelog ? 'changelog' : null;
 
   let approval;
   if (declined) approval = { status: 'declined', approver, approvedAt: null };
@@ -124,6 +143,7 @@ export function parseChangeRecord(issue, histories, settings) {
     created: f.created || null,
     implementer: (f.assignee && f.assignee.accountId) || null,
     approval,
+    approverSource,
     emergency: (f.labels || []).includes(settings.emergencyLabel),
     workItems: linkedWorkItems(f.issuelinks),
   };
@@ -153,14 +173,15 @@ export async function searchChangeRecords(settings, period, nextPageToken = null
   };
 }
 
-/** Reads the full changelog of one issue as the user. */
-export async function fetchChangelog(issueIdOrKey) {
+/** Reads the full changelog of one issue, as the user (default) or as the app. */
+export async function fetchChangelog(issueIdOrKey, as = 'user') {
+  const requester = as === 'app' ? api.asApp() : api.asUser();
   const histories = [];
   let startAt = 0;
   for (let page = 0; page < MAX_CHANGELOG_PAGES; page++) {
     const { body } = await call(
       `changelog ${issueIdOrKey}`,
-      api.asUser().requestJira(route`/rest/api/3/issue/${issueIdOrKey}/changelog?startAt=${startAt}&maxResults=100`),
+      requester.requestJira(route`/rest/api/3/issue/${issueIdOrKey}/changelog?startAt=${startAt}&maxResults=100`),
     );
     histories.push(...(body.values || []));
     startAt += (body.values || []).length;
@@ -198,7 +219,19 @@ export async function readChangeRecord(issueIdOrKey, settings) {
     errors.push({ source: 'settings', code: 'NO_APPROVAL_FIELD', message: '"Approved by" field is not configured' });
   }
 
-  const change = parseChangeRecord(issue, histories, settings);
+  let change = parseChangeRecord(issue, histories, settings);
+
+  // Reads as the user hide changelog entries of a field that is on no screen.
+  // The user can read this change record, so reading its approval history as
+  // the app shows no more than the record itself.
+  if (settings.approvedByFieldId && !change.approverSource) {
+    try {
+      const appChange = parseChangeRecord(issue, await fetchChangelog(issue.id, 'app'), settings);
+      if (appChange.approverSource) change = { ...appChange, approverSource: `${appChange.approverSource}-app` };
+    } catch (e) {
+      errors.push({ source: 'jira', code: 'CHANGELOG_READ_APP', message: e.message });
+    }
+  }
 
   // Visibility: the app sees every link, the user only the ones they may browse.
   try {
@@ -215,9 +248,29 @@ export async function readChangeRecord(issueIdOrKey, settings) {
   return { ...change, ok: errors.length === 0, errors };
 }
 
-/** Finds a custom field id by its exact name (e.g. "Approved by"), or null. */
+/** Pure: of several custom fields with this exact name, the oldest (lowest number) id, or null. */
+export function oldestFieldId(fields, name) {
+  const num = (id) => Number(String(id).replace(/\D/g, '')) || Infinity;
+  const ids = (fields || []).filter((f) => f.name === name && String(f.id).startsWith('customfield_')).map((f) => f.id);
+  return ids.sort((a, b) => num(a) - num(b))[0] || null;
+}
+
+/**
+ * Finds a custom field id by its exact name (e.g. "Approved by"), or null.
+ * Uses the paginated field search: `GET /rest/api/3/field` leaves out fields
+ * that are on no screen, which made setup create a duplicate field each time.
+ * If duplicates exist, the oldest wins (it holds the earliest values).
+ */
 export async function findFieldId(name) {
-  const { body } = await call('list fields', api.asUser().requestJira(route`/rest/api/3/field`));
-  const match = (body || []).find((f) => f.custom && f.name === name);
-  return match ? match.id : null;
+  const fields = [];
+  for (let startAt = 0, page = 0; page < 10; page++) {
+    const { body } = await call(
+      'search fields',
+      api.asUser().requestJira(route`/rest/api/3/field/search?type=custom&query=${name}&startAt=${startAt}&maxResults=50`),
+    );
+    fields.push(...((body && body.values) || []));
+    startAt += ((body && body.values) || []).length;
+    if (!body || body.isLast || !(body.values || []).length) break;
+  }
+  return oldestFieldId(fields, name);
 }

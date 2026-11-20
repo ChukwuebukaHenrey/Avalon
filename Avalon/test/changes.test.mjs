@@ -8,6 +8,7 @@ import {
   linkedWorkItems,
   markVisibility,
   parseChangeRecord,
+  oldestFieldId,
 } from '../src/lib/changes.js';
 
 const FIELD = 'customfield_10050';
@@ -80,6 +81,19 @@ test('approver set without a changelog entry has no approval time', () => {
   assert.deepEqual(c.approval, { status: 'approved', approver: 'appr', approvedAt: null });
 });
 
+test('field empty or missing in the issue read (on no screen): approver from the latest changelog entry', () => {
+  const histories = [history('2026-10-02T12:00:00.000+0000', 'old'), history('2026-10-03T12:00:00.000+0000', 'appr')];
+  for (const fields of [{}, { [FIELD]: null }]) {
+    const c = parseChangeRecord(issue(fields), histories, settings);
+    assert.deepEqual(c.approval, { status: 'approved', approver: 'appr', approvedAt: '2026-10-03T12:00:00.000Z' });
+    assert.equal(c.approverSource, 'changelog');
+  }
+  // A field that was really cleared has an empty latest entry: no approval.
+  const cleared = parseChangeRecord(issue({ [FIELD]: null }), [...histories, history('2026-10-04T12:00:00.000+0000', null)], settings);
+  assert.equal(cleared.approval.status, 'none');
+  assert.equal(cleared.approverSource, null);
+});
+
 test('declined status wins over the approver field; no approver means none', () => {
   const declined = parseChangeRecord(issue({ status: { name: 'rejected' }, [FIELD]: { accountId: 'appr' } }), [], settings);
   assert.equal(declined.approval.status, 'declined');
@@ -87,4 +101,15 @@ test('declined status wins over the approver field; no approver means none', () 
   assert.deepEqual(none.approval, { status: 'none', approver: null, approvedAt: null });
   assert.equal(none.implementer, null);
   assert.equal(none.emergency, false);
+});
+
+test('oldestFieldId: exact name, custom only, lowest number wins', () => {
+  const fields = [
+    { id: 'customfield_10842', name: 'Approved by' },
+    { id: 'customfield_10840', name: 'Approved by' },
+    { id: 'customfield_10003', name: 'Approvers' },
+    { id: 'customfield_9999', name: 'Approved by (old)' },
+  ];
+  assert.equal(oldestFieldId(fields, 'Approved by'), 'customfield_10840');
+  assert.equal(oldestFieldId(fields, 'Missing'), null);
 });

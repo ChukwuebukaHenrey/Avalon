@@ -61,8 +61,8 @@ export async function pickIssueType(projectKey, preferredName = 'Task') {
   return type;
 }
 
-/** Creates one work item labelled for the seeder. Returns { id, key }. */
-export async function createWorkItem({ projectKey, issueTypeId, summary, labels = [] }) {
+/** Creates one work item labelled for the seeder; `fields` adds extra fields. Returns { id, key }. */
+export async function createWorkItem({ projectKey, issueTypeId, summary, labels = [], fields = {} }) {
   const created = await call(
     'create issue',
     api.asUser().requestJira(
@@ -73,6 +73,7 @@ export async function createWorkItem({ projectKey, issueTypeId, summary, labels 
           issuetype: { id: issueTypeId },
           summary,
           labels: [SEED_LABEL, ...labels],
+          ...fields,
         },
       }),
     ),

@@ -100,6 +100,6 @@ export async function assembleChange(cloudId, changeKey, settings) {
 
   return {
     change: merged,
-    meta: { ms: Date.now() - started, summary: record.summary, status: record.status, created: record.created },
+    meta: { ms: Date.now() - started, summary: record.summary, status: record.status, created: record.created, approverSource: record.approverSource },
   };
 }
