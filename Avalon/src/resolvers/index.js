@@ -4,6 +4,8 @@ import Resolver from '@forge/resolver';
 import { DEFAULT_CONFIG, VERDICTS } from '../engine/evaluate';
 import { ensureApprovedByField, getSettings, probeApprovalEdit } from '../lib/demo';
 import { seedStep, verifyStep, resetStep } from '../lib/demoseed';
+import { startRun, runStep, getRunWithRows, listRuns } from '../lib/runner';
+import { quarterOf } from '../lib/runs';
 
 const resolver = new Resolver();
 
@@ -36,5 +38,11 @@ resolver.define('demoProbe', safely(({ context }) => probeApprovalEdit(context.a
 resolver.define('demoSeed', safely(({ context }) => seedStep(context.accountId)));
 resolver.define('demoVerify', safely(({ payload, context }) => verifyStep(context.cloudId, { restart: (payload && payload.restart) || false })));
 resolver.define('demoReset', safely(() => resetStep()));
+
+// Test runs: the page starts a run, then calls runStep until it is finished.
+resolver.define('runStart', safely(({ payload, context }) => startRun(context.accountId, (payload && payload.period) || quarterOf())));
+resolver.define('runStep', safely(({ payload, context }) => runStep(context.cloudId, payload.runId)));
+resolver.define('runGet', safely(async ({ payload }) => ({ data: await getRunWithRows(payload.runId) })));
+resolver.define('runList', safely(async () => ({ runs: await listRuns() })));
 
 export const handler = resolver.getDefinitions();

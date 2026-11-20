@@ -32,6 +32,11 @@ modules:
         value: Avalon demo deployments
       homeUrl: https://code.example.com/avalon-demo
 
+  # Forge SQL database for runs and results (src/lib/store.js).
+  sql:
+    - key: main
+      engine: mysql
+
   function:
     - key: resolver
       handler: index.handler

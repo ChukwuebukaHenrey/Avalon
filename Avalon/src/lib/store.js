@@ -1,0 +1,146 @@
+// Forge SQL storage for test runs (HANDOFF §6 step 4).
+//
+// runs         one row per run: period, who/when, population snapshot hash,
+//              settings used, summary.
+// run_changes  one row per change in the population snapshot: position,
+//              status (pending/done/error), verdicts, input hash and the full
+//              engine input and result as JSON.
+// Times are epoch milliseconds (BIGINT). Rovo actions and MCP tools read these
+// rows; they never call the Teamwork Graph themselves (HANDOFF §5).
+import sql, { migrationRunner } from '@forge/sql';
+
+const MIGRATIONS = [
+  [
+    'v001_create_runs',
+    `CREATE TABLE IF NOT EXISTS runs (
+      id VARCHAR(64) PRIMARY KEY,
+      period_start VARCHAR(10) NOT NULL,
+      period_end VARCHAR(10) NOT NULL,
+      status VARCHAR(16) NOT NULL,
+      started_by VARCHAR(128),
+      started_at BIGINT NOT NULL,
+      finished_at BIGINT,
+      population INT NOT NULL DEFAULT 0,
+      snapshot_hash VARCHAR(64),
+      jql TEXT,
+      settings_json TEXT,
+      summary_json TEXT,
+      error TEXT
+    )`,
+  ],
+  [
+    'v002_create_run_changes',
+    `CREATE TABLE IF NOT EXISTS run_changes (
+      run_id VARCHAR(64) NOT NULL,
+      change_key VARCHAR(64) NOT NULL,
+      change_id VARCHAR(32),
+      position INT NOT NULL,
+      status VARCHAR(16) NOT NULL,
+      overall VARCHAR(16),
+      c1 VARCHAR(16),
+      c2 VARCHAR(16),
+      c3 VARCHAR(16),
+      c4 VARCHAR(16),
+      in_population TINYINT,
+      input_hash VARCHAR(64),
+      input_json MEDIUMTEXT,
+      result_json MEDIUMTEXT,
+      error TEXT,
+      ms INT,
+      evaluated_at BIGINT,
+      PRIMARY KEY (run_id, change_key)
+    )`,
+  ],
+];
+
+let schemaReady = false;
+
+/** Applies pending migrations once per function instance. */
+export async function ensureSchema() {
+  if (schemaReady) return;
+  let runner = migrationRunner;
+  for (const [name, statement] of MIGRATIONS) {
+    if (!runner.getEnqueued().some((m) => m.name === name)) runner = runner.enqueue(name, statement);
+  }
+  await runner.run();
+  schemaReady = true;
+}
+
+const exec = (query, ...params) => sql.prepare(query).bindParams(...params).execute();
+
+export async function createRun({ id, period, startedBy, startedAt, jql, settings, keys, snapshotHash }) {
+  await exec(
+    `INSERT INTO runs (id, period_start, period_end, status, started_by, started_at, population, snapshot_hash, jql, settings_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id, period.start, period.end, 'running', startedBy, startedAt, keys.length, snapshotHash, jql, JSON.stringify(settings),
+  );
+  // Population snapshot: one pending row per change, in key order.
+  const CHUNK = 50;
+  for (let i = 0; i < keys.length; i += CHUNK) {
+    const part = keys.slice(i, i + CHUNK);
+    const values = part.map(() => '(?, ?, ?, ?, ?)').join(', ');
+    const params = part.flatMap((k, n) => [id, k.key, k.id, i + n, 'pending']);
+    await exec(`INSERT INTO run_changes (run_id, change_key, change_id, position, status) VALUES ${values}`, ...params);
+  }
+}
+
+export async function nextPending(runId, limit) {
+  const { rows } = await exec(
+    `SELECT change_key, change_id, position FROM run_changes WHERE run_id = ? AND status = 'pending' ORDER BY position LIMIT ${Number(limit) | 0}`,
+    runId,
+  );
+  return rows;
+}
+
+export async function saveResult(runId, changeKey, row, evaluatedAt) {
+  await exec(
+    `UPDATE run_changes SET status = ?, overall = ?, c1 = ?, c2 = ?, c3 = ?, c4 = ?, in_population = ?,
+       input_hash = ?, input_json = ?, result_json = ?, ms = ?, evaluated_at = ?, error = NULL
+     WHERE run_id = ? AND change_key = ?`,
+    row.status, row.overall, row.c1, row.c2, row.c3, row.c4, row.inPopulation,
+    row.inputHash, row.inputJson, row.resultJson, row.ms, evaluatedAt, runId, changeKey,
+  );
+}
+
+export async function saveError(runId, changeKey, message, evaluatedAt) {
+  await exec(
+    `UPDATE run_changes SET status = 'error', error = ?, evaluated_at = ? WHERE run_id = ? AND change_key = ?`,
+    String(message).slice(0, 2000), evaluatedAt, runId, changeKey,
+  );
+}
+
+/** Status columns for every change in a run (no JSON), for summaries and tables. */
+export async function runRows(runId) {
+  const { rows } = await exec(
+    `SELECT change_key, position, status, overall, c1, c2, c3, c4, in_population, input_hash, error, ms
+     FROM run_changes WHERE run_id = ? ORDER BY position`,
+    runId,
+  );
+  return rows;
+}
+
+/** One change's stored input and result (for change detail, actions and MCP). */
+export async function runChange(runId, changeKey) {
+  const { rows } = await exec(`SELECT * FROM run_changes WHERE run_id = ? AND change_key = ?`, runId, changeKey);
+  return rows[0] || null;
+}
+
+export async function finishRun(runId, status, summary, finishedAt, error = null) {
+  await exec(
+    `UPDATE runs SET status = ?, summary_json = ?, finished_at = ?, error = ? WHERE id = ?`,
+    status, JSON.stringify(summary), finishedAt, error, runId,
+  );
+}
+
+export async function getRun(runId) {
+  const { rows } = await exec(`SELECT * FROM runs WHERE id = ?`, runId);
+  return rows[0] || null;
+}
+
+export async function listRuns(limit = 20) {
+  const { rows } = await exec(
+    `SELECT id, period_start, period_end, status, started_by, started_at, finished_at, population, snapshot_hash, summary_json
+     FROM runs ORDER BY started_at DESC LIMIT ${Number(limit) | 0}`,
+  );
+  return rows;
+}
