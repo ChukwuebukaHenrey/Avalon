@@ -51,6 +51,10 @@ const MIGRATIONS = [
       PRIMARY KEY (run_id, change_key)
     )`,
   ],
+  // Change title and display metadata (summary, Jira status, approver source),
+  // kept out of input_json so the input hash covers only engine evidence.
+  ['v003_run_changes_title', `ALTER TABLE run_changes ADD COLUMN title VARCHAR(255)`],
+  ['v004_run_changes_meta', `ALTER TABLE run_changes ADD COLUMN meta_json TEXT`],
 ];
 
 let schemaReady = false;
@@ -92,14 +96,49 @@ export async function nextPending(runId, limit) {
   return rows;
 }
 
-export async function saveResult(runId, changeKey, row, evaluatedAt) {
+export async function saveResult(runId, changeKey, row, evaluatedAt, meta = {}) {
   await exec(
     `UPDATE run_changes SET status = ?, overall = ?, c1 = ?, c2 = ?, c3 = ?, c4 = ?, in_population = ?,
-       input_hash = ?, input_json = ?, result_json = ?, ms = ?, evaluated_at = ?, error = NULL
+       input_hash = ?, input_json = ?, result_json = ?, ms = ?, evaluated_at = ?, error = NULL,
+       title = ?, meta_json = ?
      WHERE run_id = ? AND change_key = ?`,
     row.status, row.overall, row.c1, row.c2, row.c3, row.c4, row.inPopulation,
-    row.inputHash, row.inputJson, row.resultJson, row.ms, evaluatedAt, runId, changeKey,
+    row.inputHash, row.inputJson, row.resultJson, row.ms, evaluatedAt,
+    meta.summary ? String(meta.summary).slice(0, 255) : null, JSON.stringify(meta),
+    runId, changeKey,
   );
+}
+
+/** Every change in a run with its stored JSON, for the page's table (see runs.tableRow). */
+export async function runRowsFull(runId) {
+  const { rows } = await exec(
+    `SELECT change_key, position, status, overall, c1, c2, c3, c4, in_population, input_hash, error, ms,
+       title, input_json, result_json
+     FROM run_changes WHERE run_id = ? ORDER BY position`,
+    runId,
+  );
+  return rows;
+}
+
+/** Change key + stored assembleChange meta for every evaluated change in a run (settings unmapped queue). */
+export async function runMetas(runId) {
+  const { rows } = await exec(
+    `SELECT change_key, meta_json FROM run_changes WHERE run_id = ? AND meta_json IS NOT NULL ORDER BY position`,
+    runId,
+  );
+  return rows;
+}
+
+/** The newest evaluated result for one change across all runs (issue panel, test_change). */
+export async function latestChangeResult(changeKey) {
+  const { rows } = await exec(
+    `SELECT rc.*, r.started_at AS run_started_at, r.period_start, r.period_end
+     FROM run_changes rc JOIN runs r ON r.id = rc.run_id
+     WHERE rc.change_key = ? AND rc.status = 'done'
+     ORDER BY r.started_at DESC LIMIT 1`,
+    changeKey,
+  );
+  return rows[0] || null;
 }
 
 export async function saveError(runId, changeKey, message, evaluatedAt) {

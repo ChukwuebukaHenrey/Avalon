@@ -1,6 +1,6 @@
 # Handoff: Avalon (Codegeist 2026), after the TWG spike and the engine
 
-Written 18 Nov 2026, updated 20 Nov 2026 (TWG-in-action resolved; step 2 done; engine v0.2; step 3 started). Last commit f6f6f66; everything after is uncommitted. Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
+Written 18 Nov 2026, updated 20 Nov 2026 13:00 UTC (steps 1–4 done and committed, last commit 4ebcb9f; 5a/5b/5d deployed as dev v5.4.0, uncommitted). **Jump to §7 for the current state, the commit plan and the check list.** Assume no conversation history. Read this file, then `assests/Codegeist 2026 — Idea Research & Recommendation.md` (the research brief; section I overrides earlier sections). Also follow the working rules in `read as soon as you finish opus.txt`: use the cheapest capable model, keep output concise, and write a new handoff at about 150k tokens of context.
 
 ## 1. Goal and constraints (unchanged)
 
@@ -203,4 +203,71 @@ Optional later: Reset + reseed so F08 (on-create) is included.
 
 **STEP 4 LIVE RUN PASSED (20 Nov, dev v5.0.0, output in `tests.txt`):** `run-1795165219440` finished; population 30, evaluated 30, failedToRead 0, tested 29, notInScope 1 (F16), pass 10 / fail 16 / insufficient 3. All 30 rows match their fixtures on every control. The key-to-case mapping was inferred from seed order (2 issues per case: PLAT-33513 = F01 … PLAT-33573 = F35; F06 = 33523 unlabelled, F08 created nothing), not read from KVS. F39/F40 are correctly outside the population. Deployment-side C4 is still open (see step 4 "Not done").
 
-**Exact next action:** ask Ebuka whether to commit step 4 (never add Co-Authored-By/Claude lines; never commit `.env`; also ask whether to commit the untracked `assests/*.png` mockups, `tests.txt` and `read as soon as you finish opus.txt`). Then step 5 (Custom UI page per brief I3/I4).
+Step 4 committed as `4ebcb9f` (Ebuka: never commit `assests/*.png`, `tests.txt`, `read as soon as you finish opus.txt`).
+
+**Step 5a written and deployed (20 Nov, dev v5.1.0, uncommitted, NOT yet seen in the browser):**
+- Custom UI package `Avalon/static/main/` (Vite 5 + React 18.3 + pinned `@atlaskit/*` + `@forge/bridge`; own `package.json`; **`npm install` took 46 min**; `npx vite build` → `build/`, gitignored, ~1.5 min). **Run the build before every deploy.** Manifest: global page = resource `main` → `static/main/build` (Custom UI); new `jira:adminPage` "Avalon settings" = resource `admin` → `src/frontend/admin.jsx` (the old UI Kit placeholder with the demo buttons, moved); issue panel = resource `panel` → `src/frontend/panel.jsx` (UI Kit; reads `changeLatest`: latest stored verdict, four controls, PR/deploy counts, link to the page via `environmentId`); `permissions.content.styles: [unsafe-inline]` (Atlaskit runtime styles).
+- Page (`src/App.jsx`): black brand band with yellow logo tile (`src/assets/avalon-mark.png`, made from Ebuka's logo), name in yellow, run status chip, quarter selector; tabs Overview · Changes · Exceptions · Workpapers (placeholder until step 6) · Runs; banners for paused run (Resume/Cancel), incomplete coverage, errors. Run loop: `runStart`, then `runStep` until done, retries 4× with backoff and a notice, cancel → `runCancel`, table refreshed every 2 steps. Overview: scope bar + Run test, 6 tiles (hero = population; "deployments with no change record" shows "Not measured yet"), control summary bars (click → Changes filtered by control), newest 5 exceptions, last-run panel. Changes: search + verdict/control/emergency filters, DynamicTable; row → ChangeDetail (5a: per-control verdict + reason, PR and deployment lists, identity/read-error notes, Open in Jira). Exceptions grouped by control. Runs: history + compare two runs (verdict or evidence-hash changes). People names via `requestJira /rest/api/3/user/bulk` as the user. Brand yellow `#e8ff36` (sampled from references) and black are the only non-token colours (`styles.css`).
+- Backend: SQL migrations `v003` (`title`), `v004` (`meta_json`) on `run_changes`; `saveResult` stores `assembleChange` meta; pure `tableRow` in `runs.js` (tested; app `npm test` 37/37); `store.runRowsFull`, `latestChangeResult`; runner `getRunTable`, `getLatestRunTable`, `getRunChange`, `getLatestForChange`, `cancelRun`, `publicRun`; resolvers `bootstrap`, `runTable`, `runChange`, `changeLatest`, `runCancel`. `forge lint` clean.
+- Rows from the run before v5.1.0 have no title (shown blank); a new run fills them.
+
+**Ebuka's review of v5.1.0 (20 Nov, screenshots `assests/Screenshot 2026-11-20 11*.png`):** page, run loop (30/30 rows), Changes table and Change detail all work in light and dark. Problems: (1) logo showed as a black box (cause: `logo1.png` wordmark / `logo2.png` mark are RGBA with transparent black pixels; my conversion dropped alpha); (2) he couldn't find "Avalon settings"; (3) he disliked the overview tiles and supplied `assests/cards.webp` (stacked card: raised inner card on a tinted back layer with an uppercase footer strip, small uppercase tags); (4) asked to use Phosphor icons and other components where the design permits. Also seen: dark mode hid the band tagline and the hero tile text (`--ds-text-inverse` is dark in dark theme); tiles wrapped 5+1.
+
+**Fixes written (20 Nov, NOT yet built/deployed):**
+- Assets regenerated from the alpha channel: `src/assets/avalon-mark.png` (black mark 96 px, on the yellow tile) and `avalon-wordmark-yellow.png` (yellow wordmark, replaces the "Avalon" text in the band). `Brand.jsx` exports `LogoTile`, `Wordmark`.
+- `--avalon-on-black: #fff` for text on brand black (band, hero) in both themes; band gets a 3 px yellow bottom border; band "Settings" link (Phosphor `GearSix`) → `router.navigate('/jira/settings/apps/<appId>/<envId>')`.
+- `StatTile.jsx` rewritten as the stacked card (`tone` brand|info|pass|fail|insufficient|neutral, `icon`, `tags`, `footer`); CSS `.stat*` in `styles.css`; grid 3 columns, 6 at ≥1280 px, 2 at ≤700 px. Overview tiles use Phosphor duotone icons (Stack, RocketLaunch, SealCheck, WarningOctagon, Question, LinkBreak); control rows get icons (Stamp, UsersThree, Scales, TreeStructure); new "Verdict mix" donut (`components/Donut.jsx`, plain SVG with token CSS classes, because SVG attributes can't use `var()`); middle row is now `grid-3`: Controls | Verdict mix | Last run.
+- `npm install @phosphor-icons/react@2.1.7 recharts@2.15.0` was running in the background (log `C:/Users/ADMIN/AppData/Local/Temp/claude/npm-phosphor.log`). Recharts is **not used**; remove it from `static/main/package.json`. A build attempted mid-install failed with "Failed to resolve entry for package @phosphor-icons/react" (install not finished). If it persists after the install, delete `node_modules/@phosphor-icons` and reinstall.
+
+**Fixes built and deployed (20 Nov, dev v5.2.0, lint clean, uncommitted):** `recharts` removed from `static/main/package.json` and lockfile; `@phosphor-icons/react` pinned to `2.1.7`; `vite build` OK (2m43s, main chunk 918 kB).
+
+**v5.3.0 (20 Nov):** wordmark was stretched because `.stack` (column flex) stretches children; fixed with `align-self: flex-start`, height 22 px; asset regenerated trimmed at 488×120 from `logo1.png` alpha; `Wordmark` falls back to yellow text on load error. Ebuka asked whether the admin page should look like the dev placeholder: no, the real one is step 5d (brief line 490: scope, control rules, service accounts, identity mapping + unmapped queue, health check, demo data). Asked him whether 5d or 5b comes next.
+
+**5d + 5b written (20 Nov, uncommitted; deployed as dev v5.4.0: tests 44/44, build OK, lint clean):**
+- 5d settings (Opus): `src/lib/settings.js` (pure: `SETTINGS_DEFAULTS` = change settings + engine knobs + `serviceAccounts` + `identityMap`; `normalizeSettings` validation; `engineConfig(settings)` now used by `runner.js` so runs honour production env types, retro window, countFailedDeployments, changesRequestedBlocks; demo verify still uses defaults on purpose = fixture proof). `demo.js` getSettings merges `SETTINGS_DEFAULTS`. Identity map: `twg.js` keeps `ThirdPartyUser` as `authorPerson`/reviewer `person` (only when present, `withKey`); `identity.js` keeps devinfo names, adds `identityIndex`, `applyIdentityMap` (fills nulls only, `identitySource: 'mapping'`), `unmappedPeople`; `evidence.js` applies the map before and after the devinfo fill and stores `meta.unmapped`. `src/lib/admin.js`: `getAdminState`, `updateSettings`, `healthCheck` (field, JQL approximate-count, storage, latest run, dev evidence, read errors, service accounts, unmapped; no TWG call), `unmappedQueue` (from `store.runMetas`). Resolvers `settingsGet`, `settingsSave`/`healthCheck`/`unmappedQueue` (admin module only). `admin.jsx` rewritten: tabs Scope and rules · People (UserPicker service accounts, mapping rows, unmapped queue with "Map") · Health · Demo data (Seed/Verify/Reset with confirm modal; Developer tools). Tests `test/settings.test.mjs`; app `npm test` 44/44; lint clean.
+- 5b (Sonnet subagent): `static/main/src/components/EvidenceChain.jsx`, `Timeline.jsx`, `evidenceModel.js`; ChangeDetail cards "Evidence chain" and "Approval vs deployment timeline"; appended `.ev-*`/`.tl-*` CSS. Gaps: PR merge time = `updatedAt` (labelled), verdicts are change-level only. `getRunChange` now returns `config` (run's engine config) and the timeline uses its `retroApprovalWindowHours`.
+
+## 7. Current state (20 Nov 2026, ~13:00 UTC) — read this first
+
+- **Live:** dev **v5.4.0** (tests 44/44, `vite build` OK, `forge lint` clean). Last commit `4ebcb9f` (step 4). **Steps 5a, 5b, 5d are uncommitted.** 5c (Exceptions follow-ups/export) not started.
+- **Stray process:** a `python -` (PID 21428, started 12:32, under bash 27280/19344/5692) left by the 5b subagent is idle waiting on stdin. Harmless; stopping it was blocked by the permission classifier. Ebuka can close it (Task Manager or `Stop-Process -Id 21428`).
+- **Build/deploy:** `cd Avalon/static/main && npx vite build` (~1.5–3 min) then `cd ../.. && forge deploy -e development --non-interactive < /dev/null` (run deploy from `Avalon/`, not `static/`).
+
+### Commit prepared (ask Ebuka before running)
+
+Include: `Avalon/manifest.yml`, `Avalon/src/` (frontend `admin.jsx` (renamed from `index.jsx`), `panel.jsx`; lib `admin.js`, `settings.js`, `demo.js`, `evidence.js`, `identity.js`, `runner.js`, `runs.js`, `store.js`, `twg.js`; `resolvers/index.js`), `Avalon/test/runs.test.mjs`, `Avalon/test/settings.test.mjs`, `Avalon/static/main/` (source, `package.json`, `package-lock.json`, `index.html`, `vite.config.js`, `src/assets/*.png`; `build/` and `node_modules/` are gitignored), `HANDOFF.md`.
+Exclude (Ebuka's rule): `assests/*.png`, `assests/cards.webp`, `assests/logo*.png`, `tests.txt`, `read as soon as you finish opus.txt`. Never `.env`. No Claude co-author trailer (memory: no-coauthor-trailer).
+
+```sh
+git add Avalon/manifest.yml Avalon/src Avalon/test Avalon/static/main HANDOFF.md
+git commit -m "Add Avalon page, issue panel and settings page; evidence chain and timeline (steps 5a, 5b, 5d)"
+```
+
+### Ebuka's v5.4.0 check list (before 5c)
+
+Settings page (Jira ⚙ Settings → Apps → "Avalon settings", or band "Settings" link):
+1. Page loads with 4 tabs: Scope and rules · People · Health · Demo data. No raw JSON on first load.
+2. Scope and rules: fields show current values (JQL `labels = avalon-demo-change`, period "Created date", production `production`, field `customfield_10840`, label `emergency`, window 72, both toggles on). Save/Discard are disabled until something changes.
+3. Validation: set window to `0` → Save → red "Use whole hours from 1 to 720", nothing saved. Then `48` → Save → green "Settings saved". Set back to `72` and save.
+4. People: Service accounts picker shows the demo bot user (saved by the seeder). "Add mapping" adds a row; Remove deletes it; Discard reverts.
+5. Unmapped people: empty or shows old data until a new run (old runs predate it). After step 9 below, expect "Unmapped person" (demo cases with no account), role author/reviewer, with change keys and a "Map" button.
+6. Health: "Run health check" → table of 9 checks; expect OK for field, change records (~30+), storage, latest run; "Check" for unmapped people after a new run; Info for Rovo/MCP ("Not available in this version").
+7. Demo data: shows seed tag `avalon-seed-1795147303176`, project PLAT, 32 submitted, 32/32 matched. Do **not** press Reset (a confirm dialog should appear if pressed; Cancel it). Developer tools section at the bottom.
+
+Avalon page:
+8. Band: wordmark at natural proportions (not stretched), light and dark.
+9. Press **Run test** (a fresh run picks up the new identity data and settings). Expect the same 30-row result as `run-1795165219440`: pass 10 / fail 16 / insufficient 3 / not in scope 1.
+10. Open PLAT-33513 (F01) and a failing change (e.g. one with "deployed before approval"): **Evidence chain** card shows Change → Approval → Work items → PRs → Deployments with C1–C4 chips; broken links dashed red with a reason; stacks vertically on a narrow window.
+11. **Timeline** card: approval diamond, PR squares (labelled "last updated", not merge), deployment circles; deployments before approval ringed red; emergency changes show the window shaded. Check light and dark.
+12. Issue panel on PLAT-33513 still shows the latest verdict.
+
+Report problems with screenshots in `assests/` (don't commit them).
+
+### Then, in order
+
+1. Fix what the check list turns up; commit (ask first).
+2. **5c:** Exceptions tab follow-ups (owner/note per exception, stored in SQL) and export (CSV of the run's exceptions). Small; Sonnet can do the page side, the SQL/resolver side needs care (store.js migrations v005+).
+3. **Step 6:** Confluence workpaper with seeded sampling and an integrity hash.
+4. Steps 7–10 as listed in §6. P7 practitioner outreach due **1 Dec**.
+
+Known gaps: PR merge time unavailable (timeline uses `updatedAt`); verdicts are change-level only; deployment-side C4 (deployments with no change record) still has no data source; `tableRow` counts production by the literal `production` type, not the configurable list.

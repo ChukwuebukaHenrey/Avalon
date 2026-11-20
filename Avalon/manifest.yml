@@ -1,18 +1,25 @@
 modules:
-  # Main Avalon page. UI Kit placeholder for now; replaced by the Custom UI
-  # page from brief section I3/I4 in step 5.
+  # Main Avalon page: Custom UI (brief I3/I4), built from static/main.
   jira:globalPage:
     - key: avalon-global-page
       resource: main
       resolver:
         function: resolver
-      render: native
       title: Avalon
 
-  # Per-change view on the work item.
+  # Settings and demo tools (UI Kit). Jira admins only.
+  jira:adminPage:
+    - key: avalon-admin-page
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: Avalon settings
+
+  # Per-change view on the work item: latest stored verdict (UI Kit).
   jira:issuePanel:
     - key: avalon-issue-panel
-      resource: main
+      resource: panel
       resolver:
         function: resolver
       render: native
@@ -43,7 +50,11 @@ modules:
 
 resources:
   - key: main
-    path: src/frontend/index.jsx
+    path: static/main/build
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: panel
+    path: src/frontend/panel.jsx
 
 app:
   runtime:
@@ -53,6 +64,10 @@ app:
   id: ari:cloud:ecosystem::app/5fd1f336-e698-4ba0-a37f-37e30398389b
 
 permissions:
+  # Atlaskit components inject their styles at runtime.
+  content:
+    styles:
+      - unsafe-inline
   scopes:
     - read:jira-work
     - write:jira-work

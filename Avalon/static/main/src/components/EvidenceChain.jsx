@@ -1,0 +1,177 @@
+// Evidence chain: Change record -> Approval -> Work items -> Pull requests ->
+// Production deployments, left to right (stacked on narrow screens). Each node
+// carries the verdict of the control it evidences, shown as icon + text as well
+// as colour. A missing or broken link is drawn dashed with the reason beside it.
+// Colours come from CSS classes (design tokens), not SVG/inline colour attributes.
+import React from 'react';
+import {
+  FileText,
+  SealCheck,
+  ListChecks,
+  GitPullRequest,
+  RocketLaunch,
+  CheckCircle,
+  XCircle,
+  Question,
+  MinusCircle,
+} from '@phosphor-icons/react';
+import { VERDICT, formatTime, personName } from '../format.js';
+import { isProd, toMs } from './evidenceModel.js';
+
+const V_ICON = { pass: CheckCircle, fail: XCircle, insufficient: Question, not_applicable: MinusCircle };
+const vKey = (v) => (V_ICON[v] ? v : 'none');
+
+/** "C1 Pass" chip: icon and words, so colour is never the only signal. */
+function Chip({ control, verdict }) {
+  if (!verdict) return null;
+  const Icon = V_ICON[verdict] || Question;
+  const label = (VERDICT[verdict] || { label: verdict }).label;
+  return (
+    <span className={`ev-chip ev-${vKey(verdict)}`}>
+      <Icon size={12} weight="fill" aria-hidden="true" />
+      {control} {label}
+    </span>
+  );
+}
+
+function Node({ icon: Icon, label, detail, verdict, chips = [], note }) {
+  return (
+    <div className={`ev-node ev-${vKey(verdict)}`}>
+      <div className="ev-node-head">
+        <Icon size={18} weight="duotone" aria-hidden="true" />
+        <strong>{label}</strong>
+      </div>
+      {detail && <span className="ev-detail">{detail}</span>}
+      {note && <span className="ev-note">{note}</span>}
+      {chips.length > 0 && (
+        <span className="ev-chips">
+          {chips.map((c) => (
+            <Chip key={c.control} control={c.control} verdict={c.verdict} />
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** The connector between two columns; dashed with a reason when broken. */
+function Link({ reason }) {
+  return (
+    <div className={`ev-link ${reason ? 'ev-link--broken' : ''}`} aria-hidden={reason ? undefined : 'true'}>
+      <span className="ev-link-line" />
+      {reason && <span className="ev-link-reason">Broken link: {reason}</span>}
+    </div>
+  );
+}
+
+export default function EvidenceChain({ input, result, changeKey, names }) {
+  const approval = input.approval || {};
+  const workItems = input.workItems || [];
+  const prs = input.pullRequests || [];
+  const deployments = input.deployments || [];
+  const prod = deployments.filter(isProd);
+  const verdictOf = (c) => result && result.controls && result.controls[c] && result.controls[c].verdict;
+  const [c1, c2, c3, c4] = ['C1', 'C2', 'C3', 'C4'].map(verdictOf);
+
+  const approved = approval.status === 'approved';
+  const approvedMs = toMs(approval.approvedAt);
+  const readErrors = ((input.evidence && input.evidence.errors) || []).length;
+
+  // A production deployment before the approval time is the C1 problem.
+  const early = (d) => approvedMs != null && toMs(d.at) != null && toMs(d.at) < approvedMs;
+  const earlyCount = prod.filter(early).length;
+  const mergedPrs = prs.filter((p) => p.status === 'MERGED');
+
+  // Reason each link is broken, or null when it is fine.
+  const links = [
+    approved ? null : approval.status === 'declined' ? 'approval was declined' : 'no approval recorded',
+    workItems.length ? null : 'no linked work items',
+    prs.length ? null : 'no pull requests linked',
+    prod.length === 0
+      ? 'no production deployment linked'
+      : earlyCount
+        ? `${earlyCount} deployment${earlyCount > 1 ? 's' : ''} before approval`
+        : null,
+  ];
+
+  const summary = [
+    `Evidence chain for ${changeKey}.`,
+    `Approval: ${approved ? 'approved' : approval.status || 'none'}.`,
+    `${workItems.length} work items, ${prs.length} pull requests, ${prod.length} production deployments.`,
+    ...links.filter(Boolean).map((l) => `Broken link: ${l}.`),
+  ].join(' ');
+
+  return (
+    <div className="ev-chain" role="group" aria-label={summary}>
+      <div className="ev-col">
+        <Node icon={FileText} label="Change record" detail={changeKey} note={`Implementer: ${personName(names, input.implementer)}`} />
+      </div>
+      <Link reason={links[0]} />
+      <div className="ev-col">
+        <Node
+          icon={SealCheck}
+          label="Approval"
+          verdict={c1}
+          detail={approved ? personName(names, approval.approver) : approval.status || 'none'}
+          note={approved ? (approvedMs != null ? formatTime(approvedMs) : 'Approval time unknown') : undefined}
+          chips={[{ control: 'C1', verdict: c1 }, { control: 'C3', verdict: c3 }]}
+        />
+      </div>
+      <Link reason={links[1]} />
+      <div className="ev-col">
+        {workItems.length === 0 && <Node icon={ListChecks} label="Work items" detail="None linked" verdict="insufficient" />}
+        {workItems.map((w) => (
+          <Node
+            key={w.key}
+            icon={ListChecks}
+            label={w.key}
+            detail={w.visible === false ? 'Hidden from this tester' : 'Work item'}
+            verdict={w.visible === false ? 'insufficient' : undefined}
+            note={w.visible === false ? 'Evidence may be missing' : undefined}
+          />
+        ))}
+        {readErrors > 0 && <span className="ev-note">{readErrors} read error(s), see evidence notes</span>}
+      </div>
+      <Link reason={links[2]} />
+      <div className="ev-col">
+        {prs.length === 0 && (
+          <Node icon={GitPullRequest} label="Pull requests" detail="None linked" verdict={c2} chips={[{ control: 'C2', verdict: c2 }]} />
+        )}
+        {prs.map((p) => {
+          const revs = p.reviewers || [];
+          const merged = p.status === 'MERGED';
+          return (
+            <Node
+              key={p.graphId || p.id}
+              icon={GitPullRequest}
+              label={`${p.id} · ${p.status}`}
+              detail={`Author: ${personName(names, p.author)}`}
+              note={revs.length ? `Reviewers: ${revs.map((r) => `${personName(names, r.user)} (${r.status})`).join(', ')}` : 'No reviewers'}
+              verdict={merged ? c2 : 'not_applicable'}
+              chips={merged ? [{ control: 'C2', verdict: c2 }] : []}
+            />
+          );
+        })}
+        {mergedPrs.length === 0 && prs.length > 0 && <span className="ev-note">No merged PR, so C2 has nothing to test.</span>}
+      </div>
+      <Link reason={links[3]} />
+      <div className="ev-col">
+        {prod.length === 0 && (
+          <Node icon={RocketLaunch} label="Production" detail="No deployment" verdict={c4} chips={[{ control: 'C4', verdict: c4 }]} />
+        )}
+        {prod.map((d) => (
+          <Node
+            key={d.graphId || d.id}
+            icon={RocketLaunch}
+            label={`${d.id} · ${d.state}`}
+            detail={toMs(d.at) != null ? formatTime(d.at) : 'Time unknown'}
+            note={early(d) ? 'Deployed before approval (C1)' : undefined}
+            verdict={early(d) ? 'fail' : c4}
+            chips={[{ control: 'C4', verdict: c4 }, ...(early(d) ? [{ control: 'C1', verdict: 'fail' }] : [])]}
+          />
+        ))}
+        {deployments.length > prod.length && <span className="ev-note">{deployments.length - prod.length} non-production deployment(s) not shown.</span>}
+      </div>
+    </div>
+  );
+}

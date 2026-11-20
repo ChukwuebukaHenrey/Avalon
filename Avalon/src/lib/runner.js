@@ -5,8 +5,9 @@
 import { searchChangeRecords, findFieldId } from './changes.js';
 import { assembleChange } from './evidence.js';
 import { getSettings, saveSettings, APPROVED_BY_NAME } from './demo.js';
-import { evaluateChange, DEFAULT_CONFIG } from '../engine/evaluate.js';
-import { snapshotHash, resultRow, summarize, validPeriod } from './runs.js';
+import { evaluateChange } from '../engine/evaluate.js';
+import { engineConfig } from './settings.js';
+import { snapshotHash, resultRow, summarize, validPeriod, tableRow } from './runs.js';
 import * as store from './store.js';
 
 const BATCH = 20;
@@ -20,8 +21,6 @@ async function runSettings() {
   if (fieldId && fieldId !== settings.approvedByFieldId) settings = await saveSettings({ approvedByFieldId: fieldId });
   return settings;
 }
-
-const engineConfig = (settings) => ({ ...DEFAULT_CONFIG, serviceAccounts: settings.serviceAccounts || [] });
 
 /** Snapshots the population for `period` and records a new run. */
 export async function startRun(accountId, period) {
@@ -61,9 +60,9 @@ export async function runStep(cloudId, runId) {
     if (Date.now() - started > BUDGET_MS) break;
     const t0 = Date.now();
     try {
-      const { change } = await assembleChange(cloudId, item.change_key, settings);
+      const { change, meta } = await assembleChange(cloudId, item.change_key, settings);
       const result = evaluateChange(change, config);
-      await store.saveResult(runId, item.change_key, resultRow(change, result, Date.now() - t0), Date.now());
+      await store.saveResult(runId, item.change_key, resultRow(change, result, Date.now() - t0), Date.now(), meta);
     } catch (e) {
       await store.saveError(runId, item.change_key, e.message, Date.now());
     }
@@ -84,7 +83,91 @@ export async function getRunWithRows(runId) {
   return { run: { ...run, settings_json: undefined, summary: summarize(rows) }, rows };
 }
 
+/** A run plus compact table rows for every change (the page's Changes and Exceptions views). */
+export async function getRunTable(runId) {
+  await store.ensureSchema();
+  const run = await store.getRun(runId);
+  if (!run) return null;
+  const full = await store.runRowsFull(runId);
+  return { run: publicRun(run, summarize(full)), rows: full.map(tableRow) };
+}
+
+/** The newest run (any status) with its table, or null when there are no runs yet. */
+export async function getLatestRunTable() {
+  await store.ensureSchema();
+  const [latest] = await store.listRuns(1);
+  return latest ? getRunTable(latest.id) : null;
+}
+
+/** One change's stored engine input and result within a run (Change detail). */
+export async function getRunChange(runId, changeKey) {
+  await store.ensureSchema();
+  const row = await store.runChange(runId, changeKey);
+  if (!row) return null;
+  const parse = (t) => (t ? JSON.parse(t) : null);
+  const run = await store.getRun(runId);
+  const used = run ? parse(run.settings_json) : null;
+  return {
+    runId,
+    // Engine config the run used (e.g. the emergency window the timeline draws).
+    config: (used && used.engine) || null,
+    key: row.change_key,
+    title: row.title,
+    status: row.status,
+    error: row.error,
+    inputHash: row.input_hash,
+    evaluatedAt: row.evaluated_at == null ? null : Number(row.evaluated_at),
+    input: parse(row.input_json),
+    result: parse(row.result_json),
+    meta: parse(row.meta_json),
+  };
+}
+
+/** Latest stored verdict for a change across runs (issue panel; later test_change). */
+export async function getLatestForChange(changeKey) {
+  await store.ensureSchema();
+  const row = await store.latestChangeResult(changeKey);
+  if (!row) return null;
+  return {
+    ...tableRow(row),
+    runId: row.run_id,
+    runStartedAt: Number(row.run_started_at),
+    evaluatedAt: row.evaluated_at == null ? null : Number(row.evaluated_at),
+    period: { start: row.period_start, end: row.period_end },
+  };
+}
+
+/** Stops a running run; changes already evaluated keep their results. */
+export async function cancelRun(runId) {
+  await store.ensureSchema();
+  const run = await store.getRun(runId);
+  if (!run) throw new Error(`Run ${runId} not found.`);
+  if (run.status !== 'running') return { runId, status: run.status };
+  const summary = summarize(await store.runRows(runId));
+  await store.finishRun(runId, 'cancelled', summary, Date.now());
+  return { runId, status: 'cancelled', summary };
+}
+
+// Run fields safe to send to the page (no settings blob), with numbers as numbers.
+function publicRun(run, summary) {
+  const num = (v) => (v == null ? null : Number(v));
+  return {
+    id: run.id,
+    period: { start: run.period_start, end: run.period_end },
+    status: run.status,
+    startedBy: run.started_by,
+    startedAt: num(run.started_at),
+    finishedAt: num(run.finished_at),
+    population: num(run.population),
+    snapshotHash: run.snapshot_hash,
+    jql: run.jql,
+    error: run.error,
+    summary,
+  };
+}
+
 export async function listRuns() {
   await store.ensureSchema();
-  return store.listRuns();
+  const rows = await store.listRuns();
+  return rows.map((r) => publicRun(r, r.summary_json ? JSON.parse(r.summary_json) : null));
 }

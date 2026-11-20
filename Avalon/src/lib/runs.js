@@ -57,6 +57,50 @@ export function resultRow(change, result, ms) {
   };
 }
 
+const parse = (text) => {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Compact table row for the Avalon page, built from one stored run_changes row
+ * (with input_json/result_json). Keeps the page payload small: no full PR or
+ * deployment lists, just counts, people, times and one reason per control.
+ */
+export function tableRow(row) {
+  const input = parse(row.input_json) || {};
+  const result = parse(row.result_json) || {};
+  const controls = result.controls || {};
+  const approval = input.approval || {};
+  const prod = (input.deployments || []).filter((d) => d.environmentType === 'production');
+  const reasons = {};
+  for (const id of ['C1', 'C2', 'C3', 'C4']) reasons[id] = controls[id] ? controls[id].reason : null;
+  return {
+    key: row.change_key,
+    title: row.title || null,
+    position: row.position,
+    status: row.status,
+    overall: row.overall || null,
+    controls: { C1: row.c1 || null, C2: row.c2 || null, C3: row.c3 || null, C4: row.c4 || null },
+    reasons,
+    inPopulation: Number(row.in_population) === 1,
+    implementer: input.implementer || null,
+    approver: approval.approver || null,
+    approvalStatus: approval.status || null,
+    emergency: Boolean(input.emergency),
+    prCount: (input.pullRequests || []).length,
+    productionDeploys: prod.length,
+    firstProductionDeployAt: result.firstProductionDeployAt || null,
+    readErrors: ((input.evidence && input.evidence.errors) || []).length,
+    error: row.error || null,
+    inputHash: row.input_hash || null,
+    ms: row.ms == null ? null : Number(row.ms),
+  };
+}
+
 /**
  * Run summary from stored rows (`{ status, overall, in_population }`).
  * "Tested" counts changes in the population (had a production deployment, or

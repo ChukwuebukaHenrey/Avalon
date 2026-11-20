@@ -12,8 +12,9 @@
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { call, jsonRequest } from './http.js';
-import { DEFAULT_CHANGE_SETTINGS, findFieldId, fetchChangelog, approvalFromChangelog } from './changes.js';
+import { findFieldId, fetchChangelog, approvalFromChangelog } from './changes.js';
 import { resolveProject, pickIssueType, createWorkItem } from './seed.js';
+import { SETTINGS_DEFAULTS } from './settings.js';
 
 const SETTINGS_KEY = 'settings';
 export const APPROVED_BY_NAME = 'Approved by';
@@ -21,7 +22,7 @@ export const APPROVED_BY_NAME = 'Approved by';
 /** Returns the saved settings merged over the defaults. */
 export async function getSettings() {
   const saved = (await kvs.get(SETTINGS_KEY)) || {};
-  return { ...DEFAULT_CHANGE_SETTINGS, serviceAccounts: [], ...saved };
+  return { ...SETTINGS_DEFAULTS, ...saved };
 }
 
 /** Merges `patch` into the saved settings and returns the result. */
@@ -29,7 +30,7 @@ export async function saveSettings(patch) {
   const saved = (await kvs.get(SETTINGS_KEY)) || {};
   const next = { ...saved, ...patch };
   await kvs.set(SETTINGS_KEY, next);
-  return { ...DEFAULT_CHANGE_SETTINGS, serviceAccounts: [], ...next };
+  return { ...SETTINGS_DEFAULTS, ...next };
 }
 
 /**

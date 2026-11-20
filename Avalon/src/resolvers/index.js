@@ -4,8 +4,9 @@ import Resolver from '@forge/resolver';
 import { DEFAULT_CONFIG, VERDICTS } from '../engine/evaluate';
 import { ensureApprovedByField, getSettings, probeApprovalEdit } from '../lib/demo';
 import { seedStep, verifyStep, resetStep } from '../lib/demoseed';
-import { startRun, runStep, getRunWithRows, listRuns } from '../lib/runner';
+import { startRun, runStep, getRunWithRows, listRuns, getRunTable, getLatestRunTable, getRunChange, getLatestForChange, cancelRun } from '../lib/runner';
 import { quarterOf } from '../lib/runs';
+import { getAdminState, updateSettings, healthCheck, unmappedQueue } from '../lib/admin';
 
 const resolver = new Resolver();
 
@@ -44,5 +45,36 @@ resolver.define('runStart', safely(({ payload, context }) => startRun(context.ac
 resolver.define('runStep', safely(({ payload, context }) => runStep(context.cloudId, payload.runId)));
 resolver.define('runGet', safely(async ({ payload }) => ({ data: await getRunWithRows(payload.runId) })));
 resolver.define('runList', safely(async () => ({ runs: await listRuns() })));
+resolver.define('runCancel', safely(({ payload }) => cancelRun(payload.runId)));
+
+// Read-only views for the Custom UI page (brief I3) and the issue panel.
+// `bootstrap`: who is looking, the default period, setup state, the latest run with its table.
+resolver.define('bootstrap', safely(async ({ context }) => {
+  const settings = await getSettings();
+  return {
+    accountId: context.accountId,
+    defaultPeriod: quarterOf(),
+    setup: { approvedByFieldId: settings.approvedByFieldId || null, serviceAccounts: settings.serviceAccounts || [] },
+    latest: await getLatestRunTable(),
+  };
+}));
+resolver.define('runTable', safely(async ({ payload }) => ({ data: await getRunTable(payload.runId) })));
+resolver.define('runChange', safely(async ({ payload }) => ({ data: await getRunChange(payload.runId, payload.changeKey) })));
+resolver.define('changeLatest', safely(async ({ payload, context }) => {
+  const key = (payload && payload.changeKey) || (context.extension && context.extension.issue && context.extension.issue.key);
+  return { key, data: key ? await getLatestForChange(key) : null };
+}));
+
+// Settings page (Jira admin page). All resolvers share one function, so writes
+// check that the call comes from the admin page, which Jira shows to admins only.
+const ADMIN_MODULE = 'avalon-admin-page';
+const adminOnly = (fn) => (req) => {
+  if (!req.context || req.context.moduleKey !== ADMIN_MODULE) throw new Error('Settings can only be changed from the Avalon settings page.');
+  return fn(req);
+};
+resolver.define('settingsGet', safely(() => getAdminState()));
+resolver.define('settingsSave', safely(adminOnly(({ payload }) => updateSettings(payload && payload.settings))));
+resolver.define('healthCheck', safely(adminOnly(() => healthCheck())));
+resolver.define('unmappedQueue', safely(adminOnly(async () => ({ people: await unmappedQueue() }))));
 
 export const handler = resolver.getDefinitions();

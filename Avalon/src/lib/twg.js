@@ -20,6 +20,7 @@
 // - PR `author` and `reviewers[].user` come back null for app-submitted data;
 //   identities are filled in later from Jira's devinfo store (see devinfo.js).
 import api from '@forge/api';
+import { withKey } from './identity.js';
 
 const OP_PREFIX = 'avalon_';
 // Errors worth retrying: rate limits, gateway errors, and the intermittent
@@ -167,6 +168,16 @@ export const workItemAri = (cloudId, issueId) => `ari:cloud:jira:${cloudId}:issu
 const accountIdOf = (user) => (user && user.__typename === 'AtlassianUser' && user.accountId) || null;
 
 /**
+ * Keeps what TWG knows about a person who isn't an Atlassian account (a
+ * code-host login or name), so the settings identity map can resolve them.
+ */
+const personOf = (user) => {
+  if (!user || accountIdOf(user)) return null;
+  const p = { externalId: user.externalId || null, name: user.name || null, email: user.email || null };
+  return p.externalId || p.name || p.email ? p : null;
+};
+
+/**
  * Converts a TWG pull-request node to the engine's input shape
  * (engine/CONTROLS.md). `author` and reviewer `user` may be null here; the data
  * layer fills them from Jira's devinfo store where it can.
@@ -182,8 +193,10 @@ export function toEnginePullRequest(node) {
     status: String(node.status || '').toUpperCase(),
     updatedAt: node.lastUpdatedAt,
     author: accountIdOf(node.author),
+    ...withKey('authorPerson', personOf(node.author)),
     reviewers: (node.reviewers || []).map((r) => ({
       user: accountIdOf(r.user),
+      ...withKey('person', personOf(r.user)),
       status: String(r.approvalStatus || '').toUpperCase(),
     })),
   };

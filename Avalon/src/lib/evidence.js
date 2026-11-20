@@ -12,7 +12,7 @@
 import { readChangeRecord } from './changes.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
 import { getRepository } from './devinfo.js';
-import { identitiesFromRepository, applyIdentities } from './identity.js';
+import { identitiesFromRepository, applyIdentities, identityIndex, applyIdentityMap, unmappedPeople } from './identity.js';
 
 /** Keeps the first item for each key. */
 const uniqueBy = (items, keyOf) => {
@@ -86,6 +86,11 @@ export async function assembleChange(cloudId, changeKey, settings) {
   }
   const merged = mergeEvidence(record, perItem);
 
+  // The settings identity map resolves code-host people TWG returns without an
+  // Atlassian account. Applied before and after the devinfo fill (both only fill nulls).
+  const index = identityIndex(settings && settings.identityMap);
+  merged.pullRequests = merged.pullRequests.map((p) => applyIdentityMap(p, index));
+
   // Identities: one devinfo read per repository, only when TWG left them null.
   const needIdentity = merged.pullRequests.filter((p) => p.author == null && p.reviewers.every((r) => r.user == null));
   const repositories = new Map();
@@ -96,10 +101,17 @@ export async function assembleChange(cloudId, changeKey, settings) {
       merged.evidence.errors.push({ source: 'devinfo', code: 'IDENTITY_READ', message: e.message, repositoryId: repoId });
     }
   }
-  merged.pullRequests = fillIdentities(merged.pullRequests, repositories);
+  merged.pullRequests = fillIdentities(merged.pullRequests, repositories).map((p) => applyIdentityMap(p, index));
 
   return {
     change: merged,
-    meta: { ms: Date.now() - started, summary: record.summary, status: record.status, created: record.created, approverSource: record.approverSource },
+    meta: {
+      ms: Date.now() - started,
+      summary: record.summary,
+      status: record.status,
+      created: record.created,
+      approverSource: record.approverSource,
+      unmapped: unmappedPeople(merged.pullRequests),
+    },
   };
 }
