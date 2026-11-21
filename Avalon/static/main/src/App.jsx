@@ -324,7 +324,7 @@ export default function App() {
         </TabPanel>
         <TabPanel>
           <div className="tab-body">
-            <Workpapers />
+            <Workpapers key={run ? run.id : 'none'} run={run} names={names} requestNames={requestNames} />
           </div>
         </TabPanel>
         <TabPanel>

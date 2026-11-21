@@ -677,3 +677,17 @@ body {
     width: 100%;
   }
 }
+
+/* ---- Workpapers (step 6) ---- */
+.wp-inputs {
+  align-items: flex-end;
+}
+.wp-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-050, 4px);
+  width: 160px;
+}
+.wp-space {
+  min-width: 280px;
+}

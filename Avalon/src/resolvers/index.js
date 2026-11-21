@@ -8,6 +8,7 @@ import { startRun, runStep, getRunWithRows, listRuns, getRunTable, getLatestRunT
 import { quarterOf } from '../lib/runs';
 import { getAdminState, updateSettings, healthCheck, unmappedQueue } from '../lib/admin';
 import { getExceptions, updateException, createFollowUps, exportExceptions } from '../lib/followups';
+import { previewSample, spaces, publishWorkpaper, listWorkpapers, checkWorkpaper } from '../lib/workpapers';
 
 const resolver = new Resolver();
 
@@ -72,6 +73,14 @@ resolver.define('exceptionsGet', safely(({ payload }) => getExceptions(payload.r
 resolver.define('exceptionUpdate', safely(({ payload, context }) => updateException(context.accountId, payload)));
 resolver.define('followUpCreate', safely(({ payload, context }) => createFollowUps(context.accountId, payload.runId, payload.targets)));
 resolver.define('exceptionsCsv', safely(({ payload }) => exportExceptions(payload.runId, payload.names)));
+
+// Workpapers tab: reproducible sample preview, publish to Confluence as the
+// user, published list and integrity check against the stored fingerprint.
+resolver.define('samplePreview', safely(({ payload }) => previewSample(payload.runId, payload.size, payload.seed)));
+resolver.define('confluenceSpaces', safely(() => spaces()));
+resolver.define('workpaperPublish', safely(({ payload, context }) => publishWorkpaper(context.accountId, payload || {})));
+resolver.define('workpaperList', safely(() => listWorkpapers()));
+resolver.define('workpaperCheck', safely(({ payload }) => checkWorkpaper(payload.id)));
 
 // Settings page (Jira admin page). All resolvers share one function, so writes
 // check that the call comes from the admin page, which Jira shows to admins only.

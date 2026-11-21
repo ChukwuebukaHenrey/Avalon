@@ -70,6 +70,31 @@ const MIGRATIONS = [
       PRIMARY KEY (change_key, control)
     )`,
   ],
+  // Published Confluence workpapers (workpapers.js): the sample that was drawn,
+  // the content hash printed on the page, and the page version and body hash
+  // read back right after publishing, for the integrity check.
+  [
+    'v006_create_workpapers',
+    `CREATE TABLE IF NOT EXISTS workpapers (
+      id VARCHAR(64) PRIMARY KEY,
+      run_id VARCHAR(64) NOT NULL,
+      title VARCHAR(255) NOT NULL,
+      seed VARCHAR(64) NOT NULL,
+      sample_size INT NOT NULL,
+      frame_size INT NOT NULL,
+      frame_hash VARCHAR(64) NOT NULL,
+      sample_json TEXT NOT NULL,
+      content_hash VARCHAR(64) NOT NULL,
+      space_id VARCHAR(64),
+      space_key VARCHAR(255),
+      page_id VARCHAR(64),
+      page_url TEXT,
+      page_version INT,
+      body_hash VARCHAR(64),
+      published_by VARCHAR(128),
+      published_at BIGINT NOT NULL
+    )`,
+  ],
 ];
 
 let schemaReady = false;
@@ -226,4 +251,28 @@ export async function setFollowUp(changeKey, control, followUpKey, updatedBy, up
      ON DUPLICATE KEY UPDATE status = 'follow_up', followup_key = VALUES(followup_key), updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)`,
     changeKey, control, followUpKey, updatedBy, updatedAt,
   );
+}
+
+export async function saveWorkpaper(w) {
+  await exec(
+    `INSERT INTO workpapers (id, run_id, title, seed, sample_size, frame_size, frame_hash, sample_json, content_hash,
+       space_id, space_key, page_id, page_url, page_version, body_hash, published_by, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    w.id, w.runId, w.title, w.seed, w.sampleSize, w.frameSize, w.frameHash, JSON.stringify(w.sample), w.contentHash,
+    w.spaceId, w.spaceKey, w.pageId, w.pageUrl, w.pageVersion, w.bodyHash, w.publishedBy, w.publishedAt,
+  );
+}
+
+export async function listWorkpapers(limit = 50) {
+  const { rows } = await exec(
+    `SELECT id, run_id, title, seed, sample_size, frame_size, frame_hash, content_hash, space_key, page_id, page_url,
+       page_version, published_by, published_at
+     FROM workpapers ORDER BY published_at DESC LIMIT ${Number(limit) | 0}`,
+  );
+  return rows;
+}
+
+export async function getWorkpaper(id) {
+  const { rows } = await exec(`SELECT * FROM workpapers WHERE id = ?`, id);
+  return rows[0] || null;
 }

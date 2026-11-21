@@ -274,9 +274,22 @@ Report problems with screenshots in `assests/` (don't commit them).
 - `static/main/src/views/Exceptions.jsx` rewritten: toolbar (counts, status filter, Select all open, Create follow-ups with inline confirm, Export CSV), per-row checkbox, status lozenge, follow-up key link, Accept risk (inline textarea) / Reopen. CSV download via Blob; fallback "Show CSV to copy" textarea. No new npm packages (modal/checkbox/textarea Atlaskit packages are not installed; native elements used).
 - App `npm test` 50/50, `vite build` OK, `forge lint` clean.
 
+5c committed as `240b1cc` (21 Nov; Ebuka said "go on").
+
+### Step 6 written and deployed (21 Nov, dev **v6.0.0**, uncommitted, not yet tried in the browser)
+
+- `src/lib/sampling.js` (pure): frame = tested population keys (done + in population, sorted); `drawSample(keys, n, seed)` ranks by `sha256("<seed>:<key>")`, lowest n, order-free (test proves it equals plain SHA-256 by hand); `frameHash`, `newSeed` (8 digits), `normalizeSeed`, `normalizeSize` (≤ frame, ≤500). Reuse for MCP `sample_population`.
+- `src/lib/workpaper.js` (pure): `buildModel` (header, coverage, summary, rule settings used, sampling, sample items, exceptions in sample with state/follow-up/note, count outside sample, limitations), `contentHash` = sha256(canonicalJson(model)) printed on the page, `renderStorage` (Confluence storage XHTML; status macros; escaped; Jira links `<baseUrl>/browse/KEY`), `workpaperTitle` (carries the publish time, so unique), `periodText`. Tests `test/workpaper.test.mjs` 5/5; app `npm test` 55/55.
+- `store.js` migration **v006** `workpapers` (seed, sizes, frame hash, sample keys, content hash, space, page id/url/version, body hash, publisher, time).
+- `src/lib/confluence.js` (asUser v2: `listSpaces` global/current, `createPage`, `readPage`). `src/lib/workpapers.js`: `previewSample`, `publishWorkpaper` (finished runs only; names via user/bulk, base URL via serverInfo; reads the page back and stores version + sha256 of the stored body), `listWorkpapers`, `checkWorkpaper` → unchanged | modified | missing. Resolvers `samplePreview`, `confluenceSpaces`, `workpaperPublish`, `workpaperList`, `workpaperCheck`.
+- Scopes added: `read:space:confluence`, `read:page:confluence`, `write:page:confluence`. Deployed with `--approve MAJOR_VERSION_RULE`; `forge install --upgrade` (Jira) done; **Forge required a separate Confluence install**: `forge install -p Confluence -s one-atlas-cznl.atlassian.net -e development` (done). **Step 8 / README must tell installers to install in both Jira and Confluence** (check how the sharing link handles that).
+- Workpapers tab (`views/Workpapers.jsx`): sample builder (size default min(25, tested), seed + New seed, Preview), preview table, space picker, Publish, published list with integrity lozenge (auto-checks newest 10) + Check now.
+- Not done: Confluence page restrictions (brief I1 #6 "with page restrictions"); would need another scope; the integrity check covers edits instead. Decide later.
+
 ### Then, in order
 
-1. **Exact next action:** Ebuka checks 5c on v5.5.0 (Exceptions tab: counts; Accept risk with a short note is blocked, with ≥10 chars saves and shows the note; Reopen; select 2 open → Create follow-ups → confirm → 2 PLAT items created, linked, rows show "Follow-up created" + key; pressing again can't duplicate; Export CSV downloads or shows the text; settings Scope tab shows the follow-up project field). Then commit (ask first).
+1. **Exact next action:** Ebuka tries step 6 on v6.0.0: Workpapers tab → Preview sample (25, any seed) → same seed again gives the same list → choose a space → Publish → open the page (sections Header…Sign-off, content hash, seed) → list shows "Unchanged since publishing" → edit the page in Confluence → Check now → "Modified after publishing". Then commit (ask first).
+2. (Earlier) Ebuka checks 5c on v5.5.0 (Exceptions tab: counts; Accept risk with a short note is blocked, with ≥10 chars saves and shows the note; Reopen; select 2 open → Create follow-ups → confirm → 2 PLAT items created, linked, rows show "Follow-up created" + key; pressing again can't duplicate; Export CSV downloads or shows the text; settings Scope tab shows the follow-up project field). Then commit (ask first).
 2. ~~5c~~ done above, pending check.
 3. **Step 6:** Confluence workpaper with seeded sampling and an integrity hash.
 4. Steps 7–10 as listed in §6. P7 practitioner outreach due **1 Dec**.
