@@ -38,7 +38,31 @@ export function formatDuration(ms) {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s} s`;
   const m = Math.floor(s / 60);
-  return m < 60 ? `${m} min ${s % 60} s` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  if (m < 60) return `${m} min ${s % 60} s`;
+  // Round whole minutes like the engine's reasons do, so "2 h 14 min" in a
+  // reason and on the timeline never disagree (2 h 13 min 59 s → 2 h 14 min).
+  const mr = Math.round(ms / 60000);
+  return `${Math.floor(mr / 60)} h ${mr % 60} min`;
+}
+
+const ISO_TIME = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g;
+const ACCOUNT_ID = /\b(?:[0-9a-f]{24}|\d{6}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/g;
+
+/**
+ * Display form of an engine reason: UTC timestamps in local time and known
+ * account IDs as names. The stored reason is unchanged; show it as a tooltip.
+ */
+export function readableReason(text, names = {}) {
+  if (!text) return '';
+  return String(text)
+    // Seconds matter here ("approved 3 s before the deploy").
+    .replace(ISO_TIME, (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' }))
+    .replace(ACCOUNT_ID, (id) => (names && names[id]) || id);
+}
+
+/** Account IDs mentioned in a reason, so the page can request their names. */
+export function reasonAccountIds(text) {
+  return text ? String(text).match(ACCOUNT_ID) || [] : [];
 }
 
 /** "3 hours ago" style age, for freshness. */

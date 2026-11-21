@@ -1431,7 +1431,8 @@ body {
   line-height: 14px;
   background: var(--ds-surface-raised, #ffffff);
 }
-.ev-link--broken { flex-basis: 40px; }
+/* Wide enough for the 84 px reason label, so it never overlaps the cards. */
+.ev-link--broken { flex-basis: 92px; }
 /* Below ~5 x 130 px cards the row would squeeze text, so stack instead. */
 @container (max-width: 760px) {
   .ev-chain { flex-direction: column; }

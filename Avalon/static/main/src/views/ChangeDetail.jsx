@@ -37,7 +37,7 @@ import Verdict from '../components/Verdict.jsx';
 import EvidenceChain from '../components/EvidenceChain.jsx';
 import Timeline from '../components/Timeline.jsx';
 import { call } from '../api.js';
-import { CONTROLS, VERDICT, formatAge, formatTime, personName } from '../format.js';
+import { CONTROLS, VERDICT, formatAge, formatTime, personName, readableReason, reasonAccountIds } from '../format.js';
 import { isProd } from '../components/evidenceModel.js';
 
 const CONTROL_ICON = { C1: Stamp, C2: UsersThree, C3: Scales, C4: TreeStructure };
@@ -145,7 +145,10 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
         setState({ data: r.data });
         // Names for PR authors and reviewers, which the table rows do not carry.
         const prs = (r.data && r.data.input && r.data.input.pullRequests) || [];
-        if (requestNames) requestNames(prs.flatMap((p) => [p.author, ...(p.reviewers || []).map((x) => x.user)]));
+        // Also anyone named by account ID inside a control reason.
+        const controls = (r.data && r.data.result && r.data.result.controls) || {};
+        const inReasons = Object.values(controls).flatMap((c) => reasonAccountIds(c && c.reason));
+        if (requestNames) requestNames([...prs.flatMap((p) => [p.author, ...(p.reviewers || []).map((x) => x.user)]), ...inReasons]);
       })
       .catch((e) => live && setState({ error: e.message }));
     return () => {
@@ -320,7 +323,9 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
                   <strong>
                     {c.id} {c.name}
                   </strong>
-                  <span className="muted">{result.controls[c.id].reason}</span>
+                  <span className="muted" title={`Stored reason: ${result.controls[c.id].reason}`}>
+                    {readableReason(result.controls[c.id].reason, names)}
+                  </span>
                 </div>
               </div>
             ))}
