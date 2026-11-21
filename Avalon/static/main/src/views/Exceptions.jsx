@@ -10,10 +10,11 @@ import Select from '@atlaskit/select';
 import Lozenge from '@atlaskit/lozenge';
 import Spinner from '@atlaskit/spinner';
 import SectionMessage from '@atlaskit/section-message';
+import msgActions from '../components/msgActions.jsx';
 import { router } from '@forge/bridge';
 import Verdict from '../components/Verdict.jsx';
 import { call } from '../api.js';
-import { CONTROLS, formatTime, personName } from '../format.js';
+import { CONTROLS, formatTime, personName, readableReason, reasonAccountIds } from '../format.js';
 
 const STATUS = {
   open: { label: 'Open', appearance: 'new' },
@@ -81,7 +82,9 @@ function ExceptionRow({ item, names, selected, onToggle, editing, onEdit, onSave
         <button type="button" className="link-button" onClick={() => onOpenChange(item.changeKey)}>
           {item.changeKey} {item.title ? `· ${item.title}` : ''}
         </button>
-        <span className="muted">{item.reason}</span>
+        <span className="muted" title={`Stored reason: ${item.reason}`}>
+          {readableReason(item.reason, names)}
+        </span>
         {item.status === 'risk_accepted' && item.note && (
           <span className="exc-noted">
             “{item.note}” · {personName(names, item.updatedBy)}, {formatTime(item.updatedAt)}
@@ -129,7 +132,7 @@ export default function Exceptions({ runId, names, requestNames, onOpenChange })
       const r = await call('exceptionsGet', { runId });
       setData(r);
       setError(null);
-      if (requestNames) requestNames(r.items.flatMap((i) => [i.implementer, i.updatedBy]));
+      if (requestNames) requestNames(r.items.flatMap((i) => [i.implementer, i.updatedBy, ...reasonAccountIds(i.reason)]));
     } catch (e) {
       setError(e.message);
     }
@@ -254,10 +257,10 @@ export default function Exceptions({ runId, names, requestNames, onOpenChange })
           <SectionMessage
             appearance="information"
             title={`Create ${chosen.length} Jira follow-up item${chosen.length === 1 ? '' : 's'}?`}
-            actions={[
+            actions={msgActions([
               { key: 'yes', text: 'Create', onClick: createFollowUps },
               { key: 'no', text: 'Cancel', onClick: () => setConfirming(false) },
-            ]}
+            ])}
           >
             Each item is created as you, labelled avalon-followup, linked to its change record, and holds the verdict
             and reason word for word. They go to the project set in Avalon settings, or to each change record's project.
@@ -287,7 +290,7 @@ export default function Exceptions({ runId, names, requestNames, onOpenChange })
           <SectionMessage
             appearance="success"
             title={`${csv.count} exceptions exported as ${csv.filename}`}
-            actions={[{ key: 'show', text: csv.show ? 'Hide CSV' : 'Show CSV to copy', onClick: () => setCsv({ ...csv, show: !csv.show }) }]}
+            actions={msgActions([{ key: 'show', text: csv.show ? 'Hide CSV' : 'Show CSV to copy', onClick: () => setCsv({ ...csv, show: !csv.show }) }])}
           >
             {csv.downloaded ? 'If the download did not start, show the CSV and copy it.' : 'Your browser blocked the download. Show the CSV and copy it.'}
             {csv.show && <textarea className="exc-csv" readOnly rows={8} value={csv.csv} onFocus={(e) => e.target.select()} />}

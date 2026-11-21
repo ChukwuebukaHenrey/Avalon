@@ -4,13 +4,14 @@
 // after the approval it happened. A time-scaled axis was dropped because events
 // often fall seconds apart (demo data, fast pipelines) and collapse into one dot.
 // A headline sentence states the C1 comparison in words. Production deployments
-// before the approval are tinted and ringed red: that is the C1 problem.
+// before the approval are tinted and ringed red: that is the C1 problem (amber
+// when an emergency change was retro-approved inside the window).
 // Colours come from CSS classes (tl-*) using design tokens.
 import React from 'react';
 import { formatDuration } from '../format.js';
 import { isProd, toMs, firstProdMs, RETRO_HOURS } from './evidenceModel.js';
 
-const KIND_ORDER = { approve: 0, pr: 1, dep: 2, failed: 2, bad: 2, window: 3 };
+const KIND_ORDER = { approve: 0, pr: 1, dep: 2, failed: 2, bad: 2, late: 2, window: 3 };
 
 /** Date and time to the second: demo events are often seconds apart. */
 function timeSec(ms) {
@@ -54,6 +55,8 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
   const emergency = !!input.emergency;
   const winEnd = emergency && first != null ? first + retroHours * 3600e3 : null;
   const early = (t) => approvedMs != null && t != null && t < approvedMs;
+  // Emergency change approved before the window closed: early deploys are amber, not red.
+  const inWindow = winEnd != null && approvedMs != null && approvedMs <= winEnd;
   const approverName = approval.approver ? names[approval.approver] || 'Approver' : 'Approver';
 
   const stops = [
@@ -65,7 +68,7 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
       .filter((e) => e.t != null)
       .map((e) => ({
         t: e.t,
-        kind: early(e.t) ? 'bad' : e.d.state === 'failed' ? 'failed' : 'dep',
+        kind: early(e.t) ? (inWindow ? 'late' : 'bad') : e.d.state === 'failed' ? 'failed' : 'dep',
         label: e.d.state === 'failed' ? 'Deploy failed' : 'Deployed',
         name: e.d.name || e.d.id,
       })),
@@ -86,7 +89,6 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
     headline = `Approved ${gap(first - approvedMs)} before the first production deployment.`;
     tone = 'ok';
   } else {
-    const inWindow = winEnd != null && approvedMs <= winEnd;
     headline = `First production deployment ${gap(first - approvedMs)} before approval${inWindow ? `, inside the ${retroHours} h emergency window` : ''}.`;
     tone = inWindow ? 'warn' : 'bad';
   }

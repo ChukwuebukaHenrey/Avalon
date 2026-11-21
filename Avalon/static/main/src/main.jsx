@@ -8,6 +8,7 @@ import { view } from '@forge/bridge';
 import '@atlaskit/css-reset';
 import './styles.css';
 import App from './App.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 view.theme.enable().catch(() => {
   // Outside Jira (e.g. `vite dev`) there is no theme to load; tokens fall back.
@@ -15,6 +16,8 @@ view.theme.enable().catch(() => {
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>,
 );

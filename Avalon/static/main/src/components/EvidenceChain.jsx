@@ -14,11 +14,12 @@ import {
   XCircle,
   Question,
   MinusCircle,
+  Warning,
 } from '@phosphor-icons/react';
 import { VERDICT, formatTime, personName } from '../format.js';
 import { isProd, toMs } from './evidenceModel.js';
 
-const V_ICON = { pass: CheckCircle, fail: XCircle, insufficient: Question, not_applicable: MinusCircle };
+const V_ICON = { pass: CheckCircle, fail: XCircle, insufficient: Question, not_applicable: MinusCircle, warn: Warning };
 const vKey = (v) => (V_ICON[v] ? v : 'none');
 const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1).toLowerCase() : 'Unknown');
 
@@ -58,12 +59,17 @@ function Node({ icon: Icon, label, detail, verdict, chips = [], note }) {
   );
 }
 
-/** The connector between two columns; dashed with a reason when broken. */
-function Link({ reason }) {
+/**
+ * The connector between two columns; dashed with a reason when broken. `warn`
+ * is a link the engine excused (emergency retro-approval inside the window).
+ */
+function Link({ reason, warn }) {
+  const cls = reason ? 'ev-link--broken' : warn ? 'ev-link--warn' : '';
   return (
-    <div className={`ev-link ${reason ? 'ev-link--broken' : ''}`} aria-hidden={reason ? undefined : 'true'}>
+    <div className={`ev-link ${cls}`} aria-hidden={reason || warn ? undefined : 'true'}>
       <span className="ev-link-line" />
       {reason && <span className="ev-link-reason">Broken link: {reason}</span>}
+      {!reason && warn && <span className="ev-link-reason">{warn}</span>}
     </div>
   );
 }
@@ -84,6 +90,11 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
   // A production deployment before the approval time is the C1 problem.
   const early = (d) => approvedMs != null && toMs(d.at) != null && toMs(d.at) < approvedMs;
   const earlyCount = prod.filter(early).length;
+  // The engine's C1 verdict decides whether an early deployment is a failure:
+  // C1 passes with an early deployment only for an emergency change
+  // retro-approved inside the window (CONTROLS.md C1.5), so show it as a warning.
+  const excused = earlyCount > 0 && c1 === 'pass';
+  const plural = earlyCount > 1 ? 's' : '';
   const mergedPrs = prs.filter((p) => p.status === 'MERGED');
 
   // Reason each link is broken, or null when it is fine.
@@ -93,16 +104,18 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
     prs.length ? null : 'no pull requests linked',
     prod.length === 0
       ? 'no production deployment linked'
-      : earlyCount
-        ? `${earlyCount} deployment${earlyCount > 1 ? 's' : ''} before approval`
+      : earlyCount && !excused
+        ? `${earlyCount} deployment${plural} before approval`
         : null,
   ];
+  const warnDeploy = excused ? 'Before approval, inside emergency window' : null;
 
   const summary = [
     `Evidence chain for ${changeKey}.`,
     `Approval: ${approved ? 'approved' : approval.status || 'none'}.`,
     `${workItems.length} work items, ${prs.length} pull requests, ${prod.length} production deployments.`,
     ...links.filter(Boolean).map((l) => `Broken link: ${l}.`),
+    ...(warnDeploy ? [`Excused: ${warnDeploy}.`] : []),
   ].join(' ');
 
   return (
@@ -159,7 +172,7 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
         })}
         {mergedPrs.length === 0 && prs.length > 0 && <span className="ev-note">No merged PR, so C2 has nothing to test.</span>}
       </div>
-      <Link reason={links[3]} />
+      <Link reason={links[3]} warn={warnDeploy} />
       <div className="ev-col">
         {prod.length === 0 && (
           <Node icon={RocketLaunch} label="Production" detail="No deployment" verdict={c4} chips={[{ control: 'C4', verdict: c4 }]} />
@@ -170,9 +183,9 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
             icon={RocketLaunch}
             label={d.name || 'Deployment'}
             detail={`${cap(d.state)} · ${toMs(d.at) != null ? formatTime(d.at) : 'time unknown'}`}
-            note={early(d) ? 'Deployed before approval (C1)' : undefined}
-            verdict={early(d) ? 'fail' : c4}
-            chips={[{ control: 'C4', verdict: c4 }, ...(early(d) ? [{ control: 'C1', verdict: 'fail' }] : [])]}
+            note={early(d) ? (excused ? 'Before approval, retro-approved in emergency window' : 'Deployed before approval (C1)') : undefined}
+            verdict={early(d) ? (excused ? 'warn' : 'fail') : c4}
+            chips={[{ control: 'C4', verdict: c4 }, ...(early(d) ? [{ control: 'C1', verdict: c1 || 'fail' }] : [])]}
           />
         ))}
         {deployments.length > prod.length && <span className="ev-note">{deployments.length - prod.length} non-production deployment(s) not shown.</span>}

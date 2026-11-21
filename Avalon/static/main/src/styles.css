@@ -1398,6 +1398,7 @@ body {
 }
 .ev-pass { border-left-color: var(--ds-border-success, #22a06b); }
 .ev-fail { border-left-color: var(--ds-border-danger, #e2483d); background: var(--ds-background-danger, #ffeceb); }
+.ev-warn { border-left-color: var(--ds-border-warning, #cf9f02); background: var(--ds-background-warning, #fff7d6); }
 .ev-insufficient { border-left-color: var(--ds-border-bold, #758195); }
 .ev-not_applicable { border-left-style: dashed; border-left-color: var(--ds-border, #dcdfe4); }
 .ev-chip.ev-pass { background: var(--ds-background-success, #dcfff1); color: var(--ds-text-success, #216e4e); border: 0; }
@@ -1420,6 +1421,8 @@ body {
   border-top: 2px solid var(--ds-border-bold, #758195);
 }
 .ev-link--broken .ev-link-line { border-top: 2px dashed var(--ds-border-danger, #e2483d); }
+.ev-link--warn .ev-link-line { border-top: 2px dashed var(--ds-border-warning, #cf9f02); }
+.ev-link--warn .ev-link-reason { color: var(--ds-text-warning, #a54800); }
 .ev-link-reason {
   position: absolute;
   top: calc(50% + 6px);
@@ -1432,7 +1435,8 @@ body {
   background: var(--ds-surface-raised, #ffffff);
 }
 /* Wide enough for the 84 px reason label, so it never overlaps the cards. */
-.ev-link--broken { flex-basis: 92px; }
+.ev-link--broken,
+.ev-link--warn { flex-basis: 92px; }
 /* Below ~5 x 130 px cards the row would squeeze text, so stack instead. */
 @container (max-width: 760px) {
   .ev-chain { flex-direction: column; }
@@ -1441,7 +1445,9 @@ body {
   .ev-link-line { width: 0; height: 24px; border-top: 0; border-left: 2px solid var(--ds-border-bold, #758195); }
   .ev-link--broken .ev-link-line { border-top: 0; border-left: 2px dashed var(--ds-border-danger, #e2483d); }
   .ev-link-reason { position: static; width: auto; text-align: left; margin-left: 8px; }
-  .ev-link--broken { flex-basis: auto; }
+  .ev-link--warn .ev-link-line { border-top: 0; border-left: 2px dashed var(--ds-border-warning, #cf9f02); }
+  .ev-link--broken,
+  .ev-link--warn { flex-basis: auto; }
 }
 
 /* Timeline: an evenly spaced sequence of stops on one track (Timeline.jsx). */
@@ -1537,6 +1543,10 @@ body {
 .tl-stop--bad .tl-dot { background: var(--ds-icon-danger, #c9372c); box-shadow: 0 0 0 3px var(--ds-background-danger, #ffeceb), 0 0 0 5px var(--ds-border-danger, #e2483d); }
 .tl-stop--bad .tl-rel { background: var(--ds-background-danger-bold, #c9372c); color: var(--ds-text-inverse, #ffffff); }
 .tl-stop--bad .tl-kind { color: var(--ds-text-danger, #ae2e24); }
+.tl-stop--late { background: var(--ds-background-warning, #fff7d6); }
+.tl-stop--late .tl-dot { background: var(--ds-icon-warning, #b38600); box-shadow: 0 0 0 3px var(--ds-background-warning, #fff7d6), 0 0 0 5px var(--ds-border-warning, #cf9f02); }
+.tl-stop--late .tl-rel { background: var(--ds-background-warning-bold, #f5cd47); color: var(--ds-text-warning-inverse, #172b4d); }
+.tl-stop--late .tl-kind { color: var(--ds-text-warning, #a54800); }
 
 /* Narrow, or many stops: a vertical list, dot on the left. */
 @container (max-width: 560px) {

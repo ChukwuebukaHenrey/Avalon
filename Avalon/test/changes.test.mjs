@@ -49,6 +49,17 @@ test('collects linked work items in both directions without duplicates', () => {
   assert.deepEqual(linkedWorkItems(links), [{ id: '1', key: 'PLAT-1' }, { id: '2', key: 'PLAT-2' }]);
 });
 
+test("Avalon's own follow-ups for the change are not work items", () => {
+  const links = [
+    { outwardIssue: { id: '1', key: 'PLAT-1', fields: { summary: 'Build the thing' } } },
+    { inwardIssue: { id: '9', key: 'PLAT-9', fields: { summary: 'C1 exception on PLAT-5: Approved before production' } } },
+    { inwardIssue: { id: '8', key: 'PLAT-8', fields: { summary: 'C3 exception on PLAT-6: Segregation of duties' } } },
+  ];
+  // PLAT-9 is PLAT-5's own follow-up; PLAT-8 follows up another change, so it stays.
+  assert.deepEqual(linkedWorkItems(links, 'PLAT-5'), [{ id: '1', key: 'PLAT-1' }, { id: '8', key: 'PLAT-8' }]);
+  assert.equal(linkedWorkItems(links).length, 3);
+});
+
 test('items the app sees but the user does not are hidden placeholders', () => {
   const user = [{ id: '1', key: 'PLAT-1' }];
   const app = [{ id: '1', key: 'PLAT-1' }, { id: '9', key: 'SEC-9' }];

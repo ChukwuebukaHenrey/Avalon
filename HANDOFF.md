@@ -366,7 +366,7 @@ Reported by Ebuka; site and first-vs-every load not yet known (ask). Not yet mea
 - **Result:** apache/kafka, merged 2026-09-01..30: 228 PRs → 119 changes (91 keyless, 1 over 5 people). C2 119/119 pass; C3 31 pass / 88 fail (73 × C3.5 merger is sole reviewer, 15 × C3.4 author merged). README §6 updated with an honest reading ("not a finding against the project").
 - **Remaining P6 work (next action):** plant replay cases live. The app seeder uses `buildScenario(fixtures)` in `Avalon/src/lib/scenario.js` over `src/engine/cases.js` (a generated copy; see `Avalon/scripts/`). Add a generated copy `Avalon/src/engine/replay.js`, a "Seed replay data" option in `demoseed.js` / admin Demo data tab, and Verify (compares only C2/C3 because `expected` has only those keys). Put replay issues in a separate project or on avalon-test so they don't change the ~30-change demo run. Then fill README §6 "Still to do".
 
-### 8d. Autonomous test session (21 Nov, evening) — READ THIS FIRST
+### 8d. Autonomous test session (21 Nov, evening) — superseded by 8e
 
 Ebuka is away and authorised (in chat, 21 Nov): stop Adobe CC and the Todo-App webpack server (done; webpack had already exited); **deploy to dev only** (prod stays v2.1.0); **commit verified fixes locally, never push** (never commit `assests/`, `tests.txt`, the notes txt, `.env`; no co-author trailer); on the demo site only: click Avalon's own "Allow access" prompt, create test follow-ups / a Confluence workpaper / Rovo chat messages to Avalon Auditor. Not authorised: Reset demo data, deleting fields/issues, push, prod deploy, stopping other agents' processes (Codex/Kiro vitest runs in Optimus, my-kiro-win keep CPU at ~100%; page load ~40 s because of that).
 
@@ -385,3 +385,23 @@ Build OK, app `npm test` 56/56. **Deployed dev v6.6.0 and verified in the browse
 **Not yet tested this session (next):** an emergency change detail (e.g. PLAT-33527, amber window headline); Exceptions tab (counts, Accept risk, Export CSV); Runs tab (compare); Run test (expect same 30-row result); Settings page (4 tabs, Health check); Rovo agent repeat of (a)–(e); issue panel on PLAT-33513.
 
 **Known cosmetic, not fixed:** seeded titles carry staging words ("CHG-118: the planted SoD failure", "CHG-131 pattern") — fix = edit `engine/fixtures/cases.mjs` titles + Jira summaries of PLAT-33569/33517 (+ re-run); deployment names include a raw ms seed number ("svc-f32 deploy 1795147393018", from `seedplan.js`); Workpapers sample table C2 column wider than the others.
+
+### 8e. Autonomous test session 2 (21 Nov, ~18:00 local) — READ THIS FIRST
+
+Ebuka asked (chat, 21 Nov): read CLAUDE.md + HANDOFF, continue on your own, use the browser for checks. Same limits as 8d (dev only, commit locally, never push, no Reset demo data).
+
+**Tested and passed on dev:** emergency change PLAT-33527 (amber headline); Exceptions (23 = C1 7 + C2 9 + C3 7; 21 open, 2 follow-up); Export CSV + "Show CSV"; follow-up confirm opens/cancels (not confirmed: no new Jira items); Runs history + Compare (10:00 vs 23:41: "No verdict or evidence changed"); Settings (4 tabs, Health check 9 rows, Demo data shows 32/32 verified, nothing clicked); two Run tests (30 → 10/16/3, ~1 min 18 s); issue panel on PLAT-33513 (all Pass, shows latest run); Rovo "Avalon Auditor" explains PLAT-33527 C1 with verbatim reason, run id and age.
+
+**Bugs found and fixed (deployed dev v6.8.0 → v6.10.0 → v6.11.0; app `npm test` 57/57):**
+1. Evidence chain marked an emergency change's early deploy as **"C1 Fail" + red "Broken link"** while C1 passed (C1.5 retro-approval inside 72 h). `EvidenceChain.jsx` now defers to the engine's C1 verdict: excused early deploys are amber (`ev-warn`, `ev-link--warn`, label "Before approval, inside emergency window", chip "C1 Pass"). `Timeline.jsx`: early deploy inside the window is kind `late` (amber), not `bad`. CSS in `styles.css`. Regression checked: PLAT-33517 (non-emergency) still red.
+2. **App went blank** on Export CSV: Atlaskit `SectionMessage actions` must be elements, code passed `{key,text,onClick}` objects (throws on render). Also hit: global error banner (`App.jsx`), follow-up confirm (`Exceptions.jsx`), "Workpaper published" (`Workpapers.jsx`). New `components/msgActions.jsx` maps to `SectionMessageAction`. Added `components/ErrorBoundary.jsx` around `<App/>` in `main.jsx` so a render error shows a message, not a blank iframe.
+3. Exceptions rows showed raw ISO times and account IDs: `Exceptions.jsx` now uses `readableReason` (stored text in the `title` tooltip) and requests names for IDs in reasons. CSV/workpaper keep stored reasons verbatim (by design).
+4. Health check said "Rovo agent and MCP tools: Not available in this version": `src/lib/admin.js` now reports them (ok when a run exists).
+5. **Avalon's own follow-ups were read back as work items** of their change (PLAT-33577 appeared in PLAT-33517's chain and changed its evidence hash). `src/lib/changes.js` `linkedWorkItems(issuelinks, changeKey)` + `isOwnFollowUp` skip linked issues whose summary is `C<n> exception on <changeKey>: …` (the summary `followUpIssue` writes). Test added in `test/changes.test.mjs`. Verified: hash back to `54b0ca97…`.
+6. Transient "ACK timeout: no ACK received for invoke within 10000ms" banner after a run (busy PC). `static/main/src/api.js` `call` retries once on ACK timeout for read-only resolvers only (writes never retried).
+
+**Not bugs / notes:** Workpaper "Modified after publishing, version 1 → 2" is real: v2 (00:36 UTC, Ebuka's account) was saved from the Confluence editor (typed word "bigge", markup 51 kB → 80 kB). The integrity check works. Rovo lists **two "Avalon Auditor" agents** because dev is installed in both the Jira and Confluence contexts of the demo site; in the video pick the first. Issue panel date format ("11/21/2026, 5:58:00 PM") differs from the main page ("Nov 21, 2026") — cosmetic.
+
+**Still open (unchanged from 8d):** seeded titles with staging words; deployment names with raw ms seed ("svc-f09 deploy 1795147393018"); Workpapers sample table C2 column width; P6 live replay seeding; P3/P5/P7 (Ebuka).
+
+**Next action:** verify v6.11.0 loads (ACK retry is invisible unless the PC stalls), then pick from "Still open": rename staging words in fixture titles (`engine/fixtures/cases.mjs` → `npm run sync-engine` → Jira summaries need reseed, which needs Ebuka's OK for Reset) or the P6 live replay plan in 8c.

@@ -82,12 +82,27 @@ export function currentFromChangelog(histories, fieldId) {
   return latest ? latest.to : null;
 }
 
-/** Returns `{ id, key }` for every issue linked to the change, in either direction. */
-export function linkedWorkItems(issuelinks) {
+/**
+ * Avalon's own follow-up for an exception on `changeKey` (summary written by
+ * followUpIssue in exceptions.js). It is linked to the change but is not
+ * evidence of how the change was built, so it is not a work item.
+ */
+export function isOwnFollowUp(issue, changeKey) {
+  const summary = issue && issue.fields && issue.fields.summary;
+  if (!summary || !changeKey) return false;
+  return new RegExp(`^C[1-4] exception on ${changeKey.replace(/[^A-Za-z0-9-]/g, '')}: `).test(summary);
+}
+
+/**
+ * Returns `{ id, key }` for every issue linked to the change, in either
+ * direction, except Avalon's own follow-ups for that change.
+ */
+export function linkedWorkItems(issuelinks, changeKey) {
   const seen = new Map();
   for (const link of issuelinks || []) {
     const other = link.outwardIssue || link.inwardIssue;
-    if (other && other.key && !seen.has(other.key)) seen.set(other.key, { id: other.id, key: other.key });
+    if (!other || !other.key || seen.has(other.key) || isOwnFollowUp(other, changeKey)) continue;
+    seen.set(other.key, { id: other.id, key: other.key });
   }
   return [...seen.values()];
 }
@@ -145,7 +160,7 @@ export function parseChangeRecord(issue, histories, settings) {
     approval,
     approverSource,
     emergency: (f.labels || []).includes(settings.emergencyLabel),
-    workItems: linkedWorkItems(f.issuelinks),
+    workItems: linkedWorkItems(f.issuelinks, issue.key),
   };
 }
 
@@ -239,7 +254,7 @@ export async function readChangeRecord(issueIdOrKey, settings) {
       `links as app ${issue.key}`,
       api.asApp().requestJira(route`/rest/api/3/issue/${issue.id}?fields=issuelinks`),
     );
-    change.workItems = markVisibility(change.workItems, linkedWorkItems(asApp.fields && asApp.fields.issuelinks));
+    change.workItems = markVisibility(change.workItems, linkedWorkItems(asApp.fields && asApp.fields.issuelinks, issue.key));
   } catch (e) {
     change.workItems = change.workItems.map((w) => ({ ...w, visible: true }));
     errors.push({ source: 'jira', code: 'VISIBILITY_CHECK', message: e.message });

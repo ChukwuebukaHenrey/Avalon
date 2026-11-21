@@ -3,8 +3,23 @@
 // (see src/resolvers/index.js); `call` turns the second form into an exception.
 import { invoke, requestJira } from '@forge/bridge';
 
+// Read-only resolvers: safe to send again when the host never acknowledged the
+// first try (a busy browser or network). Writes are never retried, so a slow
+// write can't run twice.
+const READS = new Set([
+  'bootstrap', 'getStatus', 'runList', 'runGet', 'runTable', 'runChange', 'changeLatest', 'exceptionsGet',
+  'exceptionsCsv', 'samplePreview', 'confluenceSpaces', 'workpaperList', 'workpaperCheck',
+]);
+const isAckTimeout = (e) => /ACK timeout/i.test(String((e && e.message) || e));
+
 export async function call(name, payload) {
-  const result = await invoke(name, payload);
+  let result;
+  try {
+    result = await invoke(name, payload);
+  } catch (e) {
+    if (!READS.has(name) || !isAckTimeout(e)) throw e;
+    result = await invoke(name, payload);
+  }
   if (!result || !result.ok) throw new Error((result && result.error) || `${name} failed`);
   return result;
 }

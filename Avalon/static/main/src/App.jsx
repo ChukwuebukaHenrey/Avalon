@@ -12,6 +12,7 @@ import Select from '@atlaskit/select';
 import Button from '@atlaskit/button/new';
 import Spinner from '@atlaskit/spinner';
 import SectionMessage from '@atlaskit/section-message';
+import msgActions from './components/msgActions.jsx';
 import { router, view } from '@forge/bridge';
 import { call, fetchDisplayNames } from './api.js';
 import Band from './components/Band.jsx';
@@ -271,7 +272,7 @@ export default function App() {
       />
 
       {error && (
-        <SectionMessage appearance="error" title="Something went wrong" actions={[{ key: 'dismiss', text: 'Dismiss', onClick: () => setError(null) }]}>
+        <SectionMessage appearance="error" title="Something went wrong" actions={msgActions([{ key: 'dismiss', text: 'Dismiss', onClick: () => setError(null) }])}>
           <p>{error}</p>
         </SectionMessage>
       )}

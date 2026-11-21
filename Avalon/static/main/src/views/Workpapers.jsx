@@ -11,6 +11,7 @@ import DynamicTable from '@atlaskit/dynamic-table';
 import Lozenge from '@atlaskit/lozenge';
 import Spinner from '@atlaskit/spinner';
 import SectionMessage from '@atlaskit/section-message';
+import msgActions from '../components/msgActions.jsx';
 import { router } from '@forge/bridge';
 import Verdict from '../components/Verdict.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -300,7 +301,7 @@ export default function Workpapers({ run, names, requestNames }) {
             <SectionMessage
               appearance="success"
               title="Workpaper published"
-              actions={published.pageUrl ? [{ key: 'open', text: 'Open in Confluence', onClick: () => router.open(published.pageUrl) }] : []}
+              actions={msgActions(published.pageUrl ? [{ key: 'open', text: 'Open in Confluence', onClick: () => router.open(published.pageUrl) }] : [])}
             >
               {published.title}. Content hash <span className="mono">{published.contentHash}</span>.
             </SectionMessage>

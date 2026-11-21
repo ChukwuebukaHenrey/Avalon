@@ -99,8 +99,17 @@ export async function healthCheck() {
   const queue = latest ? await unmappedQueue(latest.id, settings) : [];
   checks.push(check('identity', 'People without an Atlassian account', queue.length ? 'warn' : 'ok', queue.length ? `${queue.length} unmapped. Their changes report "insufficient" until mapped.` : 'Everyone in the latest run is mapped.'));
 
-  // 8. Not yet built in this version: say so plainly.
-  checks.push(check('agent', 'Rovo agent and MCP tools', 'info', 'Not available in this version.'));
+  // 8. Rovo agent and MCP tools read stored runs only (Teamwork Graph reads fail in actions).
+  checks.push(
+    check(
+      'agent',
+      'Rovo agent and MCP tools',
+      latest ? 'ok' : 'info',
+      latest
+        ? 'Avalon Auditor in Rovo chat and the MCP tools test_change, sample_population and get_exceptions answer from the latest stored run.'
+        : 'Avalon Auditor in Rovo chat and the MCP tools answer from stored runs. Run a test first.',
+    ),
+  );
   return { checks, checkedAt: Date.now() };
 }
 
