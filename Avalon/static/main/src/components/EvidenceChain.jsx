@@ -20,6 +20,7 @@ import { isProd, toMs } from './evidenceModel.js';
 
 const V_ICON = { pass: CheckCircle, fail: XCircle, insufficient: Question, not_applicable: MinusCircle };
 const vKey = (v) => (V_ICON[v] ? v : 'none');
+const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1).toLowerCase() : 'Unknown');
 
 /** "C1 Pass" chip: icon and words, so colour is never the only signal. */
 function Chip({ control, verdict }) {
@@ -34,12 +35,15 @@ function Chip({ control, verdict }) {
   );
 }
 
+// Every node has the same height: title and detail are one line, the note at
+// most two (CSS clamps them), and the full text is in the hover tooltip.
 function Node({ icon: Icon, label, detail, verdict, chips = [], note }) {
+  const full = [label, detail, note].filter(Boolean).join('\n');
   return (
-    <div className={`ev-node ev-${vKey(verdict)}`}>
+    <div className={`ev-node ev-${vKey(verdict)}`} title={full}>
       <div className="ev-node-head">
         <Icon size={18} weight="duotone" aria-hidden="true" />
-        <strong>{label}</strong>
+        <strong className="ev-title">{label}</strong>
       </div>
       {detail && <span className="ev-detail">{detail}</span>}
       {note && <span className="ev-note">{note}</span>}
@@ -102,6 +106,7 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
   ].join(' ');
 
   return (
+    <div className="ev-wrap">
     <div className="ev-chain" role="group" aria-label={summary}>
       <div className="ev-col">
         <Node icon={FileText} label="Change record" detail={changeKey} note={`Implementer: ${personName(names, input.implementer)}`} />
@@ -144,8 +149,8 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
             <Node
               key={p.graphId || p.id}
               icon={GitPullRequest}
-              label={`${p.id} · ${p.status}`}
-              detail={`Author: ${personName(names, p.author)}`}
+              label={p.id}
+              detail={`${cap(p.status)} · by ${personName(names, p.author)}`}
               note={revs.length ? `Reviewers: ${revs.map((r) => `${personName(names, r.user)} (${r.status})`).join(', ')}` : 'No reviewers'}
               verdict={merged ? c2 : 'not_applicable'}
               chips={merged ? [{ control: 'C2', verdict: c2 }] : []}
@@ -163,8 +168,8 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
           <Node
             key={d.graphId || d.id}
             icon={RocketLaunch}
-            label={`${d.id} · ${d.state}`}
-            detail={toMs(d.at) != null ? formatTime(d.at) : 'Time unknown'}
+            label={d.name || 'Deployment'}
+            detail={`${cap(d.state)} · ${toMs(d.at) != null ? formatTime(d.at) : 'time unknown'}`}
             note={early(d) ? 'Deployed before approval (C1)' : undefined}
             verdict={early(d) ? 'fail' : c4}
             chips={[{ control: 'C4', verdict: c4 }, ...(early(d) ? [{ control: 'C1', verdict: 'fail' }] : [])]}
@@ -172,6 +177,7 @@ export default function EvidenceChain({ input, result, changeKey, names }) {
         ))}
         {deployments.length > prod.length && <span className="ev-note">{deployments.length - prod.length} non-production deployment(s) not shown.</span>}
       </div>
+    </div>
     </div>
   );
 }

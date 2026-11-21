@@ -9,14 +9,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Tabs, { Tab, TabList, TabPanel } from '@atlaskit/tabs';
 import Select from '@atlaskit/select';
-import Lozenge from '@atlaskit/lozenge';
 import Button from '@atlaskit/button/new';
 import Spinner from '@atlaskit/spinner';
 import SectionMessage from '@atlaskit/section-message';
 import { router, view } from '@forge/bridge';
 import { call, fetchDisplayNames } from './api.js';
-import { LogoTile, Wordmark } from './components/Brand.jsx';
-import { GearSix } from '@phosphor-icons/react';
+import Band from './components/Band.jsx';
 import { RUN_STATUS, periodLabel, recentQuarters } from './format.js';
 import Overview from './views/Overview.jsx';
 import RunProgress from './views/RunProgress.jsx';
@@ -186,6 +184,35 @@ export default function App() {
     setDetailKey(key);
     setTab(1);
   };
+  // Band numbers: open Changes filtered to that verdict, or the Exceptions tab.
+  const bandFilter = (f) => {
+    setDetailKey(null);
+    if (f.exceptions) {
+      setTab(2);
+      return;
+    }
+    setFilters({ ...EMPTY_FILTERS, ...f });
+    setTab(1);
+  };
+
+  // "Jump to change": an exact key (PLAT-1) or change id in the title (CHG-118)
+  // opens the change; anything else becomes the Changes search.
+  const lookup = (text) => {
+    const q = text.trim().toUpperCase();
+    const all = (table && table.rows) || [];
+    const token = q.replace(/[^A-Z0-9-]/g, '');
+    const hit =
+      all.find((r) => r.key.toUpperCase() === q) ||
+      (token ? all.find((r) => new RegExp(`(^|\\W)${token}(\\W|$)`).test(String(r.title || '').toUpperCase())) : null);
+    if (hit) {
+      openChange(hit.key);
+      return;
+    }
+    setDetailKey(null);
+    setFilters({ ...EMPTY_FILTERS, search: text.trim() });
+    setTab(1);
+  };
+
   const openControl = (controlId) => {
     setFilters({ ...EMPTY_FILTERS, control: controlId });
     setDetailKey(null);
@@ -219,32 +246,29 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="band">
-        <LogoTile />
-        <div className="stack" style={{ gap: 2 }}>
-          <Wordmark />
-          <span className="band-tagline">Change-control testing for production changes</span>
-        </div>
-        <span className="band-spacer" />
-        <div className="band-controls">
-          {status && <Lozenge appearance={status.appearance}>{status.label}</Lozenge>}
-          <button type="button" className="band-link" onClick={openSettings} title="Avalon settings (Jira admin)">
-            <GearSix size={16} weight="duotone" aria-hidden="true" />
-            Settings
-          </button>
-          <div className="period-select">
-            <Select
-              inputId="period"
-              aria-label="Period"
-              options={quarterOptions}
-              value={selected}
-              onChange={(o) => choosePeriod(o.value)}
-              isDisabled={busy}
-              spacing="compact"
-            />
-          </div>
-        </div>
-      </header>
+      <Band
+        status={status}
+        run={run}
+        rows={rows}
+        names={names}
+        busy={busy}
+        canRun={Boolean(boot.setup && boot.setup.approvedByFieldId)}
+        onRun={startRun}
+        onSettings={openSettings}
+        onFilter={bandFilter}
+        onLookup={lookup}
+        periodSelect={
+          <Select
+            inputId="period"
+            aria-label="Period"
+            options={quarterOptions}
+            value={selected}
+            onChange={(o) => choosePeriod(o.value)}
+            isDisabled={busy}
+            spacing="compact"
+          />
+        }
+      />
 
       {error && (
         <SectionMessage appearance="error" title="Something went wrong" actions={[{ key: 'dismiss', text: 'Dismiss', onClick: () => setError(null) }]}>

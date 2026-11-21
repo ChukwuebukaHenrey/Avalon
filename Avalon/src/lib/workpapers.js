@@ -12,7 +12,7 @@ import { DEFAULT_CONFIG } from '../engine/evaluate.js';
 import * as store from './store.js';
 
 /** Display names for account IDs, read as the user. Unknown IDs are left out. */
-async function displayNames(ids) {
+export async function displayNames(ids) {
   const names = {};
   const list = [...new Set(ids.filter(Boolean))];
   for (let i = 0; i < list.length; i += 90) {

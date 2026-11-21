@@ -17,7 +17,7 @@ import { seedRecords, verdictsOf, sameVerdicts } from './seedplan.js';
 import { submitDevInfo, submitDeployments, deleteSeededDevData } from './devinfo.js';
 import { assembleChange } from './evidence.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
-import { getSettings, saveSettings, setApprovedBy, APPROVED_BY_NAME } from './demo.js';
+import { getSettings, saveSettings, setApprovedBy, ensureApprovedByField, APPROVED_BY_NAME } from './demo.js';
 import { evaluateChange, evaluateDeployment } from '../engine/evaluate.js';
 
 const SEED_KEY = 'seed';
@@ -31,8 +31,11 @@ export const getSeedState = async () => (await kvs.get(SEED_KEY)) || null;
 const saveSeedState = (st) => kvs.set(SEED_KEY, st);
 
 async function initSeed(accountId) {
+  // A fresh install has no "Approved by" field yet: find or create it here, so
+  // installers don't need a separate setup step.
   const settings = await getSettings();
-  if (!settings.approvedByFieldId) throw new Error('Run setup first: the "Approved by" field id is not saved.');
+  if (!settings.approvedByFieldId) await ensureApprovedByField();
+  if (!(await getSettings()).approvedByFieldId) throw new Error('Could not set up the "Approved by" field. Check that you are a Jira admin.');
   const projectKey = await resolveProject('PLAT');
   const type = await pickIssueType(projectKey);
   const { people, realUsersFound } = await pickPeople(ROLES, accountId);
