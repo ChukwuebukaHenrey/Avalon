@@ -76,7 +76,7 @@ export const cases = [
   // ---------------- C1: approval before first production deploy ----------------
   {
     id: 'F03',
-    title: 'Deployed 2 h 14 min before the change was approved (CHG-131 pattern)',
+    title: 'Deployed 2 h 14 min before the change was approved',
     tags: ['C1', 'deploy-before-approval', 'P4b'],
     input: change('CHG-131', {
       approval: { status: 'approved', approver: D, approvedAt: T('05T13:14:00') },
@@ -235,7 +235,7 @@ export const cases = [
   },
   {
     id: 'F20',
-    title: 'Two reviewers: one approved, one requested changes (spike shape)',
+    title: 'Two reviewers: one approved, one requested changes',
     tags: ['C2', 'changes-requested'],
     input: change('CHG-120', { pullRequests: [pr('pr1', A, [[B, 'APPROVED'], [C, 'NEEDSWORK']])] }),
     expected: v('pass', 'fail', 'pass', 'pass', 'fail'),
@@ -270,7 +270,7 @@ export const cases = [
   },
   {
     id: 'F24',
-    title: 'Dependency-update PR authored by the bot, approved by bob',
+    title: 'Dependency-update PR authored by the bot, approved by a peer',
     tags: ['C2', 'service-account', 'bot-author'],
     input: change('CHG-124', { pullRequests: [pr('pr1', BOT, [[B, 'APPROVED']])] }),
     expected: ALL_PASS,
@@ -341,7 +341,7 @@ export const cases = [
   },
   {
     id: 'F32',
-    title: 'Change approver is also the sole PR approver (CHG-118: the planted SoD failure)',
+    title: 'Change approver is also the sole PR approver',
     tags: ['C3', 'sod', 'P1', 'P4a'],
     input: change('CHG-118', { pullRequests: [pr('pr1', A, [[D, 'APPROVED']])] }),
     expected: v('pass', 'pass', 'fail', 'pass', 'fail'),

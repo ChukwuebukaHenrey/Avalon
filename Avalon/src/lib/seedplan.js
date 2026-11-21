@@ -52,6 +52,7 @@ export function seedRecords(spec, ref, people, seedTag, seq) {
       state: d.state,
       environmentType: d.environmentType,
       service: serviceFor(spec.caseId),
+      ordinal: n + 1,
     }),
   );
   return { repository, deployments };

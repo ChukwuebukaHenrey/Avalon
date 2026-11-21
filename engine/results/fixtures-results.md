@@ -1,6 +1,6 @@
 # Fixture results
 
-Generated 2026-11-21T06:41:48.164Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.2.
+Generated 2026-11-21T17:34:54.854Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.2.
 
 **Agreement with hand-labelled verdicts: 43/43 (100%).** No disagreements.
 
@@ -10,7 +10,7 @@ Generated 2026-11-21T06:41:48.164Z by `node engine/scripts/run-fixtures.mjs` aga
 | --- | --- | --- | --- | --- | --- | --- |
 | F01 | Clean change: approved, peer-reviewed, independent approver | pass | pass | pass | pass | pass |
 | F02 | Two production deployments, approval before the first | pass | pass | pass | pass | pass |
-| F03 | Deployed 2 h 14 min before the change was approved (CHG-131 pattern) | **FAIL** | pass | pass | pass | **FAIL** |
+| F03 | Deployed 2 h 14 min before the change was approved | **FAIL** | pass | pass | pass | **FAIL** |
 | F04 | Approved at exactly the deployment time | pass | pass | pass | pass | pass |
 | F05 | Approved after the first deployment but before the second | **FAIL** | pass | pass | pass | **FAIL** |
 | F06 | Change declined but deployed anyway | **FAIL** | pass | insufficient | pass | **FAIL** |
@@ -27,11 +27,11 @@ Generated 2026-11-21T06:41:48.164Z by `node engine/scripts/run-fixtures.mjs` aga
 | F17 | Self-approval: the author is the only approver | pass | **FAIL** | pass | pass | **FAIL** |
 | F18 | Author approved, second reviewer never responded | pass | **FAIL** | pass | pass | **FAIL** |
 | F19 | Merged PR with no reviewers | pass | **FAIL** | pass | pass | **FAIL** |
-| F20 | Two reviewers: one approved, one requested changes (spike shape) | pass | **FAIL** | pass | pass | **FAIL** |
+| F20 | Two reviewers: one approved, one requested changes | pass | **FAIL** | pass | pass | **FAIL** |
 | F21 | Same as F20 with changesRequestedBlocks off | pass | pass | pass | pass | pass |
 | F22 | Two PRs: one peer-reviewed, one not reviewed | pass | **FAIL** | pass | pass | **FAIL** |
 | F23 | Only approval came from the deployment service account | pass | **FAIL** | pass | pass | **FAIL** |
-| F24 | Dependency-update PR authored by the bot, approved by bob | pass | pass | pass | pass | pass |
+| F24 | Dependency-update PR authored by the bot, approved by a peer | pass | pass | pass | pass | pass |
 | F25 | PR author identity unmapped | pass | insufficient | insufficient | pass | insufficient |
 | F26 | Only approver identity unmapped | pass | insufficient | pass | pass | insufficient |
 | F27 | One approver unmapped, another known non-author approved | pass | pass | pass | pass | pass |
@@ -39,7 +39,7 @@ Generated 2026-11-21T06:41:48.164Z by `node engine/scripts/run-fixtures.mjs` aga
 | F29 | Unreviewed declined PR plus a reviewed merged PR | pass | pass | pass | pass | pass |
 | F30 | Change approver is the implementer | pass | pass | **FAIL** | pass | **FAIL** |
 | F31 | Change approver authored one of the PRs (implementer is someone else) | pass | pass | **FAIL** | pass | **FAIL** |
-| F32 | Change approver is also the sole PR approver (CHG-118: the planted SoD failure) | pass | pass | **FAIL** | pass | **FAIL** |
+| F32 | Change approver is also the sole PR approver | pass | pass | **FAIL** | pass | **FAIL** |
 | F33 | Change approver is one of two independent PR approvers | pass | pass | pass | pass | pass |
 | F34 | Change approver identity unmapped | pass | pass | insufficient | pass | insufficient |
 | F35 | No assignee on the change, PR authors known | pass | pass | pass | pass | pass |
@@ -58,5 +58,5 @@ A repository-level check ("every merged PR has an approval from someone other th
 
 | Case | Scenario | Repository-level check | Avalon overall | Failing control |
 | --- | --- | --- | --- | --- |
-| F03 | Deployed 2 h 14 min before the change was approved (CHG-131 pattern) | pass | fail | C1: C1.5 deployed to production 2 h 14 min before the change was approved |
-| F32 | Change approver is also the sole PR approver (CHG-118: the planted SoD failure) | pass | fail | C3: C3.5 change approver acct-dave is also the only independent reviewer of pr1 |
+| F03 | Deployed 2 h 14 min before the change was approved | pass | fail | C1: C1.5 deployed to production 2 h 14 min before the change was approved |
+| F32 | Change approver is also the sole PR approver | pass | fail | C3: C3.5 change approver acct-dave is also the only independent reviewer of pr1 |

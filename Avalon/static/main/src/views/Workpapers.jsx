@@ -32,10 +32,12 @@ const short = (hash) => (hash ? `${hash.slice(0, 12)}…` : '—');
 function SamplePreview({ preview }) {
   const head = {
     cells: [
-      { key: 'draw', content: '#' },
-      { key: 'key', content: 'Change' },
-      ...CONTROLS.map((c) => ({ key: c.id, content: <span title={c.name}>{c.id}</span> })),
-      { key: 'overall', content: 'Verdict' },
+      // Fixed percentage widths: auto layout made C2/C3 wider than C1/C4
+      // because only they ever hold an "Insufficient" lozenge.
+      { key: 'draw', content: '#', width: 4 },
+      { key: 'key', content: 'Change', width: 46 },
+      ...CONTROLS.map((c) => ({ key: c.id, content: <span title={c.name}>{c.id}</span>, width: 10 })),
+      { key: 'overall', content: 'Verdict', width: 10 },
     ],
   };
   const rows = preview.rows.map((r) => ({

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T06:41:48.164Z",
+  "generatedAt": "2026-11-21T17:34:54.854Z",
   "engine": "engine/src/evaluate.js",
   "spec": "engine/CONTROLS.md v0.2",
   "total": 43,
@@ -66,7 +66,7 @@
     },
     {
       "id": "F03",
-      "title": "Deployed 2 h 14 min before the change was approved (CHG-131 pattern)",
+      "title": "Deployed 2 h 14 min before the change was approved",
       "tags": [
         "C1",
         "deploy-before-approval",
@@ -564,7 +564,7 @@
     },
     {
       "id": "F20",
-      "title": "Two reviewers: one approved, one requested changes (spike shape)",
+      "title": "Two reviewers: one approved, one requested changes",
       "tags": [
         "C2",
         "changes-requested"
@@ -681,7 +681,7 @@
     },
     {
       "id": "F24",
-      "title": "Dependency-update PR authored by the bot, approved by bob",
+      "title": "Dependency-update PR authored by the bot, approved by a peer",
       "tags": [
         "C2",
         "service-account",
@@ -916,7 +916,7 @@
     },
     {
       "id": "F32",
-      "title": "Change approver is also the sole PR approver (CHG-118: the planted SoD failure)",
+      "title": "Change approver is also the sole PR approver",
       "tags": [
         "C3",
         "sod",

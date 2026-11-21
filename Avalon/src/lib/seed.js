@@ -101,13 +101,15 @@ export function pullRequestRecord({ id, issueKey, seq, title, status = 'MERGED',
 }
 
 /** Builds a deployment record in the shape `POST /rest/deployments/0.1/bulk` accepts. */
-export function deploymentRecord({ issueKeys, seq, at, state = 'successful', environmentType = 'production', service }) {
+export function deploymentRecord({ issueKeys, seq, at, state = 'successful', environmentType = 'production', service, ordinal }) {
   const envId = `avalon-demo-${environmentType}`;
   return {
     deploymentSequenceNumber: seq,
     updateSequenceNumber: seq,
     associations: [{ associationType: 'issueIdOrKeys', values: issueKeys }],
-    displayName: `${service} deploy ${seq}`,
+    // seq is a millisecond timestamp (unique per seed run); the visible name
+    // uses the deployment's position within its change when one is given.
+    displayName: `${service} deploy ${ordinal ?? seq}`,
     url: `${DEMO_BASE_URL}/${service}/deployments/${seq}`,
     description: 'Avalon synthetic demo deployment',
     lastUpdated: at,

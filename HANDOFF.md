@@ -405,3 +405,14 @@ Ebuka asked (chat, 21 Nov): read CLAUDE.md + HANDOFF, continue on your own, use 
 **Still open (unchanged from 8d):** seeded titles with staging words; deployment names with raw ms seed ("svc-f09 deploy 1795147393018"); Workpapers sample table C2 column width; P6 live replay seeding; P3/P5/P7 (Ebuka).
 
 **Next action:** verify v6.11.0 loads (ACK retry is invisible unless the PC stalls), then pick from "Still open": rename staging words in fixture titles (`engine/fixtures/cases.mjs` → `npm run sync-engine` → Jira summaries need reseed, which needs Ebuka's OK for Reset) or the P6 live replay plan in 8c.
+
+### 8f. Session 3 (21 Nov, ~18:30 local)
+
+- Verified dev v6.11.0 loads (ACK retry invisible; one load stalled ~30 s on Jira's skeleton = the PC, §8b).
+- **Workpapers sample table column widths fixed** (`views/Workpapers.jsx` `SamplePreview`: head cells get `width` %: # 4, Change 46, C1–C4 10 each, Verdict 10). Deployed **dev v6.12.0**, checked in the browser: C1–C4 and Verdict now equal.
+- **Staging words removed from fixture titles** (`engine/fixtures/cases.mjs`: F03 "(CHG-131 pattern)", F20 "(spike shape)", F32 "(CHG-118: the planted SoD failure)", F24 "approved by bob" → "approved by a peer"); `npm run fixtures` regenerated `engine/results/fixtures-results.{md,json}`; `npm run sync-engine` updated `Avalon/src/engine/cases.js`.
+- **Deployment names no longer show the ms seed**: `seed.js` `deploymentRecord` takes `ordinal`, `seedplan.js` passes `n + 1` → "svc-f32 deploy 1". `seq` still drives ids/URLs/sequence numbers.
+- Tests: engine 55/55 (fixtures 43/43), app 57/57. The title and deploy-name changes are **not deployed** (seed code only) and reach Jira only on a **Reset + reseed, which needs Ebuka's OK**.
+- Committed with Ebuka's OK: `Avalon/static/main/src/views/Workpapers.jsx`, `Avalon/src/lib/seed.js`, `Avalon/src/lib/seedplan.js`, `Avalon/src/engine/cases.js`, `engine/fixtures/cases.mjs`, `engine/results/fixtures-results.{md,json}`, `HANDOFF.md`. Suggested message: "Equal sample-table columns; drop staging words from titles and seed numbers from deploy names".
+- **Ebuka's decisions (21 Nov):** commit locally ✔ (done, see git log); **no reseed now**: reseed before recording the video (deploy dev, Reset demo data, reseed, Verify 32/32); **P6 live seeding skipped**: README §6 offline replay stands as the P6 evidence.
+- **Next action:** README work (fill pending sections as P3/P5/P7 land), then demo-video prep. Before recording: reseed so titles/deploy names are clean.
