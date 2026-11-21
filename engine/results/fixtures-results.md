@@ -1,6 +1,6 @@
 # Fixture results
 
-Generated 2026-11-20T03:33:52.927Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.1.
+Generated 2026-11-21T06:41:48.164Z by `node engine/scripts/run-fixtures.mjs` against [CONTROLS.md](../CONTROLS.md) v0.2.
 
 **Agreement with hand-labelled verdicts: 43/43 (100%).** No disagreements.
 

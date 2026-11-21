@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-20T03:33:52.927Z",
+  "generatedAt": "2026-11-21T06:41:48.164Z",
   "engine": "engine/src/evaluate.js",
-  "spec": "engine/CONTROLS.md v0.1",
+  "spec": "engine/CONTROLS.md v0.2",
   "total": 43,
   "agreed": 43,
   "agreementPct": 100,

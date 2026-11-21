@@ -38,7 +38,7 @@ function writeResults({ rows, failed, total, agreed }) {
   const json = {
     generatedAt,
     engine: 'engine/src/evaluate.js',
-    spec: 'engine/CONTROLS.md v0.1',
+    spec: 'engine/CONTROLS.md v0.2',
     total,
     agreed,
     agreementPct: Math.round((agreed / total) * 1000) / 10,
@@ -51,7 +51,7 @@ function writeResults({ rows, failed, total, agreed }) {
   const lines = [
     '# Fixture results',
     '',
-    `Generated ${generatedAt} by \`node engine/scripts/run-fixtures.mjs\` against [CONTROLS.md](../CONTROLS.md) v0.1.`,
+    `Generated ${generatedAt} by \`node engine/scripts/run-fixtures.mjs\` against [CONTROLS.md](../CONTROLS.md) v0.2.`,
     '',
     `**Agreement with hand-labelled verdicts: ${agreed}/${total} (${json.agreementPct}%).**${failed.length ? ' Disagreements are listed below.' : ' No disagreements.'}`,
     '',

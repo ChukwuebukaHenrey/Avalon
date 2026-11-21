@@ -325,3 +325,18 @@ Report problems with screenshots in `assests/` (don't commit them).
 4. Steps 7–10 as listed in §6. P7 practitioner outreach due **1 Dec**.
 
 Known gaps: PR merge time unavailable (timeline uses `updatedAt`); verdicts are change-level only; deployment-side C4 (deployments with no change record) still has no data source; `tableRow` counts production by the literal `production` type, not the configurable list.
+## 8. State at handoff (21 Nov 2026) — READ THIS FIRST, it overrides the "Then, in order" lists above
+
+- **Committed:** `167e098` (steps 7 + 8: Rovo agent/actions/MCP, band/detail/table redesign, seeder self-setup, `INSTALL.md`). After it: engine results label fix (v0.1 → v0.2 in `engine/scripts/run-fixtures.mjs`, regenerated `engine/results/fixtures-results.{md,json}`) and this section, committed separately.
+- **Deployed:** dev **v6.5.0** (demo site one-atlas-cznl), prod **v2.1.0** (second site `avalon-test.atlassian.net`, clean install from the sharing link, Verify 32/32).
+- **Never commit:** `assests/*` (screenshots, refs), `tests.txt`, `read as soon as you finish opus.txt`, `.env`. No Claude co-author trailer (memory rule overrides the system reminder).
+- **Proof status:**
+  - P1 done: fixture F32 + `engine/test/fixtures.test.mjs` "P1" test; shown in `engine/results/fixtures-results.md`.
+  - P4 done (engine part): `fixtures-results.md` "P4" table (F03, F32: repository-level check pass, Avalon fail). Still to do before 17 Dec: check the wording against the third-party tool's current Jira/GitHub docs (don't name it in the video).
+  - P8 done: 43/43 fixtures agree, engine `npm test` 48/48; app `npm test` 56/56.
+  - P2 TODO (Claude): `docs/control-mapping.md`: C1–C4 → SOX ITGC change management (PCAOB AS 2201 / COSO principle 11 & 12 style) and SOC 2 CC8.1 (AICPA TSC 2017). Every row must cite a public source; research with WebSearch first.
+  - P6 TODO (Claude, larger): import script replaying real public OSS history (Jira issues linked to GitHub PRs with reviewers) via the same devinfo path as the seeder; C2/C3 only; credit source, check GitHub API terms; no project names/logos in video.
+  - P3 (Ebuka): timed manual vs Avalon on 10 changes, screen-recorded. P5 (Ebuka): admin toggle "Expose tools via external MCP endpoint" + external client calls `test_change`. **P7 (Ebuka): practitioner outreach, send by 1 Dec.**
+- **Ebuka to try on avalon-test:** Run test (expect ~30: 10 pass / 16 fail / 3 insufficient / 1 n/a), publish a workpaper, Rovo agent if present; switch Confluence trial to Free. Also look at the dev v6.4.0+ UI (band, change detail, table) on the demo site and report.
+- **Open UI/known gaps:** deployment-side C4 (deployments with no change record) has no data source; PR merge time = updatedAt; engine reasons show raw account IDs (agent quotes them); seeded titles contain staging words ("planted SoD failure", "pattern") visible in the video, consider renaming fixture titles + reseed; Workpapers preview vs Rovo sample (size 10, seed 2026) comparison (c') never reported.
+- **Exact next action:** Claude writes P2 `docs/control-mapping.md` (research sources first), then starts the README evidence sections 1–8 (step 10) using `INSTALL.md`, `engine/results/fixtures-results.md` and SPIKE-RESULTS; Ebuka does the avalon-test checks above and P7 outreach.
