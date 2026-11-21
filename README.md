@@ -75,7 +75,20 @@ A check at repository level can't see either failure, because each needs the cha
 
 ## 6. Real-data replay (P6)
 
-**Pending.** The plan is to replay public open-source history (Jira issues linked to GitHub pull requests with reviewers) into a demo site through the same development-info path the seeder uses, then run C2 and C3 on it. The deployment controls (C1, C4) stay on synthetic data, because public projects don't publish their production deployments. The source will be credited, GitHub's API terms checked, and no project names or logos shown in the video.
+**Measured on one month of a public open-source project (offline engine run).** The data is every pull request merged in September 2026 in `apache/kafka` (228 PRs). PRs whose title starts with the same Jira issue key form one change, which gives **119 changes**. 91 PRs had no issue key, and 1 change had more than five people. Results: [`engine/results/replay-results.md`](engine/results/replay-results.md).
+
+| Control | Pass | Fail |
+| --- | --- | --- |
+| C2: every merged PR approved by a non-author | 119 (100%) | 0 |
+| C3: the approver is independent of the builders and isn't the sole reviewer | 31 (26%) | **88 (74%)** |
+
+**How to read it.** Every change passes a repository-level review check. But if the person who merges is treated as the change approver, 74% of changes have no separate authorization: either the only reviewer also merged it (73 changes, rule C3.5), or the author merged it themselves (15, rule C3.4). This is the P1 pattern found in real history. It is **not a finding against the project**, because open-source projects don't run a separate change-approval step. It shows that per-change segregation of duties is a different test from repository-level review. Under SOX or SOC 2 that difference matters (see section 2).
+
+- **Real:** who authored each PR, who reviewed it and their final review state, and who merged it.
+- **Synthetic:** the approval time and the production deployment, so C1 and C4 are not measured.
+- **Privacy:** GitHub's Acceptable Use Policies (§7) allow research on public, *non-personal* information. The fetch script keeps the API response in memory only. It stores no login, name, PR number, issue key or title. People are renamed per change (alice, bob, …), and a test guards this ([`engine/test/replay.test.mjs`](engine/test/replay.test.mjs)).
+- **To reproduce:** `cd engine && GITHUB_TOKEN=$(gh auth token) node scripts/replay/fetch-replay.mjs apache/kafka 2026-09-01 2026-09-30 1000`. Credit to the project's contributors and maintainers. The project isn't named or shown in the video.
+- **Still to do:** plant these cases on the demo site through the seeder's development-info path, and confirm the live run reproduces the offline verdicts.
 
 ## 7. Practitioner review (P7)
 

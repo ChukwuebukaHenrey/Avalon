@@ -1,0 +1,2096 @@
+{
+  "source": {
+    "repo": "apache/kafka",
+    "from": "2026-09-01",
+    "to": "2026-09-30",
+    "query": "repo:apache/kafka is:pr is:merged merged:2026-09-01..2026-09-30 sort:created-asc",
+    "fetchedAt": "2026-11-21T15:33:53.767Z",
+    "issueCount": 228
+  },
+  "stats": {
+    "prs": 228,
+    "noIssueKey": 91,
+    "tooManyPeople": 1,
+    "unknownActor": 0,
+    "changes": 119
+  },
+  "tally": {
+    "C2": {
+      "pass": 119,
+      "fail": 0,
+      "insufficient": 0
+    },
+    "C3": {
+      "pass": 31,
+      "fail": 88,
+      "insufficient": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "prs": 4,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 4 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2",
+          "pr3",
+          "pr4"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R06",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R07",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R08",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R10",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-bob is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R11",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R12",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R13",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R14",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R15",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R16",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R17",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R18",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R19",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R20",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R21",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R22",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R23",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R24",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R25",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R26",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr2",
+        "evidence": [
+          "pr2"
+        ]
+      }
+    },
+    {
+      "id": "R27",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-dave is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R28",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R29",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R30",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R31",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R32",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R33",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R34",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-bob is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R35",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R36",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R37",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R38",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R39",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R40",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R41",
+      "prs": 6,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 6 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2",
+          "pr3",
+          "pr4",
+          "pr5",
+          "pr6"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr2",
+        "evidence": [
+          "pr2"
+        ]
+      }
+    },
+    {
+      "id": "R42",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R43",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R44",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R45",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R46",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R47",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R48",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R49",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R50",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R51",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R52",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R53",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R54",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R55",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R56",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-bob is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R57",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R58",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-dave is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R59",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R60",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R61",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R62",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R63",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R64",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R65",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R66",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R67",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R68",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R69",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R70",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R71",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R72",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R73",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R74",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R75",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr2",
+        "evidence": [
+          "pr2"
+        ]
+      }
+    },
+    {
+      "id": "R76",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R77",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R78",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R79",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R80",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R81",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr2",
+        "evidence": [
+          "pr2"
+        ]
+      }
+    },
+    {
+      "id": "R82",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R83",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-dave is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R84",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R85",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R86",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R87",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R88",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R89",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R90",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R91",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R92",
+      "prs": 2,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 2 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1",
+          "pr2"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-carol is also the only independent reviewer of pr2",
+        "evidence": [
+          "pr2"
+        ]
+      }
+    },
+    {
+      "id": "R93",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R94",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R95",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R96",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R97",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R98",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R99",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R100",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R101",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R102",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R103",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R104",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R105",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R106",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R107",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R108",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-bob is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R109",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-bob is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R110",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R111",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R112",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R113",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R114",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.4 change approver acct-alice is the implementer",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R115",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R116",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    },
+    {
+      "id": "R117",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R118",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "pass",
+        "reason": "C3.8 approver acct-carol is independent of builders and reviewers",
+        "evidence": []
+      }
+    },
+    {
+      "id": "R119",
+      "prs": 1,
+      "C2": {
+        "verdict": "pass",
+        "reason": "C2.3 all 1 merged PR(s) approved by a non-author",
+        "evidence": [
+          "pr1"
+        ]
+      },
+      "C3": {
+        "verdict": "fail",
+        "reason": "C3.5 change approver acct-bob is also the only independent reviewer of pr1",
+        "evidence": [
+          "pr1"
+        ]
+      }
+    }
+  ]
+}
