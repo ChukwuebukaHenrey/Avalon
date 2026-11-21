@@ -88,7 +88,7 @@ A check at repository level can't see either failure, because each needs the cha
 - **Synthetic:** the approval time and the production deployment, so C1 and C4 are not measured.
 - **Privacy:** GitHub's Acceptable Use Policies (§7) allow research on public, *non-personal* information. The fetch script keeps the API response in memory only. It stores no login, name, PR number, issue key or title. People are renamed per change (alice, bob, …), and a test guards this ([`engine/test/replay.test.mjs`](engine/test/replay.test.mjs)).
 - **To reproduce:** `cd engine && GITHUB_TOKEN=$(gh auth token) node scripts/replay/fetch-replay.mjs apache/kafka 2026-09-01 2026-09-30 1000`. Credit to the project's contributors and maintainers. The project isn't named or shown in the video.
-- **Still to do:** plant these cases on the demo site through the seeder's development-info path, and confirm the live run reproduces the offline verdicts.
+- **Offline only.** These cases run through the same `evaluate()` the app uses (the app's copy is generated from `engine/src/evaluate.js`, and a test fails if it drifts). They were not planted on a Jira site. The live path, from Jira and development info to the engine, is shown with the seeded fixtures in section 1.
 
 ## 7. Practitioner review (P7)
 
