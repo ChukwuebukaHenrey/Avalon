@@ -15,6 +15,8 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   serviceAccounts: [],
   // [{ external, accountId }]: a code-host login, email or name → Atlassian account.
   identityMap: [],
+  // Project for exception follow-up items; empty = the change record's project.
+  followUpProjectKey: '',
 });
 
 export const PERIOD_FIELDS = Object.freeze(['created', 'resolutiondate', 'updated']);
@@ -101,6 +103,11 @@ export function normalizeSettings(input) {
       clean.push({ external, accountId });
     }
     if (!errors.identityMap) patch.identityMap = clean;
+  }
+  if (has('followUpProjectKey')) {
+    const key = String(src.followUpProjectKey || '').trim().toUpperCase();
+    if (key && !/^[A-Z][A-Z0-9_]{1,9}$/.test(key)) errors.followUpProjectKey = 'Enter a Jira project key like OPS, or leave it empty.';
+    else patch.followUpProjectKey = key;
   }
   return { patch, errors };
 }

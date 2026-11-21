@@ -263,10 +263,21 @@ Avalon page:
 
 Report problems with screenshots in `assests/` (don't commit them).
 
+**v5.4.0 check list: passed (Ebuka, 20 Nov).**
+
+### 5c written and deployed (21 Nov, dev v5.5.0, uncommitted)
+
+- `src/lib/exceptions.js` (pure, `test/exceptions.test.mjs` 5/5): `exceptionItems(tableRows)` (fail/insufficient controls of done, in-population changes), `mergeStates` (default `open`), `countByStatus`, `validateStateUpdate` (manual statuses `open`/`risk_accepted` only; risk needs a note ≥10 chars), `followUpIssue` (summary + ADF repeating verdict/reason/run/hash word for word), `exceptionsCsv` (quoted cells, formula cells prefixed with `'`).
+- `store.js` migration **v005** `exception_states` (PK change_key+control; status, note, followup_key, updated_by, updated_at). State is per change+control, not per run. `listExceptionStates`, `getExceptionState`, `setExceptionStatus` (keeps followup_key), `setFollowUp`.
+- `src/lib/followups.js`: `getExceptions(runId)`, `updateException`, `createFollowUps(accountId, runId, targets)` (asUser; ≤8 per call / 18 s, page loops on `remaining`; re-reads state to skip duplicates; project = setting `followUpProjectKey` or the change's project; issue type Task (fallback first type); label `avalon-followup`; "Relates" link, link failure reported but item kept), `exportExceptions`. Resolvers `exceptionsGet`, `exceptionUpdate`, `followUpCreate`, `exceptionsCsv`.
+- Setting `followUpProjectKey` (default empty) in `settings.js` + admin Scope tab field.
+- `static/main/src/views/Exceptions.jsx` rewritten: toolbar (counts, status filter, Select all open, Create follow-ups with inline confirm, Export CSV), per-row checkbox, status lozenge, follow-up key link, Accept risk (inline textarea) / Reopen. CSV download via Blob; fallback "Show CSV to copy" textarea. No new npm packages (modal/checkbox/textarea Atlaskit packages are not installed; native elements used).
+- App `npm test` 50/50, `vite build` OK, `forge lint` clean.
+
 ### Then, in order
 
-1. **Exact next action:** Ebuka runs the v5.4.0 check list above and reports. Fix what it turns up; commit (ask first).
-2. **5c:** Exceptions tab follow-ups (owner/note per exception, stored in SQL) and export (CSV of the run's exceptions). Small; Sonnet can do the page side, the SQL/resolver side needs care (store.js migrations v005+).
+1. **Exact next action:** Ebuka checks 5c on v5.5.0 (Exceptions tab: counts; Accept risk with a short note is blocked, with ≥10 chars saves and shows the note; Reopen; select 2 open → Create follow-ups → confirm → 2 PLAT items created, linked, rows show "Follow-up created" + key; pressing again can't duplicate; Export CSV downloads or shows the text; settings Scope tab shows the follow-up project field). Then commit (ask first).
+2. ~~5c~~ done above, pending check.
 3. **Step 6:** Confluence workpaper with seeded sampling and an integrity hash.
 4. Steps 7–10 as listed in §6. P7 practitioner outreach due **1 Dec**.
 

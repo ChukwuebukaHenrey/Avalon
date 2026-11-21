@@ -7,6 +7,7 @@ import { seedStep, verifyStep, resetStep } from '../lib/demoseed';
 import { startRun, runStep, getRunWithRows, listRuns, getRunTable, getLatestRunTable, getRunChange, getLatestForChange, cancelRun } from '../lib/runner';
 import { quarterOf } from '../lib/runs';
 import { getAdminState, updateSettings, healthCheck, unmappedQueue } from '../lib/admin';
+import { getExceptions, updateException, createFollowUps, exportExceptions } from '../lib/followups';
 
 const resolver = new Resolver();
 
@@ -64,6 +65,13 @@ resolver.define('changeLatest', safely(async ({ payload, context }) => {
   const key = (payload && payload.changeKey) || (context.extension && context.extension.issue && context.extension.issue.key);
   return { key, data: key ? await getLatestForChange(key) : null };
 }));
+
+// Exceptions tab: state, risk acceptance, Jira follow-ups (page loops on
+// `remaining`), CSV export. Verdicts and reasons come from the stored run.
+resolver.define('exceptionsGet', safely(({ payload }) => getExceptions(payload.runId)));
+resolver.define('exceptionUpdate', safely(({ payload, context }) => updateException(context.accountId, payload)));
+resolver.define('followUpCreate', safely(({ payload, context }) => createFollowUps(context.accountId, payload.runId, payload.targets)));
+resolver.define('exceptionsCsv', safely(({ payload }) => exportExceptions(payload.runId, payload.names)));
 
 // Settings page (Jira admin page). All resolvers share one function, so writes
 // check that the call comes from the admin page, which Jira shows to admins only.

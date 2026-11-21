@@ -55,6 +55,21 @@ const MIGRATIONS = [
   // kept out of input_json so the input hash covers only engine evidence.
   ['v003_run_changes_title', `ALTER TABLE run_changes ADD COLUMN title VARCHAR(255)`],
   ['v004_run_changes_meta', `ALTER TABLE run_changes ADD COLUMN meta_json TEXT`],
+  // Exception follow-up state per change and control (exceptions.js). Not tied
+  // to a run, so it carries over while the exception persists.
+  [
+    'v005_create_exception_states',
+    `CREATE TABLE IF NOT EXISTS exception_states (
+      change_key VARCHAR(64) NOT NULL,
+      control VARCHAR(4) NOT NULL,
+      status VARCHAR(16) NOT NULL,
+      note TEXT,
+      followup_key VARCHAR(64),
+      updated_by VARCHAR(128),
+      updated_at BIGINT NOT NULL,
+      PRIMARY KEY (change_key, control)
+    )`,
+  ],
 ];
 
 let schemaReady = false;
@@ -182,4 +197,33 @@ export async function listRuns(limit = 20) {
      FROM runs ORDER BY started_at DESC LIMIT ${Number(limit) | 0}`,
   );
   return rows;
+}
+
+/** Every stored exception state (small: one row per exception ever handled). */
+export async function listExceptionStates() {
+  const { rows } = await exec(`SELECT * FROM exception_states`);
+  return rows;
+}
+
+export async function getExceptionState(changeKey, control) {
+  const { rows } = await exec(`SELECT * FROM exception_states WHERE change_key = ? AND control = ?`, changeKey, control);
+  return rows[0] || null;
+}
+
+/** Sets status and note by hand; keeps any follow-up key already recorded. */
+export async function setExceptionStatus({ changeKey, control, status, note }, updatedBy, updatedAt) {
+  await exec(
+    `INSERT INTO exception_states (change_key, control, status, note, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note), updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)`,
+    changeKey, control, status, note, updatedBy, updatedAt,
+  );
+}
+
+/** Records the Jira follow-up item created for an exception. */
+export async function setFollowUp(changeKey, control, followUpKey, updatedBy, updatedAt) {
+  await exec(
+    `INSERT INTO exception_states (change_key, control, status, followup_key, updated_by, updated_at) VALUES (?, ?, 'follow_up', ?, ?, ?)
+     ON DUPLICATE KEY UPDATE status = 'follow_up', followup_key = VALUES(followup_key), updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)`,
+    changeKey, control, followUpKey, updatedBy, updatedAt,
+  );
 }

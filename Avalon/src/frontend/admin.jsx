@@ -65,6 +65,7 @@ const EDITABLE = [
   'changesRequestedBlocks',
   'serviceAccounts',
   'identityMap',
+  'followUpProjectKey',
 ];
 const PERIOD_LABELS = { created: 'Created date', resolutiondate: 'Resolved date', updated: 'Updated date' };
 const HEALTH_LOZENGE = { ok: ['success', 'OK'], warn: ['moved', 'Check'], fail: ['removed', 'Problem'], info: ['default', 'Info'] };
@@ -280,6 +281,14 @@ const App = () => {
                 value={joinList(draft.declinedStatuses)}
                 onChange={set('declinedStatuses')}
                 helper="Comma-separated status names that mean the change was declined."
+              />
+              <Field
+                id="followUpProjectKey"
+                label="Project for exception follow-ups"
+                value={draft.followUpProjectKey || ''}
+                onChange={set('followUpProjectKey')}
+                error={errors.followUpProjectKey}
+                helper="A project key such as OPS. Leave empty to create each follow-up in its change record's project."
               />
               <ToggleRow
                 id="countFailedDeployments"

@@ -82,3 +82,10 @@ test('unmappedPeople lists people still without an account', () => {
     ['rae@example.test', 'reviewer', ['PR-1', 'PR-2']],
   ]);
 });
+
+test('follow-up project key: empty means the change project; otherwise a project key', () => {
+  assert.equal(SETTINGS_DEFAULTS.followUpProjectKey, '');
+  assert.deepEqual(normalizeSettings({ followUpProjectKey: ' ops ' }).patch, { followUpProjectKey: 'OPS' });
+  assert.deepEqual(normalizeSettings({ followUpProjectKey: '' }).patch, { followUpProjectKey: '' });
+  assert.ok(normalizeSettings({ followUpProjectKey: 'not a key' }).errors.followUpProjectKey);
+});
