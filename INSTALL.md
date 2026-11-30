@@ -14,12 +14,13 @@ The demo seeds 34 change scenarios with different people in each role, so the si
 
 1. **Users.** The site needs at least **6 active users**. On a new site, invite 5 more people (Settings → User management → Invite users). Any addresses you control will do.
 2. **Space (project).** Create a **company-managed** software space with the key **`PLAT`** (sidebar **Spaces → + → Scrum → Use template → Company-managed**, name `Platform`, key `PLAT`). Newer Jira calls projects "spaces". If there's no `PLAT` space, Avalon uses the first software space it finds. Team-managed spaces may reject the "Approved by" field.
+3. **Confluence space.** Create a Confluence space for workpapers (**Spaces → Create space → Blank space**, for example name `IT Operations`, key `ITO`). A new Confluence site may have none, and Avalon's publish list shows only team (global) spaces, not personal ones.
 
 ## 3. Install from the sharing link
 
 1. Open the Avalon installation link.
 2. Choose your site, choose **Jira**, review the permissions and select **Install**.
-3. Open the same link again, choose the same site, choose **Confluence** and install. Avalon publishes workpapers through its Confluence install.
+3. Connect Avalon to **Confluence** on the same site: open the same link again, choose the same site and **Confluence**. Jira is Avalon's required app and Confluence is optional. Both share one installation and one data store, so workpapers and external agents see the runs made in Jira.
 
 ## 4. Load the demo data
 

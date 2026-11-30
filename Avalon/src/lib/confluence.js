@@ -4,15 +4,16 @@
 import api, { route } from '@forge/api';
 import { call, jsonRequest } from './http.js';
 
-/** Global, current spaces the user can see: [{ id, key, name }]. */
+/** Current non-personal spaces the user can see: [{ id, key, name }].
+ *  No type filter: newer team-managed spaces are not type "global". */
 export async function listSpaces() {
   const spaces = [];
-  let next = route`/wiki/api/v2/spaces?type=global&status=current&limit=100&sort=name`;
+  let next = route`/wiki/api/v2/spaces?status=current&limit=100&sort=name`;
   for (let pages = 0; next && pages < 5; pages++) {
     const r = await call('list Confluence spaces', api.asUser().requestConfluence(next));
-    for (const s of (r.body && r.body.results) || []) spaces.push({ id: String(s.id), key: s.key, name: s.name });
+    for (const s of (r.body && r.body.results) || []) if (s.type !== 'personal') spaces.push({ id: String(s.id), key: s.key, name: s.name });
     const cursor = r.body && r.body._links && r.body._links.next && new URLSearchParams(r.body._links.next.split('?')[1]).get('cursor');
-    next = cursor ? route`/wiki/api/v2/spaces?type=global&status=current&limit=100&sort=name&cursor=${cursor}` : null;
+    next = cursor ? route`/wiki/api/v2/spaces?status=current&limit=100&sort=name&cursor=${cursor}` : null;
   }
   return spaces;
 }

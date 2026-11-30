@@ -27,8 +27,8 @@ The tools return Avalon's **stored** results: the latest run's verdict and reaso
 **Ebuka, about 5 min, once:**
 
 1. Open Atlassian Administration (admin.atlassian.com). Go to **Apps** → **Sites** → `one-atlas-cznl` → **Connected apps**.
-2. Select **Avalon**. It may show twice, because it is installed in both Jira and Confluence; do this for the Jira one. Open its app details.
-3. Under **Tools**, turn on `test_change`, `sample_population` and `get_exceptions`.
+2. Select **Avalon** and open its app details. Jira and Confluence share one Avalon installation (since dev v6.15.0). If Avalon shows once per app, turn tools on for both.
+3. On the **Details** tab, scroll to the bottom. Under **TOOLS** → "Expose tools to MCP-compatible apps", select **Enable tools**.
 4. Add the server to Claude Code. Type this in the Claude Code prompt:
 
    ```
@@ -50,7 +50,7 @@ Then tell Claude the recording's file name. Claude writes README §5: what was c
 
 ## If it fails
 
-- **Not in the site list on the consent screen:** the toggle in step 3 isn't on for that site, or you're in the wrong installation (Jira or Confluence).
+- **Not in the site list on the consent screen:** tools aren't enabled for that site (step 3).
 - **The tools list is empty:** check that the dev deployment still has the `rovo:mcp` module (`forge deploy -e development`), then reconnect.
 - **The tool says it has no stored result for the change:** run a test in the app first.
 - This feature is in Preview. If the endpoint shape has changed, read the two docs pages above again before debugging.
