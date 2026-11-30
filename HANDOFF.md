@@ -419,3 +419,42 @@ Ebuka asked (chat, 21 Nov): read CLAUDE.md + HANDOFF, continue on your own, use 
 - README §6: "Still to do" (live seeding) replaced with an "Offline only" note, since live P6 is skipped. **Uncommitted** (README.md, HANDOFF.md).
 - **P3/P7 kits written (uncommitted):** `docs/p3-time-trial.md` (sample selection, manual C1–C4 checklist, Avalon steps, timing sheet, fairness notes) and `docs/p7-outreach.md` (where to find reviewers on X/ISACA Engage/LinkedIn, public post, DM, follow-up, review questions, quoting rules). Ebuka knows no practitioners; the plan is a public call (opt-in) plus a 6–8 person shortlist he builds himself on X. The X search can't run from here: the agent-reach twitter channel isn't added and X requires login. Claude never posts or DMs.
 - **P5 kit written (uncommitted):** `docs/p5-mcp-session.md`. Per the Forge docs (29 Oct 2026), external exposure is set in admin.atlassian.com: Apps → Sites → site → Connected apps → Avalon → Tools. The endpoint is `https://mcp.atlassian.com/forge/5fd1f336-e698-4ba0-a37f-37e30398389b`, with OAuth 2.1. A dev install works. Ebuka: toggle, `claude mcp add`, `/mcp` auth, record. Note: developer.atlassian.com is blocked for WebFetch; read it in Chrome instead.
+
+### 8g. Status and plan at session end (21 Nov 2026) — READ THIS FIRST
+
+- **Commits (local, not pushed):**
+  - `febe08c`: equal sample-table columns; titles and deploy names cleaned.
+  - `654f549`: P3/P5/P7 kits; README §6 marked offline only.
+- **Deployed:** dev **v6.12.0** (demo site); prod still **v2.1.0** (avalon-test).
+- **Status against "done" (§1):**
+  - Done: engine and fixtures (43/43, engine 55/55, app 57/57); UI per I3/I4, browser-tested; Rovo agent; README P1, P2, P4, P6, P8.
+  - Open:
+    - prod redeploy and recheck on the second site (prod is far behind dev);
+    - P4 wording check against the other tool's current docs (before 17 Dec);
+    - P3, P5, P7 (Ebuka; kits in `docs/`);
+    - video;
+    - Devpost;
+    - push the repo (ask first).
+- **Ordered plan:**
+  1. Ebuka posts the P7 call by **1 Dec** (`docs/p7-outreach.md`).
+  2. Claude checks the P4 wording (WebSearch; read developer.atlassian.com in Chrome, because WebFetch is blocked there).
+  3. ~1–5 Dec: with Ebuka's OK, Reset demo data and reseed on dev, then Verify 32/32. After that, Ebuka does P3 (`docs/p3-time-trial.md`) and P5 (`docs/p5-mcp-session.md`; Claude makes the `test_change` call live).
+  4. ~8–12 Dec, with Ebuka's OK: prod deploy (`forge deploy -e production`; scope changes need `--approve MAJOR_VERSION_RULE`), reinstall/upgrade on avalon-test, Verify. Claude fills README §3/§5/§7 from Ebuka's results.
+  5. ~12–17 Dec: Claude writes the video script; Ebuka records (under 5 min, no third-party names or logos).
+  6. By 19 Dec: Claude drafts the Devpost text; push (ask first); submit. Deadline: 21 Dec 21:00 WAT.
+- **Exact next action:** Claude checks the P4 wording (step 2) and asks Ebuka whether the P7 post is out.
+
+### 8h. Session 30 Nov 2026: deadline moved to 4 Dec — READ THIS FIRST
+
+- **New hard deadline (Ebuka): everything done by 4 Dec 2026.** Plan: 30 Nov deploy/reseed/prod + P7 post + P5 toggle; 1 Dec P3 + P5 recording, video script, README; 2 Dec video record/upload, Devpost draft; 3 Dec push + submit.
+- **Ebuka approved (chat, 30 Nov):** reset+reseed dev, prod deploy, push to GitHub (`ChukwuebukaHenrey/Avalon`). Commits: a commit attempt was blocked by the permission classifier; ask Ebuka before committing.
+- **Forge login:** old API token expired. Ebuka made a scoped token (app = Forge, default scopes, expires 31 May 2027) and ran `forge login` in a separate PowerShell (the `!` prompt is non-TTY). Forge CLI 15.1.0 (16.0.0 available; not upgraded on purpose).
+- **Reseed done on dev:** Reset → Seed (tag `avalon-seed-1796037155679`, 32 of 34 submitted; F06/F08 skipped as always) → **Verify 32/32 matched**. Run test: 29 tested / 10 pass / 16 fail / 3 insufficient (30 in scope).
+- **New keys (PLAT):** F32 SoD "CHG-118 Change approver is also the sole PR approver" = **PLAT-33635**; F03 "CHG-131 Deployed 2 h 14 min before the change was approved" = **PLAT-33583**; clean change CHG-101 = PLAT-33579; emergency 24 h = PLAT-33593; 96 h = PLAT-33595; self-approval = PLAT-33607; service-account approval = PLAT-33617.
+- **`app.rovo` added to `Avalon/manifest.yml`** (tag `avalon`, description, keywords). Forge docs (Rovo MCP, updated 24 Nov): from 5 Jan 2027 apps with `rovo:mcp` must define it or deploys are blocked. `forge lint` clean.
+- **Deployed:** dev v6.13.0 (then redeployed with app.rovo); **prod v2.2.0** (avalon-test Jira + Confluence show Up-to-date, minor version auto-upgrade). Not yet: Verify on avalon-test with v2.2.0.
+- **P5 MCP:** the admin switch is NOT a "Tools" tab (docs outdated): Avalon app details → Details tab → scroll to bottom → TOOLS → "Expose tools to MCP-compatible apps" → **Enable tools**. Link: https://admin.atlassian.com/s/530de97c-0a4f-47c3-8a27-9a5c9f089876/user-connected-apps/X8E1VNdfkArLZNYJ0a28m7EtXXom3wYJ/details?product=jira (org 44110ee0-6a70-482d-864c-7afb21dc607a, site 530de97c-0a4f-47c3-8a27-9a5c9f089876). Ebuka ran `claude mcp add --transport http avalon https://mcp.atlassian.com/forge/5fd1f336-e698-4ba0-a37f-37e30398389b` (local scope, project C:/Users/ADMIN/Avalon); still to do: Enable tools (unconfirmed), restart Claude Code, `/mcp` auth.
+- **P7:** X thread, LinkedIn and ISACA Engage texts given in chat (ask for replies by Wed 3 Dec). Ebuka posting 30 Nov. Workpaper PDF still to produce (publish a workpaper on dev, Confluence ••• → Export → PDF).
+- **Admin page URL (dev):** https://one-atlas-cznl.atlassian.net/jira/settings/apps/5fd1f336-e698-4ba0-a37f-37e30398389b/1e6f5f5f-8b70-451a-817c-e986cc683aed ; main page: same path under `/jira/apps/`.
+- **Next actions:** (1) publish a workpaper on dev and export the PDF for P7; (2) Verify on avalon-test (prod v2.2.0); (3) once Ebuka has done /mcp auth, call `test_change` PLAT-33635 live; (4) P3 with Ebuka; (5) video script; (6) README §3/§5/§7; (7) Devpost text; (8) push + submit.
+- **Workpaper published (30 Nov, dev):** sample 10 of 29, seed 2026, space ITO, run of 30 Nov 12:17 local. Page: https://one-atlas-cznl.atlassian.net/wiki/spaces/ITO/pages/5799938 . Integrity "Unchanged since publishing": do not edit it. Sample = PLAT-33639, 33625, 33623, 33579, 33585, 33617, 33609, 33591, 33627, 33607. Ebuka exports the PDF (••• → Export → PDF) as `Avalon-sample-workpaper.pdf` for P7. Dev redeployed with app.rovo after the run.

@@ -210,6 +210,16 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/5fd1f336-e698-4ba0-a37f-37e30398389b
+  # Required for rovo:mcp apps from 5 Jan 2027 (tag <= 8, description <= 100,
+  # keywords <= 50 chars combined).
+  rovo:
+    tag: avalon
+    description: Tests production changes against change-management controls and returns audit verdicts
+    keywords:
+      - change-control
+      - sox
+      - soc2
+      - audit
 
 permissions:
   # Atlaskit components inject their styles at runtime.
