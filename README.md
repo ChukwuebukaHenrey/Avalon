@@ -11,7 +11,7 @@
 
 Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient` (the evidence is missing or hidden, and this is **never reported as pass**) or `not_applicable`. The full rules are in [`engine/CONTROLS.md`](engine/CONTROLS.md).
 
-**Try it:** [`INSTALL.md`](INSTALL.md) installs the app from its sharing link and seeds synthetic demo data in about 15 minutes.
+**Try it:** [`INSTALL.md`](INSTALL.md) installs the app from its sharing link and seeds synthetic demo data in about 15 minutes. The steps were checked on a fresh site on Free plans on 30 Nov 2026: Seed and Verify matched 32 of 32 scenarios, and the run tested 29 changes (10 pass, 16 fail, 3 insufficient), the same as on the demo site.
 
 ## How it works
 
@@ -28,7 +28,7 @@ Repository layout:
 | `Avalon/` | The Forge app: manifest, resolvers, Custom UI, Rovo agent, actions and MCP tools |
 | `engine/` | Control rules, 43 hand-labelled fixtures, the reference engine and its tests |
 | `spike/` | The Teamwork Graph round-trip spike that de-risked the design (see `spike/logs/SPIKE-RESULTS.md`) |
-| `docs/` | The control mapping |
+| `docs/` | The control mapping, proof kits (P3, P5, P7), video script and Devpost draft |
 
 # Evidence
 
@@ -71,7 +71,14 @@ A check at repository level can't see either failure, because each needs the cha
 
 ## 5. MCP integration (P5)
 
-**Pending.** The app ships a `rovo:mcp` module exposing `test_change(changeKey)`, `sample_population(period, n, seed)` and `get_exceptions(period)` (see `Avalon/manifest.yml`). The plan is to record a session in which an external MCP client, with the site admin's external-MCP toggle on, calls `test_change` and receives Avalon's structured verdict for a named change. The tools return stored results, so a fresh retest still needs the **Retest** button in the app.
+The app ships a `rovo:mcp` module exposing `test_change(changeKey)`, `sample_population(period, n, seed)` and `get_exceptions(period)` (see `Avalon/manifest.yml`). An external MCP client (a command-line coding agent) was connected to the Atlassian Rovo MCP endpoint for the app after a site admin enabled the app's tools (Atlassian Administration → Connected apps → Avalon → Details → **Enable tools**) and the user signed in through OAuth.
+
+Live calls on 30 Nov 2026, demo site, after the seeded run `run-1796037415056`:
+
+- `test_change("PLAT-33635")` returned the stored verdict for the planted segregation-of-duties failure ("CHG-118 Change approver is also the sole PR approver"): C1 `pass`, C2 `pass`, **C3 `fail`** with reason "C3.5 change approver … is also the only independent reviewer of #F32-pr-1", C4 `pass`, plus the run ID, the result's age and the evidence hash.
+- `sample_population("Q4 2026", 10, "2026")` returned the same 10 changes, in the same order, as the Confluence workpaper published from the app with seed 2026 (tested population 29, with the population hash and the ranking method).
+
+The tools return stored results only, so a fresh retest still needs **Run test** in the app. Avalon is one installation shared by Jira (required) and Confluence (optional), so the MCP endpoint reads the same stored runs as the app. A screen recording of the session will be linked here.
 
 ## 6. Real-data replay (P6)
 

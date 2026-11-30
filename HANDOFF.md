@@ -498,3 +498,9 @@ Ebuka asked (chat, 21 Nov): read CLAUDE.md + HANDOFF, continue on your own, use 
 - **Workpaper published on prod via shared install:** https://avalon-judge.atlassian.net/wiki/spaces/SD/pages/851970 (space SD, auto-generated seed 79662046, not 2026). The ITO space Ebuka created didn't appear in the list (unexplained; SD did); not blocking.
 - Still to check on avalon-judge: Rovo agent; MCP on the new app (optional — P5 is recorded on dev). Then README §3/§5/§7 (new app id/MCP URL `https://mcp.atlassian.com/forge/605fcb48-331c-4525-94a3-744bdee82629`), P3, video, Devpost, commit (ask) + push + submit by 3 Dec.
 - **30 Nov, later:** Ebuka turned OFF sharing on the old app (5fd1f336). P7 outreach messages SENT (30 Nov); replies requested by Wed 3 Dec — quote only with permission, into README §7.
+
+### 8m. Wrap-up writing (30 Nov, late) — exact next actions
+
+- Committed 0290655 (shared install, prod app, spaces fix). Uncommitted since: README §5 filled (live MCP results, no product names) + clean-install line under "Try it"; `docs/video-script.md` (7 beats, ~4:30, record on demo site, hide MCP client name); `docs/devpost.md` (draft; Ebuka writes "What we learned"; fill YouTube link, install link, repo URL); this section. `docs/p7-outreach.md` = Ebuka's edits, never committed.
+- Rovo not available on avalon-judge (Free plan); proven on demo site. Judges' test sites have Rovo per Codegeist staff (brief line 203).
+- Remaining, recordings last: (1) Ebuka sends install link of new app → put in README "Try it" + Devpost; (2) P3 time trial → README §3; (3) P7 replies (by 3 Dec) → README §7; (4) P5 recording → link in README §5; (5) video per script → YouTube → README + Devpost; (6) commit (ask) + push to ChukwuebukaHenrey/Avalon (approved 30 Nov) + submit by 3 Dec.
