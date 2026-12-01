@@ -48,7 +48,7 @@ export async function startRun(accountId, period) {
   let deploy;
   try {
     const found = await findCandidates(settings.deploymentScopeJql);
-    deploy = { jql: found.jql, candidates: found.candidates.length };
+    deploy = { jql: found.jql.replace(/\s+ORDER BY.*$/i, ''), candidates: found.candidates.length };
     await store.createDeploymentCandidates(id, found.candidates, deploy);
   } catch (e) {
     deploy = { jql: null, error: e.message };
