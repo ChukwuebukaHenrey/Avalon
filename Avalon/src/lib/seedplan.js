@@ -67,3 +67,16 @@ export function verdictsOf(spec, result) {
 
 /** True when every expected verdict matches. */
 export const sameVerdicts = (expected, got) => Object.keys(expected).every((k) => expected[k] === got[k]);
+
+/** Pure: the spec with every APPROVED reviewer set to NEEDSWORK (mode 'flip') or unchanged ('restore'). */
+export function reviewDemoSpec(spec, mode) {
+  if (mode !== 'flip') return spec;
+  return {
+    ...spec,
+    pullRequests: (spec.pullRequests || []).map((p) => ({
+      ...p,
+      reviewers: p.reviewers.map((r) => (r.status === 'APPROVED' ? { ...r, status: 'NEEDSWORK' } : r)),
+    })),
+  };
+}
+

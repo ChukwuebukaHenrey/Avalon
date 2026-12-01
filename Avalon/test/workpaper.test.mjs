@@ -116,3 +116,31 @@ test('storage output escapes text and carries hash, seed, links and sign-off', (
   assert.equal(esc('a&"b'), 'a&amp;&quot;b');
   assert.equal(workpaperTitle(m), 'Avalon workpaper · Q4 2026 · sample 14 · seed s1 · 2026-11-21 09:30 UTC');
 });
+
+test('workpaper states earlier sample draws and who accepted a risk', () => {
+  const frame = sampleFrame(ROWS);
+  const base = {
+    run: {
+      id: 'run-1', period: { start: '2026-10-01', end: '2027-01-01' }, startedBy: 'acc-a', startedAt: 1, finishedAt: 2, jql: 'x',
+      snapshotHash: 'snap', summary: { population: 16, evaluated: 15, failedToRead: 1, tested: 14, notInScope: 1, pass: 12, fail: 1, insufficient: 1 },
+    },
+    config: { productionEnvironmentTypes: ['production'], retroApprovalWindowHours: 72, countFailedDeployments: true, changesRequestedBlocks: true, serviceAccounts: [] },
+    rows: ROWS,
+    states: [{ change_key: 'PLAT-200', control: 'C3', status: 'risk_accepted', note: 'Accepted for test', updated_by: 'acc-a' }],
+    sample: { seed: 's1', size: frame.length, frameSize: frame.length, frameHash: frameHash(frame), drawn: drawSample(frame, frame.length, 's1') },
+    names: { 'acc-a': 'Alice' },
+    generatedBy: 'acc-a',
+    generatedAt: 5,
+    baseUrl: '',
+  };
+  const none = buildModel(base);
+  assert.equal(none.sampling.priorDraws, 0);
+  assert.match(renderStorage(none, 'h'), /None: this is the first sample drawn/);
+  const m = buildModel({ ...base, draws: [{ seed: 'a', size: 5 }, { seed: 'b', size: 5 }, { seed: 'a', size: 5 }] });
+  assert.equal(m.sampling.priorDraws, 3);
+  assert.deepEqual(m.sampling.priorSeeds, ['a', 'b']);
+  assert.match(renderStorage(m, 'h'), /3 \(seeds: a, b\)/);
+  const risk = m.exceptions.find((e) => e.key === 'PLAT-200' && e.control === 'C3');
+  assert.equal(risk.decidedBy, 'Alice');
+  assert.match(renderStorage(m, 'h'), /Risk accepted by Alice/);
+});

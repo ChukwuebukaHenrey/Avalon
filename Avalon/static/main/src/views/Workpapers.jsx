@@ -49,12 +49,12 @@ function SamplePreview({ preview }) {
         content: (
           <span className="cell-title">
             <span className="key">{r.key}</span>
-            <span className="muted">{r.title || ''}</span>
+            <span className="muted">{r.hidden ? "Hidden: you can't view this change in Jira" : r.title || ''}</span>
           </span>
         ),
       },
-      ...CONTROLS.map((c) => ({ key: c.id, content: <Verdict value={r.controls[c.id]} /> })),
-      { key: 'overall', content: <Verdict value={r.overall} bold /> },
+      ...CONTROLS.map((c) => ({ key: c.id, content: r.hidden ? '—' : <Verdict value={r.controls[c.id]} /> })),
+      { key: 'overall', content: r.hidden ? '—' : <Verdict value={r.overall} bold /> },
     ],
   }));
   return <DynamicTable head={head} rows={rows} rowsPerPage={25} defaultPage={1} />;

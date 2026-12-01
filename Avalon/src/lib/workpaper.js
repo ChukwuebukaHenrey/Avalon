@@ -52,7 +52,7 @@ export function periodText(period) {
  * @param {number} a.generatedAt  epoch ms
  * @param {string} a.baseUrl    site URL for evidence links ('' gives site-relative links)
  */
-export function buildModel({ run, config, rows, states, sample, names, generatedBy, generatedAt, baseUrl }) {
+export function buildModel({ run, config, rows, states, sample, names, generatedBy, generatedAt, baseUrl, draws = [] }) {
   const who = (id) => (id ? names[id] || id : null);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const exceptions = mergeStates(exceptionItems(rows), states);
@@ -103,7 +103,13 @@ export function buildModel({ run, config, rows, states, sample, names, generated
       changesRequestedBlocks: config.changesRequestedBlocks,
       serviceAccounts: (config.serviceAccounts || []).map(who),
     },
-    sampling: { method: SAMPLE_METHOD, seed: sample.seed, size: sample.size, frameSize: sample.frameSize, frameHash: sample.frameHash },
+    sampling: {
+      method: SAMPLE_METHOD, seed: sample.seed, size: sample.size, frameSize: sample.frameSize, frameHash: sample.frameHash,
+      // Samples drawn from this run before publishing (previews, agent, earlier
+      // publishes), so a reviewer can see whether seeds were tried and discarded.
+      priorDraws: draws.length,
+      priorSeeds: [...new Set(draws.map((d) => d.seed))].slice(0, 25),
+    },
     items,
     exceptions: exceptions
       .filter((e) => sampleKeys.has(e.changeKey))
@@ -116,6 +122,7 @@ export function buildModel({ run, config, rows, states, sample, names, generated
         status: e.status,
         followUpKey: e.followUpKey,
         note: e.note,
+        decidedBy: e.status === 'risk_accepted' ? who(e.updatedBy) : null,
       })),
     exceptionsOutsideSample: exceptions.filter((e) => !sampleKeys.has(e.changeKey)).length,
     limitations: LIMITATIONS,
@@ -229,6 +236,14 @@ export function renderStorage(model, hash) {
       ['Seed', code(m.sampling.seed)],
       ['Sample size', esc(`${m.sampling.size} of ${m.sampling.frameSize} tested changes`)],
       ['Sampling population hash', code(m.sampling.frameHash)],
+      [
+        'Samples drawn from this run before publishing',
+        esc(
+          m.sampling.priorDraws
+            ? `${m.sampling.priorDraws} (seeds: ${m.sampling.priorSeeds.join(', ')}${m.sampling.priorSeeds.length >= 25 ? ', …' : ''})`
+            : 'None: this is the first sample drawn',
+        ),
+      ],
     ]),
   );
 
@@ -265,6 +280,7 @@ export function renderStorage(model, hash) {
           esc(e.owner || 'Unmapped'),
           esc(STATUS_TEXT[e.status] || e.status) +
             (e.followUpKey ? ` · ${link(m.baseUrl, e.followUpKey)}` : '') +
+            (e.decidedBy ? ` by ${esc(e.decidedBy)}` : '') +
             (e.note ? ` · “${esc(e.note)}”` : ''),
         ]),
       ),

@@ -12,6 +12,7 @@ import { CONTROL_NAMES } from './exceptions.js';
 import { CONTROL_DEFINITIONS, LIMITATIONS, periodText } from './workpaper.js';
 import { getSettings } from './demo.js';
 import { engineConfig } from './settings.js';
+import { canView, visibleKeys, keepVisible, redactRows, hiddenMessage } from './access.js';
 import * as store from './store.js';
 
 const KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
@@ -46,7 +47,8 @@ export const testChange = guarded(async (payload) => {
   const key = String(payload.changeKey || '').trim().toUpperCase();
   if (!KEY.test(key)) throw new Error('changeKey must look like ABC-123.');
   await store.ensureSchema();
-  const r = await getLatestForChange(key);
+  // Same answer for "no result" and "can't view", so a hidden change isn't revealed.
+  const r = (await canView(key)) ? await getLatestForChange(key) : null;
   if (!r) return { changeKey: key, found: false, message: `Avalon has no stored result for ${key}. Run the test for its period on the Avalon page.` };
   const names = await displayNames([r.implementer, r.approver]);
   const states = (await store.listExceptionStates()).filter((s) => s.change_key === key);
@@ -77,7 +79,9 @@ export const testChange = guarded(async (payload) => {
 export const listExceptions = guarded(async (payload) => {
   const period = parsePeriod(payload.period);
   const run = await finishedRun(period);
-  const { items, counts } = await getExceptions(run.id);
+  const all = await getExceptions(run.id);
+  const { items, hidden } = keepVisible(all.items, await visibleKeys(all.items.map((i) => i.changeKey)), (i) => i.changeKey);
+  const counts = { ...all.counts, hiddenFromYou: hidden };
   const names = await displayNames(items.map((i) => i.implementer));
   const MAX = 100;
   return {
@@ -101,12 +105,13 @@ export const listExceptions = guarded(async (payload) => {
 });
 
 /** sample_population(period, n, seed): reproducible sample of the newest finished run. */
-export const samplePopulation = guarded(async (payload) => {
+export const samplePopulation = guarded(async (payload, context) => {
   const period = parsePeriod(payload.period);
   const run = await finishedRun(period);
   const given = payload.seed != null && String(payload.seed).trim() !== '';
   const seed = given ? String(payload.seed).trim() : newSeed();
-  const s = await previewSample(run.id, payload.n == null ? 25 : payload.n, seed);
+  const s = await previewSample(run.id, payload.n == null ? 25 : payload.n, seed, { source: 'agent', drawnBy: accountOf(payload, context) });
+  const rows = redactRows(s.rows, await visibleKeys(s.rows.map((r) => r.key)));
   return {
     period: periodText(period),
     runId: run.id,
@@ -116,7 +121,11 @@ export const samplePopulation = guarded(async (payload) => {
     testedPopulation: s.frameSize,
     populationHash: s.frameHash,
     method: SAMPLE_METHOD,
-    sample: s.rows.map((r) => ({ draw: r.draw, changeKey: r.key, title: r.title, overall: r.overall, controls: r.controls })),
+    sample: rows.map((r) =>
+      r.hidden
+        ? { draw: r.draw, changeKey: r.key, hidden: "You can't view this change in Jira, so its title and verdicts are left out." }
+        : { draw: r.draw, changeKey: r.key, title: r.title, overall: r.overall, controls: r.controls },
+    ),
     note: NOTE,
   };
 });
@@ -161,9 +170,10 @@ export const createFollowups = guarded(async (payload, context) => {
   await store.ensureSchema();
   const byRun = new Map();
   const notFound = [];
+  const visible = await visibleKeys(pairs.map((p) => p.changeKey));
   for (const p of pairs) {
-    const latest = await store.latestChangeResult(p.changeKey);
-    if (!latest) notFound.push({ ...p, reason: 'No stored result for this change.' });
+    const latest = visible.has(p.changeKey) ? await store.latestChangeResult(p.changeKey) : null;
+    if (!latest) notFound.push({ ...p, reason: hiddenMessage(p.changeKey) });
     else byRun.set(latest.run_id, [...(byRun.get(latest.run_id) || []), p]);
   }
   const out = { created: [], skipped: notFound, failed: [] };

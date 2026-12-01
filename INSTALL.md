@@ -12,7 +12,7 @@ Avalon is a Forge app for Jira and Confluence. It tests every production change 
 
 The demo seeds 34 change scenarios with different people in each role, so the site needs enough real users and a project that can hold Avalon's "Approved by" field.
 
-1. **Users.** The site needs at least **6 active users**. On a new site, invite 5 more people (Settings → User management → Invite users). Any addresses you control will do.
+1. **Users.** The site needs at least **6 active users**. Seed checks this first and stops, creating nothing, if there are fewer. On a new site, invite 5 more people (Settings → User management → Invite users). Any addresses you control will do.
 2. **Space (project).** Create a **company-managed** software space with the key **`PLAT`** (sidebar **Spaces → + → Scrum → Use template → Company-managed**, name `Platform`, key `PLAT`). Newer Jira calls projects "spaces". If there's no `PLAT` space, Avalon uses the first software space it finds. Team-managed spaces may reject the "Approved by" field.
 3. **Confluence space.** Create a Confluence space for workpapers (**Spaces → Create space → Blank space**, for example name `IT Operations`, key `ITO`). A new Confluence site may have none, and Avalon's publish list shows only team (global) spaces, not personal ones.
 
@@ -29,6 +29,7 @@ The demo seeds 34 change scenarios with different people in each role, so the si
    - Two cases are skipped on most sites, and that is expected. F06 needs a "Declined" status in the workflow. F08 needs the "Approved by" field on the create screen.
 3. Select **Verify demo**. Avalon reads each seeded change back through Jira and the Teamwork Graph and checks every verdict against its hand label. Expect **all submitted cases to match** (32/32 on a standard site).
 4. Optional: open the **Health** tab and select **Run health check**.
+5. Optional, to see a verdict follow the evidence: under **Try changed evidence**, select **Request changes on F01**, wait about a minute, then run the test (§5). The clean change CHG-101 now fails C2, and **Runs → Compare** shows that single change. Select **Restore approval** afterwards.
 
 ## 5. Run a test
 
@@ -51,7 +52,7 @@ The demo seeds 34 change scenarios with different people in each role, so the si
    - "What are the exceptions for this quarter?"
    - "Draw a sample of 10 with seed 2026"
    - "Create a follow-up for PLAT-… C1" (it asks you to confirm first)
-3. The agent reads stored results only. It quotes verdicts and reasons word for word and can't change them.
+3. The agent reads stored results only. It quotes verdicts and reasons word for word and can't change them. Like the page, it only shows changes you can browse in Jira.
 
 ## 8. Remove the demo data
 

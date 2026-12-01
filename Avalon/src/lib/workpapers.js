@@ -9,6 +9,7 @@ import { sampleFrame, frameHash, drawSample, normalizeSeed, normalizeSize, newSe
 import { buildModel, contentHash, renderStorage, workpaperTitle } from './workpaper.js';
 import { listSpaces, createPage, readPage } from './confluence.js';
 import { DEFAULT_CONFIG } from '../engine/evaluate.js';
+import { visibleKeys } from './access.js';
 import * as store from './store.js';
 
 /** Display names for account IDs, read as the user. Unknown IDs are left out. */
@@ -16,9 +17,11 @@ export async function displayNames(ids) {
   const names = {};
   const list = [...new Set(ids.filter(Boolean))];
   for (let i = 0; i < list.length; i += 90) {
-    const query = list.slice(i, i + 90).map((id) => `accountId=${encodeURIComponent(id)}`).join('&');
+    // route`` escapes interpolated strings ("&", "=" included), which broke this
+    // query and left raw account IDs on workpapers; URLSearchParams is passed as is.
+    const params = new URLSearchParams([['maxResults', '100'], ...list.slice(i, i + 90).map((id) => ['accountId', id])]);
     try {
-      const r = await call('user names', api.asUser().requestJira(route`/rest/api/3/user/bulk?maxResults=100&${query}`));
+      const r = await call('user names', api.asUser().requestJira(route`/rest/api/3/user/bulk?${params}`));
       for (const u of (r.body && r.body.values) || []) names[u.accountId] = u.displayName;
     } catch {
       // Names are cosmetic; the account ID is printed instead.
@@ -48,10 +51,15 @@ async function sampleFor(runId, size, seed) {
   return { table, sample: { seed: s, size: n, frameSize: frame.length, frameHash: frameHash(frame), drawn: drawSample(frame, n, s) } };
 }
 
-/** Draws the sample without publishing. `seed` empty → a new random seed. */
-export async function previewSample(runId, size, seed) {
+/**
+ * Draws the sample without publishing. `seed` empty → a new random seed.
+ * Every draw is logged (`source` page | agent, `drawnBy`), so the workpaper
+ * can state how many samples were drawn before it was published.
+ */
+export async function previewSample(runId, size, seed, { source = 'page', drawnBy = null } = {}) {
   await store.ensureSchema();
   const { table, sample } = await sampleFor(runId, size, seed || newSeed());
+  await store.logSampleDraw({ runId, seed: sample.seed, size: sample.size, source, drawnBy, drawnAt: Date.now() });
   const byKey = new Map(table.rows.map((r) => [r.key, r]));
   return {
     ...sample,
@@ -73,12 +81,22 @@ export async function publishWorkpaper(accountId, { runId, size, seed, spaceId }
     accountId, table.run.startedBy, ...(config.serviceAccounts || []),
     ...table.rows.flatMap((r) => [r.implementer, r.approver]),
   ];
-  const [names, baseUrl, states, spaceList] = await Promise.all([displayNames(ids), siteUrl(), store.listExceptionStates(), listSpaces()]);
+  // The workpaper lists every change's verdict counts and the sample's people,
+  // so only someone who can view the whole population may publish it.
+  const visible = await visibleKeys(table.rows.map((r) => r.key));
+  const hidden = table.rows.filter((r) => !visible.has(r.key.toUpperCase())).length;
+  if (hidden) throw new Error(`You can't view ${hidden} change record(s) in this run in Jira. Ask someone who can view the whole population to publish the workpaper.`);
+  const [names, baseUrl, states, spaceList, draws] = await Promise.all([
+    displayNames(ids), siteUrl(), store.listExceptionStates(), listSpaces(), store.sampleDraws(runId),
+  ]);
   const space = spaceList.find((s) => s.id === String(spaceId));
   if (!space) throw new Error('That Confluence space is not available to you.');
 
   const generatedAt = Date.now();
-  const model = buildModel({ run: table.run, config, rows: table.rows, states, sample, names, generatedBy: accountId, generatedAt, baseUrl });
+  const model = buildModel({
+    run: table.run, config, rows: table.rows, states, sample, names, generatedBy: accountId, generatedAt, baseUrl,
+    draws: draws.map((d) => ({ seed: d.seed, size: Number(d.sample_size), source: d.source })),
+  });
   model.title = workpaperTitle(model);
   const hash = contentHash(model);
   const page = await createPage(space.id, model.title, renderStorage(model, hash));
@@ -104,6 +122,7 @@ export async function publishWorkpaper(accountId, { runId, size, seed, spaceId }
     publishedAt: generatedAt,
   };
   await store.saveWorkpaper(record);
+  await store.logSampleDraw({ runId, seed: sample.seed, size: sample.size, source: 'publish', drawnBy: accountId, drawnAt: generatedAt });
   return { workpaper: publicWorkpaper(record) };
 }
 

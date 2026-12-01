@@ -300,6 +300,15 @@ export default function App() {
         </SectionMessage>
       )}
 
+      {table && table.hiddenRows > 0 && (
+        <SectionMessage appearance="information" title="Some results are hidden from you">
+          <p>
+            {table.hiddenRows} change record{table.hiddenRows === 1 ? ' is' : 's are'} in this run but you can't view {table.hiddenRows === 1 ? 'it' : 'them'} in
+            Jira, so {table.hiddenRows === 1 ? 'its' : 'their'} results are left out of the lists below. Run totals still count every change.
+          </p>
+        </SectionMessage>
+      )}
+
       {progress && (
         <RunProgress
           progress={progress}

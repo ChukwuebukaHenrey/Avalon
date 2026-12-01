@@ -176,7 +176,7 @@ const App = () => {
     setResult(null);
     try {
       await loop(name, done, setResult, payload);
-      if (name === 'demoSeed' || name === 'demoReset' || name === 'demoSetup') await load();
+      if (['demoSeed', 'demoReset', 'demoSetup', 'demoVerify', 'demoReview'].includes(name)) await load();
     } catch (e) {
       setResult({ ok: false, error: String(e) });
     }
@@ -432,6 +432,13 @@ const App = () => {
                 <Button appearance="primary" onClick={run('demoSeed', (r) => r.phase === 'seeded')} isDisabled={!!busy}>Seed demo evidence</Button>
                 <Button onClick={run('demoVerify', (r) => r.finished)} isDisabled={!!busy || !seed}>Verify demo</Button>
                 <Button appearance="danger" onClick={() => setConfirmReset(true)} isDisabled={!!busy || !seed}>Reset demo</Button>
+              </ButtonGroup>
+
+              <Heading as="h3">Try changed evidence</Heading>
+              <Text>Shows that verdicts come from live evidence. "Request changes" switches the reviewer of the clean demo change (case F01, all controls pass) from approved to changes requested, through the same development-info path a code host uses. Wait about a minute for the graph to update, then select Run test on the Avalon page: C2 fails, and Runs → Compare shows exactly that change. "Restore approval" puts it back. Verify reports F01 as a mismatch while it is switched.</Text>
+              <ButtonGroup>
+                <Button onClick={run('demoReview', () => true, { mode: 'flip' })} isDisabled={!!busy || !seed}>Request changes on F01</Button>
+                <Button onClick={run('demoReview', () => true, { mode: 'restore' })} isDisabled={!!busy || !seed}>Restore approval</Button>
               </ButtonGroup>
 
               <Heading as="h3">Developer tools</Heading>

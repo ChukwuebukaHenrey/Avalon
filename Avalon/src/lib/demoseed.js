@@ -13,7 +13,7 @@ import { call, jsonRequest } from './http.js';
 import { DEFAULT_CHANGE_SETTINGS, fetchChangelog, approvalFromChangelog, findFieldId } from './changes.js';
 import { resolveProject, pickIssueType, pickPeople, createWorkItem, withSeedTag } from './seed.js';
 import { buildScenario, readyAt, ROLES } from './scenario.js';
-import { seedRecords, verdictsOf, sameVerdicts } from './seedplan.js';
+import { seedRecords, verdictsOf, sameVerdicts, reviewDemoSpec } from './seedplan.js';
 import { submitDevInfo, submitDeployments, deleteSeededDevData } from './devinfo.js';
 import { assembleChange } from './evidence.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
@@ -31,6 +31,15 @@ export const getSeedState = async () => (await kvs.get(SEED_KEY)) || null;
 const saveSeedState = (st) => kvs.set(SEED_KEY, st);
 
 async function initSeed(accountId) {
+  // Preflight before anything is created: every role needs its own real user,
+  // or user fields can't hold the planted people and verdicts won't match.
+  const { people, realUsersFound } = await pickPeople(ROLES, accountId);
+  if (realUsersFound < ROLES.length) {
+    throw new Error(
+      `The demo needs ${ROLES.length} active users and this site has ${realUsersFound}. ` +
+        `Invite ${ROLES.length - realUsersFound} more (Settings → User management → Invite users), then select Seed again. Nothing was created.`,
+    );
+  }
   // A fresh install has no "Approved by" field yet: find or create it here, so
   // installers don't need a separate setup step.
   const settings = await getSettings();
@@ -38,7 +47,6 @@ async function initSeed(accountId) {
   if (!(await getSettings()).approvedByFieldId) throw new Error('Could not set up the "Approved by" field. Check that you are a Jira admin.');
   const projectKey = await resolveProject('PLAT');
   const type = await pickIssueType(projectKey);
-  const { people, realUsersFound } = await pickPeople(ROLES, accountId);
   const st = {
     seedTag: `avalon-seed-${Date.now()}`,
     startedAt: new Date().toISOString(),
@@ -198,6 +206,42 @@ async function submitRecords(st, specs) {
   const at = new Date().toISOString();
   for (const b of built) st.cases[b.spec.caseId].submitted = at;
   await saveSeedState(st);
+}
+
+// The "changed evidence" demo (brief D1 §8, audit finding 7): resubmits the
+// clean change's pull request (F01, all pass) with its approving reviewer
+// switched to "changes requested", so the next Run test fails C2 and Runs →
+// Compare shows exactly one verdict change. 'restore' submits the original.
+export const REVIEW_DEMO_CASE = 'F01';
+
+/** Submits the demo case's pull request with the reviewer decision for `mode` ('flip' | 'restore'). */
+export async function reviewDemo(mode) {
+  if (mode !== 'flip' && mode !== 'restore') throw new Error('mode must be flip or restore.');
+  const st = await getSeedState();
+  if (!st) throw new Error('Seed the demo evidence first.');
+  const spec = buildScenario().included.find((s) => s.caseId === REVIEW_DEMO_CASE);
+  const rec = spec && st.cases[REVIEW_DEMO_CASE];
+  if (!rec || !rec.submitted) throw new Error(`Demo case ${REVIEW_DEMO_CASE} has not been seeded.`);
+  // A newer update sequence makes Jira replace the stored pull request.
+  const { repository } = seedRecords(reviewDemoSpec(spec, mode), rec, st.people, st.seedTag, Date.now());
+  await submitDevInfo(withSeedTag({ repositories: [repository] }, st.seedTag));
+  rec.reviewDemo = { mode, at: new Date().toISOString() };
+  if (rec.verify) delete rec.verify; // its verify result no longer applies
+  await saveSeedState(st);
+  return {
+    caseId: REVIEW_DEMO_CASE,
+    changeKey: rec.changeKey,
+    mode,
+    reviewer: mode === 'flip' ? 'changes requested' : 'approved',
+    expected: mode === 'flip' ? 'C2 fail on the next Run test' : 'all controls pass on the next Run test',
+  };
+}
+
+/** Which state the review demo is in, for the settings page. */
+export async function reviewDemoState() {
+  const st = await getSeedState();
+  const rec = st && st.cases[REVIEW_DEMO_CASE];
+  return { caseId: REVIEW_DEMO_CASE, changeKey: (rec && rec.changeKey) || null, state: (rec && rec.reviewDemo) || null };
 }
 
 /** One page-driven seeding step. Call repeatedly until `phase` is 'seeded'. */

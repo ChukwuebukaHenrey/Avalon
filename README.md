@@ -7,7 +7,7 @@
 | **C1** | The change was approved before its first production deployment. Emergency changes must be retro-approved within 72 h. |
 | **C2** | Every merged pull request was approved by someone other than its author. |
 | **C3** | Segregation of duties: the change approver didn't build the change and wasn't its only reviewer. |
-| **C4** | Every production deployment traces back to a change record. |
+| **C4** | Each change's production deployments trace back to it. (Deployments with no change record are tested by the engine but not yet found live; see Known limits.) |
 
 Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient` (the evidence is missing or hidden, and this is **never reported as pass**) or `not_applicable`. The full rules are in [`engine/CONTROLS.md`](engine/CONTROLS.md).
 
@@ -16,10 +16,12 @@ Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient
 ## How it works
 
 1. **Population.** Avalon finds every change record in the period whose linked work items reached a production environment.
-2. **Evidence.** For each change, it reads the linked pull requests (author, reviewers, review status) and deployments through the **Teamwork Graph**, as the signed-in user. It cross-checks the deployment count against Jira's own count. The approval comes from the change record.
+2. **Evidence.** For each change, it reads the linked pull requests (author, reviewers, review status) and deployments through the **Teamwork Graph**, as the signed-in user. Missing, hidden or unreadable evidence makes the verdict `insufficient`. The approval comes from the change record.
 3. **Verdict.** A pure, deterministic `evaluate()` applies C1–C4. Each verdict carries a reason, such as "deployed to production 2 h 14 min before the change was approved".
 4. **Sample and workpaper.** Avalon draws a reproducible sample (the seed plus a snapshot of the population) and publishes a Confluence workpaper with the exceptions and a content hash. If anyone edits the page later, Avalon reports it as modified.
 5. **Agent and MCP.** The *Avalon Auditor* Rovo agent and three MCP tools (`test_change`, `sample_population`, `get_exceptions`) read the stored results. They quote verdicts but can't change them.
+6. **Permissions.** Stored results are shown only for change records the caller can browse in Jira. The page, the issue panel, the agent and the MCP tools all check this as the caller, so a run made by an admin doesn't reveal restricted changes to other people. Only Jira admins can accept a risk, and the workpaper names who did.
+7. **Changed evidence.** In Avalon settings → Demo data, **Request changes on F01** resubmits the clean demo change's pull request with its reviewer switched to "changes requested". The next run fails C2 for that change only, and **Runs → Compare** shows that single change. **Restore approval** puts it back.
 
 Repository layout:
 
@@ -40,7 +42,7 @@ The evidence here is meant to be checked, not taken on trust: each section links
 
 - Per-case table: [`engine/results/fixtures-results.md`](engine/results/fixtures-results.md); machine-readable: [`fixtures-results.json`](engine/results/fixtures-results.json).
 - The fixtures in [`engine/fixtures/cases.mjs`](engine/fixtures/cases.mjs) cover clean changes, late and missing approvals, emergency windows, self-approval, service-account approval, unmapped identities, hidden work items, rate limits and silent row loss.
-- To reproduce: `cd engine && npm test` gives 48/48 tests passing, and `node scripts/run-fixtures.mjs` regenerates the results table. The app's own suite (`cd Avalon && npm test`) passes 56/56.
+- To reproduce: `cd engine && npm test` gives 55/55 tests passing, and `node scripts/run-fixtures.mjs` regenerates the results table. The app's own suite (`cd Avalon && npm test`) passes 63/63.
 - On a live site, the seeder plants the same scenarios, and **Verify demo** reads them back through Jira and the Teamwork Graph. A clean install on a second site matched **32/32** submitted cases ([`INSTALL.md`](INSTALL.md) §4).
 
 **P1: the failure a person would miss (F32).** The change approver is also the only person who approved the pull request. Each record looks fine on its own: the change is approved, and the PR has a non-author approval. Only the comparison shows that the four-eyes split has collapsed to two eyes. Avalon fails C3 with "change approver acct-dave is also the only independent reviewer of pr1". The `P1` test in [`engine/test/fixtures.test.mjs`](engine/test/fixtures.test.mjs) pins this case.
@@ -104,12 +106,15 @@ The tools return stored results only, so a fresh retest still needs **Run test**
 ## 8. Known limits: what the demo does not prove
 
 - **Synthetic data.** All demo data is seeded. The demo doesn't show real production-deployment volumes, auditor acceptance at scale, or willingness to pay.
-- **Linked evidence only.** Avalon sees only changes and deployments linked in Jira. A deployment that no tool reported is invisible. The deployment-side half of C4 (orphan deployments) is proven in the engine fixtures (F39–F40). The app has no source yet that lists production deployments with no work item.
+- **Linked evidence only.** Avalon sees only changes and deployments linked in Jira. A deployment that no tool reported is invisible.
+- **C4 is half-measured live.** In the app, C4 checks that each change's production deployments trace back to it, so per change it can be `pass` or `insufficient` but not `fail`. Orphan deployments (production deployments with no change record) fail C4 in the engine fixtures (F39–F40), but the app has no source yet that lists them, so the Overview tile says "Not measured yet".
+- **Real data needs setup.** The demo works in about 15 minutes. On real data, approvals must be recorded in an "Approved by" field (JSM approvals would need an adapter), the population is a JQL setting, and PR people from other tools need identity mapping first.
 - **PR identities.** In the 18 Nov spike, the Teamwork Graph returned pull requests, review statuses and deployments within 12–24 s of submission, but returned the PR people as `null` ([`SPIKE-RESULTS.md`](spike/logs/SPIKE-RESULTS.md) §2). On the demo site, identities come from the development info Avalon itself submitted. For other tools' data, people need an identity mapping (Avalon settings → People). Until they are mapped, C2 and C3 report `insufficient`, never `pass`.
 - **Review timing.** Avalon checks that an approval exists, not when it was given, because the graph exposes reviewer state but not its timestamp. Pull request merge time is the graph's last-updated time. Branch protection covers review timing.
 - **Change testing.** Avalon doesn't check that changes were tested before deploy.
 - **Permissions.** Coverage depends on what the tester can see. Hidden work items produce `insufficient`, never `pass`.
 - **The page must stay open.** Teamwork Graph reads work only as the signed-in user from the app page, so a run makes progress only while the Avalon page is open. A scheduled background run is not supported yet.
+- **Sampling is logged, not locked.** Anyone can preview samples with different seeds before publishing. Avalon logs every sample drawn and the workpaper prints how many were drawn and with which seeds, so seed shopping is visible to the reviewer.
 - **No AI in verdicts.** The Rovo agent explains and quotes stored results. It doesn't decide them, and the app sends no data outside Atlassian.
 
 ## License

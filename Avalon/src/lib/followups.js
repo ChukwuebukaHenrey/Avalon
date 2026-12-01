@@ -10,6 +10,7 @@ import { tableRow } from './runs.js';
 import {
   exceptionItems, mergeStates, countByStatus, validateStateUpdate, followUpIssue, exceptionsCsv, projectKeyOf, FOLLOW_UP_LABEL,
 } from './exceptions.js';
+import { isJiraAdmin, canView, hiddenMessage } from './access.js';
 import * as store from './store.js';
 
 const BUDGET_MS = 18000; // stay well inside the 25 s resolver limit
@@ -33,6 +34,10 @@ export async function getExceptions(runId) {
 export async function updateException(accountId, input) {
   const { patch, error } = validateStateUpdate(input);
   if (error) throw new Error(error);
+  // Accepting a risk (or reopening one) is a sign-off, printed on the
+  // workpaper with the decider's name: Jira admins only (audit finding 5).
+  if (!(await isJiraAdmin())) throw new Error('Only Jira admins can accept a risk or reopen an exception. Ask an admin, or create a follow-up instead.');
+  if (!(await canView(patch.changeKey))) throw new Error(hiddenMessage(patch.changeKey));
   await store.ensureSchema();
   await store.setExceptionStatus(patch, accountId, Date.now());
   return { state: await store.getExceptionState(patch.changeKey, patch.control) };
@@ -114,8 +119,8 @@ export async function createFollowUps(accountId, runId, targets) {
 }
 
 /** CSV text of the run's exceptions. `names` (accountId → display name) comes from the page. */
-export async function exportExceptions(runId, names) {
-  const { items } = await getExceptions(runId);
+export async function exportExceptions(runId, names, visibleItems) {
+  const items = visibleItems || (await getExceptions(runId)).items;
   const safeNames = names && typeof names === 'object' ? names : {};
   return { filename: `avalon-exceptions-${runId}.csv`, csv: exceptionsCsv(items, runId, safeNames), count: items.length };
 }

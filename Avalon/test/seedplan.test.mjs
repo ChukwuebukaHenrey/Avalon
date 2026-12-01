@@ -50,3 +50,18 @@ test('verdict comparison', () => {
   assert.ok(!sameVerdicts({ ...got, C2: 'pass' }, got));
   assert.deepEqual(verdictsOf({ kind: 'deployment' }, { C4: v('fail') }), { C4: 'fail' });
 });
+
+test('review demo flips only approved reviewers, and F01 then fails C2 only', async () => {
+  const { reviewDemoSpec } = await import('../src/lib/seedplan.js');
+  const { cases } = await import('../src/engine/cases.js');
+  const { evaluateChange, DEFAULT_CONFIG } = await import('../src/engine/evaluate.js');
+  const spec = buildScenario().included.find((s) => s.caseId === 'F01');
+  const flipped = reviewDemoSpec(spec, 'flip');
+  assert.deepEqual(flipped.pullRequests.flatMap((p) => p.reviewers.map((r) => r.status)), ['NEEDSWORK']);
+  assert.equal(reviewDemoSpec(spec, 'restore'), spec);
+  // Same flip on the engine fixture: only C2 changes.
+  const input = structuredClone(cases.find((c) => c.id === 'F01').input);
+  for (const pr of input.pullRequests) for (const r of pr.reviewers) if (r.status === 'APPROVED') r.status = 'NEEDSWORK';
+  const res = evaluateChange(input, DEFAULT_CONFIG);
+  assert.deepEqual(Object.fromEntries(Object.entries(res.controls).map(([k, v]) => [k, v.verdict])), { C1: 'pass', C2: 'fail', C3: 'pass', C4: 'pass' });
+});

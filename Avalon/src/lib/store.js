@@ -95,6 +95,20 @@ const MIGRATIONS = [
       published_at BIGINT NOT NULL
     )`,
   ],
+  // Every sample drawn (page preview, publish, MCP/Rovo sample_population), so
+  // a workpaper can state how many seeds were tried before publishing
+  // (audit 30 Nov, finding 6: seed shopping).
+  [
+    'v007_create_sample_draws',
+    `CREATE TABLE IF NOT EXISTS sample_draws (
+      run_id VARCHAR(64) NOT NULL,
+      seed VARCHAR(64) NOT NULL,
+      sample_size INT NOT NULL,
+      source VARCHAR(16) NOT NULL,
+      drawn_by VARCHAR(128),
+      drawn_at BIGINT NOT NULL
+    )`,
+  ],
 ];
 
 let schemaReady = false;
@@ -106,7 +120,15 @@ export async function ensureSchema() {
   for (const [name, statement] of MIGRATIONS) {
     if (!runner.getEnqueued().some((m) => m.name === name)) runner = runner.enqueue(name, statement);
   }
-  await runner.run();
+  try {
+    await runner.run();
+  } catch (e) {
+    // Two cold invocations on a fresh database can race on the same migration
+    // (HANDOFF 8i). The other one applied it, so running again skips it.
+    if (!/duplicate column|already exists|duplicate entry/i.test(String(e && e.message))) throw e;
+    await new Promise((r) => setTimeout(r, 300));
+    await runner.run();
+  }
   schemaReady = true;
 }
 
@@ -275,4 +297,21 @@ export async function listWorkpapers(limit = 50) {
 export async function getWorkpaper(id) {
   const { rows } = await exec(`SELECT * FROM workpapers WHERE id = ?`, id);
   return rows[0] || null;
+}
+
+/** Records one drawn sample (seed shopping log). */
+export async function logSampleDraw({ runId, seed, size, source, drawnBy, drawnAt }) {
+  await exec(
+    `INSERT INTO sample_draws (run_id, seed, sample_size, source, drawn_by, drawn_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    runId, String(seed).slice(0, 64), size, source, drawnBy || null, drawnAt,
+  );
+}
+
+/** Every sample drawn from a run, oldest first. */
+export async function sampleDraws(runId) {
+  const { rows } = await exec(
+    `SELECT seed, sample_size, source, drawn_by, drawn_at FROM sample_draws WHERE run_id = ? ORDER BY drawn_at`,
+    runId,
+  );
+  return rows;
 }
