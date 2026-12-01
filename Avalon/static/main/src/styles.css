@@ -1634,3 +1634,8 @@ body {
 .wp-space {
   min-width: 280px;
 }
+
+/* Deployment-side C4 table (Exceptions tab). */
+table.orphans { width: 100%; border-collapse: collapse; margin-top: 8px; }
+table.orphans th, table.orphans td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--ds-border, #dfe1e6); vertical-align: top; font-size: 13px; }
+table.orphans th { color: var(--ds-text-subtle, #44546f); font-weight: 600; }

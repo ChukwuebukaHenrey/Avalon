@@ -522,3 +522,12 @@ An independent audit was written to `docs/audit-2026-11-30.md`. Ebuka said: carr
 - **Not done (by choice):** live C4 orphan detection (JQL unverified); per-change Retest button.
 
 **Next actions:** (1) Ebuka approves the commit; (2) Ebuka confirms the bonus choice (TWG) in Devpost; (3) republish the workpaper for the P7 PDF; (4) P3; (5) record the video per the script (incl. beat 3b); (6) README §3/§5/§7; (7) push + submit by 3 Dec.
+
+### 8o. Live C4 orphan deployments (1 Dec 2026) — READ THIS FIRST
+
+- **Check:** JQL `deploymentEnvironmentType IS NOT EMPTY` finds work items with deployments (the `= production` value filter returns nothing, so environment and time come from TWG).
+- **Built:** `Avalon/src/lib/orphans.js` (candidate JQL, `linkedKeys`, `inPeriod`, `evaluateUntraced` via the engine's `evaluateDeployment`, `summarizeDeployments`, `findCandidates`, `changeRecordsAmong` with per-key fallback, `workItemDeployments`); `twg.js` exports `DEPLOYMENT_SELECTION`; store migrations `v008_create_run_deployments`, `v009_runs_deploy_json` + `createDeploymentCandidates`/`nextPendingDeployments`/`saveDeploymentCandidate`/`runDeployments`; runner: candidates snapshotted at `startRun`, evaluated in `runStep` after the changes, run finishes when both are done, `getRunDeployments`, `getRunTable().deployments`; setting `deploymentScopeJql` (default `labels = avalon-demo`; field on Scope tab); UI: Overview tile (live count), Exceptions card, RunProgress phase text; workpaper section "Production deployments with no change record (C4)" + new limitation; `get_exceptions` returns `orphanDeployments`; permission filter covers orphan rows; publish needs view of orphan work items too. Tests `test/orphans.test.mjs` + workpaper test; app **69/69**.
+- **Bug found + fixed:** first load after deploy failed "Failed to execute migration with name v009_runs_deploy_json" (parallel cold calls); `ensureSchema` now also retries on Forge's wrapper message, after 1 s.
+- **Verified live:** dev v6.20.0: tile 1 orphan, 32 checked; Exceptions shows PLAT-33641 svc-f39 deploy 1, production, Fail; MCP `get_exceptions` returns it (30 traced). Prod 2.3.0 on avalon-judge: tile shows 1.
+- Docs updated: README, Devpost, video script (beat 2), INSTALL §5, audit status.
+- **Uncommitted** at time of writing; next actions as in 8n (republish workpaper for P7, P3, video, README §3/§5/§7, push + submit).

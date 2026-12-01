@@ -21,7 +21,7 @@ export const CONTROL_DEFINITIONS = Object.freeze({
 
 export const LIMITATIONS = Object.freeze([
   'Avalon sees only changes and deployments linked in Jira. A deployment that no tool reported to Jira is invisible to it.',
-  'Production deployments that are linked to no change record are not listed in this version.',
+  'Production deployments with no change record are found only on work items in the deployment scope (a JQL setting). A deployment on a work item outside that scope is not seen.',
   'Pull request approval timing is not tested: the graph exposes reviewer state, not when it was set.',
   'Coverage depends on the tester\'s permissions. Hidden linked items produce "Insufficient", never "Pass".',
   'Pull request merge times are not available; Avalon does not use them.',
@@ -52,7 +52,7 @@ export function periodText(period) {
  * @param {number} a.generatedAt  epoch ms
  * @param {string} a.baseUrl    site URL for evidence links ('' gives site-relative links)
  */
-export function buildModel({ run, config, rows, states, sample, names, generatedBy, generatedAt, baseUrl, draws = [] }) {
+export function buildModel({ run, config, rows, states, sample, names, generatedBy, generatedAt, baseUrl, draws = [], deployments = null }) {
   const who = (id) => (id ? names[id] || id : null);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const exceptions = mergeStates(exceptionItems(rows), states);
@@ -125,6 +125,19 @@ export function buildModel({ run, config, rows, states, sample, names, generated
         decidedBy: e.status === 'risk_accepted' ? who(e.updatedBy) : null,
       })),
     exceptionsOutsideSample: exceptions.filter((e) => !sampleKeys.has(e.changeKey)).length,
+    // Deployment-side C4: every production deployment in the period with no
+    // change record (not sampled: listed in full).
+    orphanDeployments:
+      deployments && deployments.measured
+        ? {
+            measured: true,
+            scopeJql: deployments.jql,
+            checked: deployments.summary.candidates,
+            traced: deployments.summary.traced,
+            unread: deployments.summary.failedToRead + deployments.summary.pending,
+            items: (deployments.orphans || []).map((o) => ({ workKey: o.workKey, deployment: o.name, environment: o.environmentType, at: o.at, verdict: o.verdict, reason: o.reason })),
+          }
+        : { measured: false, error: (deployments && deployments.error) || null },
     limitations: LIMITATIONS,
   };
 }
@@ -287,6 +300,23 @@ export function renderStorage(model, hash) {
     );
   }
   out.push(p(esc(`${m.exceptionsOutsideSample} further exception(s) in the tested population are outside the sample; they are listed in Avalon.`)));
+
+  out.push(h(2, 'Production deployments with no change record (C4)'));
+  const od = m.orphanDeployments || { measured: false };
+  if (!od.measured) {
+    out.push(p(esc(od.error ? `Not measured: the search for deployed work items failed (${od.error}).` : 'Not measured in this run.')));
+  } else {
+    out.push(p(esc(`${od.checked} deployed work items in the deployment scope were checked (${od.traced} trace to a change record${od.unread ? `, ${od.unread} could not be read` : ''}). Scope: ${od.scopeJql}`)));
+    if (!od.items.length) out.push(p('None: every production deployment in the period traces to a change record.'));
+    else {
+      out.push(
+        table(
+          ['Work item', 'Deployment', 'Environment', 'Deployed', 'C4', 'Reason'],
+          od.items.map((o) => [link(m.baseUrl, o.workKey), esc(o.deployment), esc(o.environment), esc(time(Date.parse(o.at))), status(o.verdict), esc(o.reason)]),
+        ),
+      );
+    }
+  }
 
   out.push(h(2, 'Limitations'));
   out.push(`<ul>${m.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`);

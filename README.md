@@ -7,7 +7,7 @@
 | **C1** | The change was approved before its first production deployment. Emergency changes must be retro-approved within 72 h. |
 | **C2** | Every merged pull request was approved by someone other than its author. |
 | **C3** | Segregation of duties: the change approver didn't build the change and wasn't its only reviewer. |
-| **C4** | Each change's production deployments trace back to it. (Deployments with no change record are tested by the engine but not yet found live; see Known limits.) |
+| **C4** | Every production deployment traces back to a change record: per change, its deployments trace to it; per deployment, a production deployment on an in-scope work item with no linked change record fails (an orphan). |
 
 Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient` (the evidence is missing or hidden, and this is **never reported as pass**) or `not_applicable`. The full rules are in [`engine/CONTROLS.md`](engine/CONTROLS.md).
 
@@ -20,8 +20,9 @@ Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient
 3. **Verdict.** A pure, deterministic `evaluate()` applies C1–C4. Each verdict carries a reason, such as "deployed to production 2 h 14 min before the change was approved".
 4. **Sample and workpaper.** Avalon draws a reproducible sample (the seed plus a snapshot of the population) and publishes a Confluence workpaper with the exceptions and a content hash. If anyone edits the page later, Avalon reports it as modified.
 5. **Agent and MCP.** The *Avalon Auditor* Rovo agent and three MCP tools (`test_change`, `sample_population`, `get_exceptions`) read the stored results. They quote verdicts but can't change them.
-6. **Permissions.** Stored results are shown only for change records the caller can browse in Jira. The page, the issue panel, the agent and the MCP tools all check this as the caller, so a run made by an admin doesn't reveal restricted changes to other people. Only Jira admins can accept a risk, and the workpaper names who did.
-7. **Changed evidence.** In Avalon settings → Demo data, **Request changes on F01** resubmits the clean demo change's pull request with its reviewer switched to "changes requested". The next run fails C2 for that change only, and **Runs → Compare** shows that single change. **Restore approval** puts it back.
+6. **Orphan deployments (C4).** Each run also finds the work items in the deployment scope (a JQL setting) that have deployments. A work item linked to a change record is traced. For the rest, Avalon reads the deployments through the Teamwork Graph, and each production deployment in the period fails C4 with "production deployment linked to no change record". On the demo, F39 is found live, and F40 (a staging deployment) is correctly not counted. They appear in the Overview tile, the Exceptions tab, the workpaper and `get_exceptions`.
+7. **Permissions.** Stored results are shown only for change records the caller can browse in Jira. The page, the issue panel, the agent and the MCP tools all check this as the caller, so a run made by an admin doesn't reveal restricted changes to other people. Only Jira admins can accept a risk, and the workpaper names who did.
+8. **Changed evidence.** In Avalon settings → Demo data, **Request changes on F01** resubmits the clean demo change's pull request with its reviewer switched to "changes requested". The next run fails C2 for that change only, and **Runs → Compare** shows that single change. **Restore approval** puts it back.
 
 Repository layout:
 
@@ -42,7 +43,7 @@ The evidence here is meant to be checked, not taken on trust: each section links
 
 - Per-case table: [`engine/results/fixtures-results.md`](engine/results/fixtures-results.md); machine-readable: [`fixtures-results.json`](engine/results/fixtures-results.json).
 - The fixtures in [`engine/fixtures/cases.mjs`](engine/fixtures/cases.mjs) cover clean changes, late and missing approvals, emergency windows, self-approval, service-account approval, unmapped identities, hidden work items, rate limits and silent row loss.
-- To reproduce: `cd engine && npm test` gives 55/55 tests passing, and `node scripts/run-fixtures.mjs` regenerates the results table. The app's own suite (`cd Avalon && npm test`) passes 63/63.
+- To reproduce: `cd engine && npm test` gives 55/55 tests passing, and `node scripts/run-fixtures.mjs` regenerates the results table. The app's own suite (`cd Avalon && npm test`) passes 69/69.
 - On a live site, the seeder plants the same scenarios, and **Verify demo** reads them back through Jira and the Teamwork Graph. A clean install on a second site matched **32/32** submitted cases ([`INSTALL.md`](INSTALL.md) §4).
 
 **P1: the failure a person would miss (F32).** The change approver is also the only person who approved the pull request. Each record looks fine on its own: the change is approved, and the PR has a non-author approval. Only the comparison shows that the four-eyes split has collapsed to two eyes. Avalon fails C3 with "change approver acct-dave is also the only independent reviewer of pr1". The `P1` test in [`engine/test/fixtures.test.mjs`](engine/test/fixtures.test.mjs) pins this case.
@@ -107,7 +108,8 @@ The tools return stored results only, so a fresh retest still needs **Run test**
 
 - **Synthetic data.** All demo data is seeded. The demo doesn't show real production-deployment volumes, auditor acceptance at scale, or willingness to pay.
 - **Linked evidence only.** Avalon sees only changes and deployments linked in Jira. A deployment that no tool reported is invisible.
-- **C4 is half-measured live.** In the app, C4 checks that each change's production deployments trace back to it, so per change it can be `pass` or `insufficient` but not `fail`. Orphan deployments (production deployments with no change record) fail C4 in the engine fixtures (F39–F40), but the app has no source yet that lists them, so the Overview tile says "Not measured yet".
+- **Orphan deployments need a scope.** On a real site, set the deployment scope (Avalon settings → Scope) to every project that deploys to production, for example `project in (PLAT, PAY)`, or `project IS NOT EMPTY` to check every work item Jira knows was deployed. Avalon can only see deployments your tools report to Jira, so make your pipeline refuse production deploys without a Jira work item key; that preventive rule is what makes the orphan check complete.
+- **Scope detail.** Avalon finds deployments with no change record only on work items matched by the deployment-scope JQL (Avalon settings → Scope) that Jira knows have deployments. A deployment on a work item outside that scope, or one no tool reported, is invisible.
 - **Real data needs setup.** The demo works in about 15 minutes. On real data, approvals must be recorded in an "Approved by" field (JSM approvals would need an adapter), the population is a JQL setting, and PR people from other tools need identity mapping first.
 - **PR identities.** In the 18 Nov spike, the Teamwork Graph returned pull requests, review statuses and deployments within 12–24 s of submission, but returned the PR people as `null` ([`SPIKE-RESULTS.md`](spike/logs/SPIKE-RESULTS.md) §2). On the demo site, identities come from the development info Avalon itself submitted. For other tools' data, people need an identity mapping (Avalon settings → People). Until they are mapped, C2 and C3 report `insufficient`, never `pass`.
 - **Review timing.** Avalon checks that an approval exists, not when it was given, because the graph exposes reviewer state but not its timestamp. Pull request merge time is the graph's last-updated time. Branch protection covers review timing.

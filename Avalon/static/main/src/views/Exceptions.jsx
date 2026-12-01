@@ -115,7 +115,71 @@ function ExceptionRow({ item, names, selected, onToggle, editing, onEdit, onSave
   );
 }
 
-export default function Exceptions({ runId, names, requestNames, onOpenChange }) {
+/** Deployment-side C4: production deployments in the period with no change record. */
+function OrphanDeployments({ deployments }) {
+  const d = deployments;
+  if (!d) return null;
+  const open = (key) => router.open(`/browse/${key}`);
+  return (
+    <div className="card">
+      <h3 className="card-title">C4 · Production deployments with no change record</h3>
+      {!d.measured ? (
+        <span className="muted">
+          {d.error ? `Avalon could not search for deployed work items: ${d.error}` : 'Not measured in this run. Run the test again to measure it.'}
+        </span>
+      ) : (
+        <>
+          <span className="muted">
+            {d.summary.candidates} deployed work items in the deployment scope were checked: {d.summary.traced} trace to a change record,{' '}
+            {d.summary.untracedWorkItems} don't. Scope: <span className="mono">{d.jql}</span>
+          </span>
+          {d.orphans.length === 0 ? (
+            <p>No production deployment in the period is missing a change record.</p>
+          ) : (
+            <table className="orphans">
+              <thead>
+                <tr>
+                  <th>Work item</th>
+                  <th>Deployment</th>
+                  <th>Environment</th>
+                  <th>Deployed</th>
+                  <th>C4</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.orphans.map((o) => (
+                  <tr key={`${o.workKey}-${o.id}`}>
+                    <td>
+                      <Button appearance="link" spacing="none" onClick={() => open(o.workKey)}>
+                        {o.workKey}
+                      </Button>
+                      <div className="muted">{o.workTitle || ''}</div>
+                    </td>
+                    <td>{o.name}</td>
+                    <td>{o.environmentType}</td>
+                    <td>{formatTime(o.at)}</td>
+                    <td>
+                      <Verdict value={o.verdict} />
+                    </td>
+                    <td>{o.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {d.errors && d.errors.length > 0 && (
+            <SectionMessage appearance="warning" title="Some deployed work items could not be read">
+              <p>{d.errors.map((e) => `${e.workKey}: ${e.error}`).join(' · ')}</p>
+            </SectionMessage>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Exceptions({ runId, names, requestNames, onOpenChange, deployments }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
@@ -223,6 +287,8 @@ export default function Exceptions({ runId, names, requestNames, onOpenChange })
           {error}
         </SectionMessage>
       )}
+
+      <OrphanDeployments deployments={deployments} />
 
       <div className="card">
         <div className="toolbar">

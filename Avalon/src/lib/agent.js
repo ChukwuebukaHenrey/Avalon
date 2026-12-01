@@ -3,7 +3,7 @@
 // the engine, so the agent can't compute or override a verdict. A fresh test
 // is the "Run test" button on the Avalon page. The one CREATE action makes Jira
 // follow-up items for stored exceptions, as the user, after chat confirmation.
-import { getLatestForChange } from './runner.js';
+import { getLatestForChange, getRunDeployments } from './runner.js';
 import { getExceptions, createFollowUps } from './followups.js';
 import { previewSample, displayNames } from './workpapers.js';
 import { parsePeriod } from './periods.js';
@@ -82,6 +82,20 @@ export const listExceptions = guarded(async (payload) => {
   const all = await getExceptions(run.id);
   const { items, hidden } = keepVisible(all.items, await visibleKeys(all.items.map((i) => i.changeKey)), (i) => i.changeKey);
   const counts = { ...all.counts, hiddenFromYou: hidden };
+  // Deployment-side C4: production deployments in the period with no change record.
+  const dep = await getRunDeployments(run.id, await store.getRun(run.id));
+  const depVisible = dep.measured ? await visibleKeys(dep.orphans.map((o) => o.workKey)) : new Set();
+  const orphanDeployments = dep.measured
+    ? {
+        measured: true,
+        deployedWorkItemsChecked: dep.summary.candidates,
+        tracedToAChange: dep.summary.traced,
+        couldNotRead: dep.summary.failedToRead,
+        orphans: dep.orphans
+          .filter((o) => depVisible.has(o.workKey.toUpperCase()))
+          .map((o) => ({ workItem: o.workKey, deployment: o.name, environment: o.environmentType, deployedAt: o.at, control: 'C4 Deployment traced to a change record', verdict: o.verdict, reason: o.reason })),
+      }
+    : { measured: false, note: dep.error ? `The search for deployed work items failed: ${dep.error}` : 'Not measured in this run.' };
   const names = await displayNames(items.map((i) => i.implementer));
   const MAX = 100;
   return {
@@ -100,6 +114,7 @@ export const listExceptions = guarded(async (payload) => {
       note: i.note,
     })),
     truncated: items.length > MAX,
+    orphanDeployments,
     note: NOTE,
   };
 });

@@ -144,3 +144,26 @@ test('workpaper states earlier sample draws and who accepted a risk', () => {
   assert.equal(risk.decidedBy, 'Alice');
   assert.match(renderStorage(m, 'h'), /Risk accepted by Alice/);
 });
+
+test('workpaper lists orphan deployments, or says when they were not measured', () => {
+  const frame = sampleFrame(ROWS);
+  const base = {
+    run: {
+      id: 'run-1', period: { start: '2026-10-01', end: '2027-01-01' }, startedBy: 'acc-a', startedAt: 1, finishedAt: 2, jql: 'x',
+      snapshotHash: 'snap', summary: { population: 16, evaluated: 15, failedToRead: 1, tested: 14, notInScope: 1, pass: 12, fail: 1, insufficient: 1 },
+    },
+    config: { productionEnvironmentTypes: ['production'], retroApprovalWindowHours: 72, countFailedDeployments: true, changesRequestedBlocks: true, serviceAccounts: [] },
+    rows: ROWS, states: [], names: {}, generatedBy: 'acc-a', generatedAt: 5, baseUrl: '',
+    sample: { seed: 's1', size: frame.length, frameSize: frame.length, frameHash: frameHash(frame), drawn: drawSample(frame, frame.length, 's1') },
+  };
+  assert.match(renderStorage(buildModel(base), 'h'), /Not measured in this run/);
+  const deployments = {
+    measured: true, jql: '(labels = x) AND deploymentEnvironmentType IS NOT EMPTY',
+    summary: { candidates: 3, traced: 1, failedToRead: 0, pending: 0 },
+    orphans: [{ workKey: 'PLAT-9', name: 'svc deploy 1', environmentType: 'production', at: '2026-11-30T11:00:00Z', verdict: 'fail', reason: 'production deployment linked to no change record' }],
+  };
+  const html = renderStorage(buildModel({ ...base, deployments }), 'h');
+  assert.match(html, /3 deployed work items in the deployment scope were checked \(1 trace to a change record\)/);
+  assert.match(html, /PLAT-9/);
+  assert.match(html, /production deployment linked to no change record/);
+});

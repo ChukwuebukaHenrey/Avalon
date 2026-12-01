@@ -353,7 +353,7 @@ export default function App() {
         </TabPanel>
         <TabPanel>
           <div className="tab-body">
-            {table ? <Exceptions key={run.id} runId={run.id} names={names} requestNames={requestNames} onOpenChange={openChange} /> : <span className="muted">No run for {periodLabel(period)} yet.</span>}
+            {table ? <Exceptions key={run.id} runId={run.id} names={names} requestNames={requestNames} onOpenChange={openChange} deployments={table.deployments} /> : <span className="muted">No run for {periodLabel(period)} yet.</span>}
           </div>
         </TabPanel>
         <TabPanel>

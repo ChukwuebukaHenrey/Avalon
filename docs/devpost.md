@@ -19,7 +19,7 @@ Avalon is a Forge app for Jira and Confluence. It tests **every** production cha
 - **C1:** approved before the first production deployment. Emergency changes must be retro-approved within 72 h.
 - **C2:** every merged pull request approved by a non-author.
 - **C3:** segregation of duties.
-- **C4:** each change's production deployments traced back to it (orphan deployments are tested in the engine, not yet found live).
+- **C4:** every production deployment traced to a change record, including production deployments on work items with no change record at all (orphans).
 
 Each verdict is `pass`, `fail`, `insufficient` or `not_applicable`, with a precise reason such as "deployed 2 h 14 min before the change was approved". Missing or hidden evidence is `insufficient`, never `pass`.
 
@@ -60,7 +60,7 @@ From the results, Avalon:
 ## What's next
 
 - Scheduled background runs (today the page must stay open, because graph reads are user-only).
-- Sources for production deployments that have no work item (orphan deployments), and a check that changes were tested before deploy.
+- Deployments that no tool linked to any Jira work item are outside Avalon's view today; a direct deployment-tool source would close that. Also a check that changes were tested before deploy.
 - Practitioner review feedback (P7) folded into the workpaper format.
 - A JSM approvals adapter, so approvals don't need the "Approved by" field.
 

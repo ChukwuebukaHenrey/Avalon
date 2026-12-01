@@ -161,6 +161,35 @@ function LastRunPanel({ run, names }) {
   );
 }
 
+/** Deployment-side C4: production deployments in the period with no change record. */
+function OrphanTile({ deployments }) {
+  const d = deployments || { measured: false };
+  if (!d.measured) {
+    return (
+      <StatTile
+        tone="neutral"
+        icon={LinkBreak}
+        label="Deployments with no change record"
+        value={null}
+        tags={[d.error ? 'Could not search' : 'Not measured in this run']}
+        footer={d.error ? 'See the Exceptions tab' : 'Run the test again to measure'}
+      />
+    );
+  }
+  const s = d.summary;
+  const unread = s.failedToRead + s.pending;
+  return (
+    <StatTile
+      tone={s.orphans ? 'fail' : unread ? 'insufficient' : 'pass'}
+      icon={LinkBreak}
+      label="Deployments with no change record"
+      value={s.orphans}
+      tags={[`${s.candidates} deployed work items checked`]}
+      footer={unread ? `${unread} could not be read` : `${s.traced} traced to a change`}
+    />
+  );
+}
+
 export default function Overview({ table, names, setup, busy, onRun, onOpenControl, onOpenChange, onOpenExceptions, onOpenSettings }) {
   if (!table) {
     return (
@@ -233,7 +262,7 @@ export default function Overview({ table, names, setup, busy, onRun, onOpenContr
           tags={['Never a pass']}
           footer={`${share(s.insufficient)} of tested`}
         />
-        <StatTile tone="neutral" icon={LinkBreak} label="Deployments with no change record" value={null} tags={['Not measured yet']} footer="Needs a period-wide source" />
+        <OrphanTile deployments={table.deployments} />
       </div>
 
       <div className="grid-3">

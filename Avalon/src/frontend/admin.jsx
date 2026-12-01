@@ -55,6 +55,7 @@ async function loop(name, done, onResult, payload, repeat = false) {
 // Settings keys the page edits; everything is sent on save and validated server-side.
 const EDITABLE = [
   'changeJql',
+  'deploymentScopeJql',
   'periodField',
   'approvedByFieldId',
   'declinedStatuses',
@@ -230,6 +231,14 @@ const App = () => {
                 onChange={set('changeJql')}
                 error={errors.changeJql}
                 helper={`Finds the issues that are change records. Avalon adds the period. Default: ${state.defaults.changeJql}`}
+              />
+              <Field
+                id="deploymentScopeJql"
+                label="Deployment scope (JQL)"
+                value={draft.deploymentScopeJql || ''}
+                onChange={set('deploymentScopeJql')}
+                error={errors.deploymentScopeJql}
+                helper={`Work items whose production deployments must trace to a change record, for example project in (PLAT, PAY). Deployments found here with no linked change record fail C4. Default: ${state.defaults.deploymentScopeJql}`}
               />
               <Stack space="space.050">
                 <Label labelFor="periodField">Place a change in a period by</Label>

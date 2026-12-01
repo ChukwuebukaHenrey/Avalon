@@ -109,6 +109,27 @@ const MIGRATIONS = [
       drawn_at BIGINT NOT NULL
     )`,
   ],
+  // Deployment-side C4 (orphans.js): one row per deployed work item in the
+  // deployment scope, snapshotted at run start and evaluated page-driven.
+  [
+    'v008_create_run_deployments',
+    `CREATE TABLE IF NOT EXISTS run_deployments (
+      run_id VARCHAR(64) NOT NULL,
+      work_key VARCHAR(64) NOT NULL,
+      work_id VARCHAR(32),
+      position INT NOT NULL,
+      status VARCHAR(16) NOT NULL,
+      summary VARCHAR(255),
+      links_json TEXT,
+      traced_json TEXT,
+      deployments_json MEDIUMTEXT,
+      error TEXT,
+      evaluated_at BIGINT,
+      PRIMARY KEY (run_id, work_key)
+    )`,
+  ],
+  // { jql, error } of the run's deployment candidate search; null = not measured.
+  ['v009_runs_deploy_json', `ALTER TABLE runs ADD COLUMN deploy_json TEXT`],
 ];
 
 let schemaReady = false;
@@ -125,8 +146,9 @@ export async function ensureSchema() {
   } catch (e) {
     // Two cold invocations on a fresh database can race on the same migration
     // (HANDOFF 8i). The other one applied it, so running again skips it.
-    if (!/duplicate column|already exists|duplicate entry/i.test(String(e && e.message))) throw e;
-    await new Promise((r) => setTimeout(r, 300));
+    // Forge wraps the cause as "Failed to execute migration with name …".
+    if (!/duplicate column|already exists|duplicate entry|failed to execute migration/i.test(String(e && e.message))) throw e;
+    await new Promise((r) => setTimeout(r, 1000));
     await runner.run();
   }
   schemaReady = true;
@@ -314,4 +336,43 @@ export async function sampleDraws(runId) {
     runId,
   );
   return rows;
+}
+
+/** Stores the deployment candidate snapshot of a run (orphans.findCandidates). */
+export async function createDeploymentCandidates(runId, candidates, deployInfo) {
+  await exec(`UPDATE runs SET deploy_json = ? WHERE id = ?`, JSON.stringify(deployInfo), runId);
+  const CHUNK = 50;
+  for (let i = 0; i < candidates.length; i += CHUNK) {
+    const part = candidates.slice(i, i + CHUNK);
+    const values = part.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ');
+    const params = part.flatMap((c, n) => [runId, c.key, c.id, i + n, 'pending', c.summary ? String(c.summary).slice(0, 255) : null, JSON.stringify(c.links || [])]);
+    await exec(`INSERT INTO run_deployments (run_id, work_key, work_id, position, status, summary, links_json) VALUES ${values}`, ...params);
+  }
+}
+
+export async function nextPendingDeployments(runId, limit) {
+  const { rows } = await exec(
+    `SELECT work_key, work_id, links_json FROM run_deployments WHERE run_id = ? AND status = 'pending' ORDER BY position LIMIT ${Number(limit) | 0}`,
+    runId,
+  );
+  return rows;
+}
+
+/** status: traced | done | error. */
+export async function saveDeploymentCandidate(runId, workKey, { status, traced = null, deployments = null, error = null }, evaluatedAt) {
+  await exec(
+    `UPDATE run_deployments SET status = ?, traced_json = ?, deployments_json = ?, error = ?, evaluated_at = ? WHERE run_id = ? AND work_key = ?`,
+    status, traced ? JSON.stringify(traced) : null, deployments ? JSON.stringify(deployments) : null, error ? String(error).slice(0, 2000) : null, evaluatedAt,
+    runId, workKey,
+  );
+}
+
+/** Every deployment candidate of a run, parsed. */
+export async function runDeployments(runId) {
+  const { rows } = await exec(
+    `SELECT work_key, status, summary, traced_json, deployments_json, error FROM run_deployments WHERE run_id = ? ORDER BY position`,
+    runId,
+  );
+  const parse = (t) => (t ? JSON.parse(t) : null);
+  return rows.map((r) => ({ workKey: r.work_key, status: r.status, summary: r.summary, traced: parse(r.traced_json), deployments: parse(r.deployments_json), error: r.error }));
 }

@@ -83,8 +83,10 @@ export async function publishWorkpaper(accountId, { runId, size, seed, spaceId }
   ];
   // The workpaper lists every change's verdict counts and the sample's people,
   // so only someone who can view the whole population may publish it.
-  const visible = await visibleKeys(table.rows.map((r) => r.key));
-  const hidden = table.rows.filter((r) => !visible.has(r.key.toUpperCase())).length;
+  const orphanKeys = table.deployments && table.deployments.measured ? table.deployments.orphans.map((o) => o.workKey) : [];
+  const allKeys = [...table.rows.map((r) => r.key), ...orphanKeys];
+  const visible = await visibleKeys(allKeys);
+  const hidden = allKeys.filter((k) => !visible.has(k.toUpperCase())).length;
   if (hidden) throw new Error(`You can't view ${hidden} change record(s) in this run in Jira. Ask someone who can view the whole population to publish the workpaper.`);
   const [names, baseUrl, states, spaceList, draws] = await Promise.all([
     displayNames(ids), siteUrl(), store.listExceptionStates(), listSpaces(), store.sampleDraws(runId),
@@ -96,6 +98,7 @@ export async function publishWorkpaper(accountId, { runId, size, seed, spaceId }
   const model = buildModel({
     run: table.run, config, rows: table.rows, states, sample, names, generatedBy: accountId, generatedAt, baseUrl,
     draws: draws.map((d) => ({ seed: d.seed, size: Number(d.sample_size), source: d.source })),
+    deployments: table.deployments,
   });
   model.title = workpaperTitle(model);
   const hash = contentHash(model);

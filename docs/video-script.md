@@ -18,9 +18,9 @@ Target ~4:45 (keep beats 1 and 4 tight; cut the optional CHG-131 aside first if 
 
 ## 2. Run the test [0:30–1:10]
 
-**Screen:** Avalon page → **Run test** → progress → band shows 29 tested, 10 pass, 16 fail, 3 insufficient.
+**Screen:** Avalon page → **Run test** → progress → band shows 29 tested, 10 pass, 16 fail, 3 insufficient; the **Deployments with no change record** tile shows 1 (open Exceptions briefly: PLAT-33641, production, "production deployment linked to no change record").
 
-**Voice:** "Avalon is a Forge app for Jira and Confluence. It finds every change that reached production this quarter. It reads the linked pull requests, reviewers and deployments through the Teamwork Graph, as the signed-in user. Then it tests four controls: C1 approved before production, C2 peer review by a non-author, C3 segregation of duties, C4 each change's deployments traced back to it. A deterministic rules engine decides each verdict, with no AI model, so the same evidence always gives the same answer. Missing evidence is reported as insufficient, never as a pass."
+**Voice:** "Avalon is a Forge app for Jira and Confluence. It finds every change that reached production this quarter. It reads the linked pull requests, reviewers and deployments through the Teamwork Graph, as the signed-in user. Then it tests four controls: C1 approved before production, C2 peer review by a non-author, C3 segregation of duties, C4 every production deployment traced to a change, including deployments with no change record at all. A deterministic rules engine decides each verdict, with no AI model, so the same evidence always gives the same answer. Missing evidence is reported as insufficient, never as a pass."
 
 ## 3. The failure a person would miss [1:10–1:55]
 

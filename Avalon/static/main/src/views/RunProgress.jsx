@@ -17,9 +17,14 @@ const STEPS = [
 export default function RunProgress({ progress, onCancel }) {
   const { phase, period, summary, notice, cancelling } = progress;
   const s = summary || {};
-  const total = s.population || 0;
-  const done = (s.evaluated || 0) + (s.failedToRead || 0);
+  const d = s.deployments || null;
+  const dTotal = d ? d.candidates : 0;
+  const dDone = d ? d.candidates - d.pending : 0;
+  // Changes first, then deployed work items (deployment-side C4).
+  const total = (s.population || 0) + dTotal;
+  const done = (s.evaluated || 0) + (s.failedToRead || 0) + dDone;
   const value = phase === 'snapshot' || !total ? 0 : done / total;
+  const changesDone = (s.evaluated || 0) + (s.failedToRead || 0) >= (s.population || 0);
   const activeIndex = STEPS.findIndex((x) => x.id === phase);
   return (
     <div className="card">
@@ -40,7 +45,9 @@ export default function RunProgress({ progress, onCancel }) {
       <span className="muted">
         {phase === 'snapshot'
           ? 'Finding change records in the period…'
-          : `${done} of ${total} change records evaluated`}
+          : changesDone && d && d.pending > 0
+            ? `${s.population || 0} change records evaluated. Checking deployed work items for deployments with no change record: ${dDone} of ${dTotal}`
+            : `${(s.evaluated || 0) + (s.failedToRead || 0)} of ${s.population || 0} change records evaluated`}
       </span>
       {phase !== 'snapshot' && (
         <div className="row">

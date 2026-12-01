@@ -8,6 +8,7 @@ import { getSettings, saveSettings, APPROVED_BY_NAME } from './demo.js';
 import { evaluateChange } from '../engine/evaluate.js';
 import { engineConfig } from './settings.js';
 import { snapshotHash, resultRow, summarize, validPeriod, tableRow } from './runs.js';
+import { findCandidates, changeRecordsAmong, workItemDeployments, evaluateUntraced, summarizeDeployments } from './orphans.js';
 import * as store from './store.js';
 
 const BATCH = 20;
@@ -42,7 +43,18 @@ export async function startRun(accountId, period) {
   const id = `run-${startedAt}`;
   const used = { ...settings, engine: engineConfig(settings) };
   await store.createRun({ id, period, startedBy: accountId, startedAt, jql, settings: used, keys, snapshotHash: snapshotHash(keys.map((k) => k.key)) });
-  return { runId: id, population: keys.length, jql };
+  // Deployment-side C4: snapshot the deployed work items in scope. A failed
+  // search is recorded (shown as "not measured"), never treated as zero orphans.
+  let deploy;
+  try {
+    const found = await findCandidates(settings.deploymentScopeJql);
+    deploy = { jql: found.jql, candidates: found.candidates.length };
+    await store.createDeploymentCandidates(id, found.candidates, deploy);
+  } catch (e) {
+    deploy = { jql: null, error: e.message };
+    await store.createDeploymentCandidates(id, [], deploy);
+  }
+  return { runId: id, population: keys.length, jql, deploymentCandidates: deploy.candidates || 0 };
 }
 
 /** Evaluates the next batch of pending changes; finishes the run when none are left. */
@@ -68,10 +80,51 @@ export async function runStep(cloudId, runId) {
     }
   }
 
-  const rows = await store.runRows(runId);
+  let rows = await store.runRows(runId);
+  if (summarize(rows).pending === 0 && Date.now() - started < BUDGET_MS) {
+    await stepDeployments(cloudId, runId, run, settings, config, started);
+  }
+  rows = await store.runRows(runId);
   const summary = summarize(rows);
-  if (summary.pending === 0) await store.finishRun(runId, 'finished', summary, Date.now());
-  return { runId, status: summary.pending === 0 ? 'finished' : 'running', summary };
+  const deployments = summarizeDeployments(await store.runDeployments(runId));
+  const done = summary.pending === 0 && deployments.pending === 0;
+  const full = { ...summary, deployments };
+  if (done) await store.finishRun(runId, 'finished', full, Date.now());
+  return { runId, status: done ? 'finished' : 'running', summary: full };
+}
+
+/** Evaluates the next deployment candidates (orphans.js) within the step budget. */
+async function stepDeployments(cloudId, runId, run, settings, config, started) {
+  const period = { start: run.period_start, end: run.period_end };
+  const batch = await store.nextPendingDeployments(runId, BATCH);
+  for (const item of batch) {
+    if (Date.now() - started > BUDGET_MS) break;
+    try {
+      const links = item.links_json ? JSON.parse(item.links_json) : [];
+      const traced = await changeRecordsAmong(settings.changeJql, links);
+      if (traced.length) {
+        await store.saveDeploymentCandidate(runId, item.work_key, { status: 'traced', traced }, Date.now());
+        continue;
+      }
+      const ev = await workItemDeployments(cloudId, item.work_id);
+      if (!ev.ok) throw new Error(`Teamwork Graph read failed: ${(ev.errors[0] && ev.errors[0].message) || 'unknown error'}`);
+      await store.saveDeploymentCandidate(runId, item.work_key, { status: 'done', deployments: evaluateUntraced(ev.deployments, period, config) }, Date.now());
+    } catch (e) {
+      await store.saveDeploymentCandidate(runId, item.work_key, { status: 'error', error: e.message }, Date.now());
+    }
+  }
+}
+
+/** Deployment-side C4 for a run: measured flag, search JQL/error, summary and orphan rows. */
+export async function getRunDeployments(runId, run) {
+  const info = run && run.deploy_json ? JSON.parse(run.deploy_json) : null;
+  if (!info) return { measured: false };
+  const rows = await store.runDeployments(runId);
+  const orphans = rows
+    .filter((r) => r.status === 'done')
+    .flatMap((r) => (r.deployments || []).filter((d) => d.verdict === 'fail').map((d) => ({ workKey: r.workKey, workTitle: r.summary, ...d })));
+  const errors = rows.filter((r) => r.status === 'error').map((r) => ({ workKey: r.workKey, error: r.error }));
+  return { measured: !info.error, jql: info.jql, error: info.error || null, summary: summarizeDeployments(rows), orphans, errors };
 }
 
 /** A run with its per-change verdict rows (no JSON blobs). */
@@ -89,7 +142,7 @@ export async function getRunTable(runId) {
   const run = await store.getRun(runId);
   if (!run) return null;
   const full = await store.runRowsFull(runId);
-  return { run: publicRun(run, summarize(full)), rows: full.map(tableRow) };
+  return { run: publicRun(run, summarize(full)), rows: full.map(tableRow), deployments: await getRunDeployments(runId, run) };
 }
 
 /** The newest run (any status) with its table, or null when there are no runs yet. */

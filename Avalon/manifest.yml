@@ -67,7 +67,8 @@ modules:
       actionVerb: GET
       description: >
         Lists the failed or insufficient controls (exceptions) from the newest
-        finished Avalon run for a period, with reason, owner and follow-up state.
+        finished Avalon run for a period, with reason, owner and follow-up state,
+        plus production deployments in the period that trace to no change record.
       inputs:
         period:
           title: Period

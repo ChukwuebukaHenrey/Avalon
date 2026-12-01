@@ -17,6 +17,10 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   identityMap: [],
   // Project for exception follow-up items; empty = the change record's project.
   followUpProjectKey: '',
+  // Work items whose production deployments must trace to a change record
+  // (deployment-side C4, orphans.js). Usually the projects that ship to
+  // production, e.g. "project in (PLAT, PAY)". The default matches demo data.
+  deploymentScopeJql: 'labels = avalon-demo',
 });
 
 export const PERIOD_FIELDS = Object.freeze(['created', 'resolutiondate', 'updated']);
@@ -47,6 +51,12 @@ export function normalizeSettings(input) {
     if (!jql) errors.changeJql = 'Enter a JQL query that finds change records.';
     else if (/\border\s+by\b/i.test(jql)) errors.changeJql = 'Leave out ORDER BY; Avalon adds the period and order itself.';
     else patch.changeJql = jql;
+  }
+  if (has('deploymentScopeJql')) {
+    const jql = String(src.deploymentScopeJql || '').trim();
+    if (!jql) errors.deploymentScopeJql = 'Enter a JQL query that finds the work items that ship to production, e.g. project in (PLAT).';
+    else if (/\border\s+by\b/i.test(jql)) errors.deploymentScopeJql = 'Leave out ORDER BY.';
+    else patch.deploymentScopeJql = jql;
   }
   if (has('periodField')) {
     if (PERIOD_FIELDS.includes(src.periodField)) patch.periodField = src.periodField;

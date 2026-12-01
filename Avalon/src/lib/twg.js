@@ -113,7 +113,7 @@ const PR_SELECTION = `__typename
     reviewers { approvalStatus user { ${USER_SELECTION} } }
   }`;
 
-const DEPLOYMENT_SELECTION = `__typename
+export const DEPLOYMENT_SELECTION = `__typename
   ... on ExternalDeployment {
     id externalId displayName label state url createdAt lastUpdatedAt
     environment { id displayName type }

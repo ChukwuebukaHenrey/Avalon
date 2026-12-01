@@ -57,9 +57,18 @@ export function keepVisible(items, visible, keyOf) {
 /** A run table ({ run, rows }) with only the rows the user can view, plus `hiddenRows`. */
 export async function visibleTable(table) {
   if (!table) return table;
-  const visible = await visibleKeys(table.rows.map((r) => r.key));
+  const d = table.deployments;
+  const workKeys = d && d.measured ? [...(d.orphans || []).map((o) => o.workKey), ...(d.errors || []).map((e) => e.workKey)] : [];
+  const visible = await visibleKeys([...table.rows.map((r) => r.key), ...workKeys]);
   const { items, hidden } = keepVisible(table.rows, visible, (r) => r.key);
-  return { ...table, rows: items, hiddenRows: hidden };
+  const out = { ...table, rows: items, hiddenRows: hidden };
+  if (d && d.measured) {
+    const orphans = keepVisible(d.orphans || [], visible, (o) => o.workKey);
+    const errors = keepVisible(d.errors || [], visible, (e) => e.workKey);
+    // Counts stay run-wide; rows the user can't view are left out.
+    out.deployments = { ...d, orphans: orphans.items, errors: errors.items, hiddenOrphans: orphans.hidden + errors.hidden };
+  }
+  return out;
 }
 
 /**

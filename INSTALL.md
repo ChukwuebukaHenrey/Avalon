@@ -35,7 +35,7 @@ The demo seeds 34 change scenarios with different people in each role, so the si
 
 1. In Jira, open **Apps → Avalon**.
 2. Keep the current quarter selected and select **Run test**. Keep the page open while it runs, because Avalon reads the graph as you. Leaving the page pauses the run, and you can resume it later.
-3. Expect about 30 change records: about 10 pass, 16 fail, 3 insufficient and 1 not in scope.
+3. Expect about 30 change records: about 10 pass, 16 fail, 3 insufficient and 1 not in scope. The **Deployments with no change record** tile should show **1** (case F39); the Exceptions tab lists it.
 4. Select any change to see its evidence chain, the approval-vs-deployment timeline and the reason for each control.
 
 ## 6. Publish a workpaper
@@ -53,6 +53,8 @@ The demo seeds 34 change scenarios with different people in each role, so the si
    - "Draw a sample of 10 with seed 2026"
    - "Create a follow-up for PLAT-… C1" (it asks you to confirm first)
 3. The agent reads stored results only. It quotes verdicts and reasons word for word and can't change them. Like the page, it only shows changes you can browse in Jira.
+
+**On a real site:** set the deployment scope (Avalon settings → Scope) to every project that deploys to production, for example `project in (PLAT, PAY)`, or `project IS NOT EMPTY` to check every work item Jira knows was deployed. Avalon can only see deployments your tools report to Jira, so make your pipeline refuse production deploys without a Jira work item key; that preventive rule is what makes the orphan check complete.
 
 ## 8. Remove the demo data
 
