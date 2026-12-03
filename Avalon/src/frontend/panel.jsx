@@ -48,7 +48,7 @@ const App = () => {
         {r.prCount} PR{r.prCount === 1 ? '' : 's'} · {r.productionDeploys} production deploy{r.productionDeploys === 1 ? '' : 's'}
       </Text>
       <Text>
-        Last tested {r.evaluatedAt ? new Date(r.evaluatedAt).toLocaleString() : 'unknown'} (run {r.runId})
+        Last tested {r.evaluatedAt ? new Date(r.evaluatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'unknown'} (run {r.runId})
       </Text>
       {context && context.environmentId && <Link href={`/jira/apps/${APP_UUID}/${context.environmentId}`}>Open in Avalon</Link>}
     </Stack>

@@ -280,7 +280,7 @@ export default function App() {
       {!busy && run && run.status === 'running' && (
         <SectionMessage appearance="warning" title="This run is paused">
           <p>
-            The run started {new Date(run.startedAt).toLocaleString()} has {run.summary.pending} change records left. Avalon only runs while this page is open.
+            The run started {new Date(run.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} has {run.summary.pending} change records left. Avalon only runs while this page is open.
           </p>
           <div className="row" style={{ marginTop: 8 }}>
             <Button appearance="primary" onClick={resumeRun}>

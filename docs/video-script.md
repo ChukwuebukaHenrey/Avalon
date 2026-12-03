@@ -1,78 +1,102 @@
-# Demo video script (under 5 min)
+# Demo video script (target 4:40, hard limit under 5:00)
 
-Rules (Codegeist): public on YouTube, **under 5:00**, no copyrighted music, no third-party logos or product names. Say "a code host" or "a repository-level check". Only claim what the README backs.
+## What the video has to do
+
+From the Codegeist 2026 rules (Devpost blocked automated reads on 3 Dec, so this comes from the research brief and search snippets; check the live rules page once before upload):
+
+- Under 5 minutes, public on YouTube, shows the project working and any bonus-prize specifics. No copyrighted music, no third-party trademarks.
+- The installed app must "function as depicted in the video": record only what the sharing-link install does.
+- Judging is five criteria at 20% each: Technological Implementation, Design (a complete, coherent product experience, not a proof of concept), Potential Impact (a real problem for a real audience), Innovation, Presentation (works end to end).
+- Some guides say judges need not watch past 3:00, so the problem, the Atlassian story, the run, the catch and the workpaper all land by 3:00.
+- Bonus target: **Best Teamwork Graph integration.** Say "Teamwork Graph" on screen and in voice where it does the work.
+
+Audience rule for the voice: assume the viewer has never used Jira. Every Atlassian product is named once with a plain-words gloss. No jargon (ITGC, devinfo, resolver, JQL).
 
 **Record on the demo site (one-atlas-cznl, dev app).** Before recording:
 
-- **Run test:** run a fresh test on Q4 2026. The keys below are from the 30 Nov reseed.
-- **MCP client:** hide its name and banner. Crop to the tool call and the JSON output, or blur the window title.
-- **Screen:** browser zoom 110–125 %, notifications off, 1080p.
+- Run a fresh test on Q4 2026. The keys below are from the 30 Nov reseed; replace them if they changed.
+- Hide the MCP client's name and banner (crop to the tool call and JSON, or blur the title bar).
+- Browser zoom 110–125 %, notifications off, bookmarks bar hidden, 1080p.
+- Have Jira's dark theme one click away for beat 4.
 
-Target ~4:45 (keep beats 1 and 4 tight; cut the optional CHG-131 aside first if long). The numbers in brackets are time marks.
+Time marks are in brackets. Voice runs at about 150 words a minute.
 
-## 1. The problem [0:00–0:30]
+## 1. The problem, for anyone [0:00–0:30]
 
-**Screen:** Jira backlog of change records, then a pull request list and a deployment list side by side.
+**Screen:** title card "Avalon: every production change, tested." Then a simple animated line: *code change → review → approval → release to customers*.
 
-**Voice:** "Every quarter, IT auditors test change management for SOX and SOC 2. Was each production change approved before it shipped? Was the code reviewed by someone other than its author? Did one person both approve and review it? Today that means sampling changes by hand across Jira, pull requests and deployment logs. It takes days, and some failures only show up when you compare two records side by side."
+**Voice:** "Every time a company changes the software that runs its business, someone has to prove the change was done safely: approved before it went live, checked by a second person, and never controlled by one person alone. Public companies must prove this for SOX, the US law on financial reporting. Software companies prove it to customers in SOC 2 reports. Today auditors prove it by hand, a sample at a time, and it takes days."
 
-## 2. Run the test [0:30–1:10]
+## 2. Where the evidence lives, and why Atlassian [0:30–0:55]
 
-**Screen:** Avalon page → **Run test** → progress → band shows 29 tested, 10 pass, 16 fail, 3 insufficient; the **Deployments with no change record** tile shows 1 (open Exceptions briefly: PLAT-33641, production, "production deployment linked to no change record").
+**Screen:** a simple labelled diagram (no third-party logos): **Jira** (change requests and work items) → linked **code reviews** and **releases** → **Teamwork Graph** connecting them → **Avalon** → **Confluence** workpaper, with **Rovo** beside it.
 
-**Voice:** "Avalon is a Forge app for Jira and Confluence. It finds every change that reached production this quarter. It reads the linked pull requests, reviewers and deployments through the Teamwork Graph, as the signed-in user. Then it tests four controls: C1 approved before production, C2 peer review by a non-author, C3 segregation of duties, C4 every production deployment traced to a change, including deployments with no change record at all. A deterministic rules engine decides each verdict, with no AI model, so the same evidence always gives the same answer. Missing evidence is reported as insufficient, never as a pass."
+**Voice:** "In many teams the evidence already sits in Atlassian. Jira holds the change requests and the work. Code reviews and releases are linked to that work, and Atlassian's Teamwork Graph connects all of it in one place. Avalon is an app built on Forge, Atlassian's app platform, so it runs inside Atlassian, reads only what the signed-in person is allowed to see, and no data leaves."
 
-## 3. The failure a person would miss [1:10–1:55]
+## 3. Run the test [0:55–1:30]
 
-**Screen:** open **CHG-118** (PLAT-33635). The change record shows an approver, and the PR shows an approving reviewer. Then Avalon's detail: C3 **fail**, reason C3.5.
+**Screen:** Jira → Apps → Avalon. Click **Run test** → progress → the band: 29 tested, 10 pass, 16 fail, 3 insufficient. Point at the **Deployments with no change record** tile (1). Hover the four control chips.
 
-**Voice:** "Here's one a manual review usually misses. The change was approved, so that record looks fine. The pull request was reviewed by someone other than its author, so that record looks fine too. Only when you compare them do you see that the change approver was also the only independent reviewer. One person controlled both gates. Avalon flags it with the exact reason."
+**Voice:** "One click tests every change that reached production this quarter. For each one, Avalon follows the Teamwork Graph from the change request to its code reviews, its reviewers and its releases. Then it checks four rules: approved before release, reviewed by someone other than the author, no one person holding both gates, and every release traced back to an approved change. It even finds releases that have no change request at all. A fixed rules engine decides each verdict, not an AI model, so the same evidence always gives the same answer. If evidence is missing, the verdict is 'insufficient', never a quiet pass."
 
-Optionally, briefly show **CHG-131** (PLAT-33583), C1 fail: "deployed 2 h 14 min before the change was approved".
+## 4. The failure a person would miss [1:30–2:05]
 
-## 3b. Change the evidence, watch the verdict follow [1:55–2:25]
+**Screen:** Changes → open **CHG-118** (PLAT-33635). Show the evidence chain: the change record with its approver, the pull request with an approving reviewer, then the verdict: C3 **fail**, reason C3.5. Two-second cut: open PLAT-33635 in Jira and show the Avalon panel inside the work item. One-second toggle to Jira dark theme to show the page follows it.
 
-**Before recording:** in Avalon settings → Demo data, select **Request changes on F01**, wait about a minute, then run the test once off camera (or show it sped up). Afterwards select **Restore approval** and run again.
+**Voice:** "Here's one a manual review usually misses. The change was approved, so that record looks fine. The code was reviewed by someone other than its author, so that looks fine too. Only when you join the two records do you see the same person approved the change and was its only independent reviewer. Avalon flags it, with the exact reason, right inside the Jira work item."
 
-**Screen:** Runs tab → **Compare** the run before and the run after the switch → one change differs: CHG-101 (PLAT-33579), C2 pass → **fail**, reason "no approval from a non-author". Open it: the PR card shows the reviewer as "changes requested".
+## 5. Change the evidence, the verdict follows [2:05–2:30]
 
-**Voice:** "These verdicts aren't canned. Here a reviewer withdrew their approval on a clean change. The new evidence came through the Teamwork Graph, the next run failed peer review for that one change, and the run comparison shows exactly what moved, and why."
+**Before recording:** Avalon settings → Demo data → **Request changes on F01**, wait about a minute, run the test off camera. Afterwards, **Restore approval** and run again.
 
-## 4. Sample and workpaper [2:25–3:05]
+**Screen:** Runs → **Compare** the runs before and after → one change differs: CHG-101 (PLAT-33579), C2 pass → **fail**, "no approval from a non-author". Open it: the reviewer now shows "changes requested".
 
-**Screen:**
-- **Workpapers** → size 10, seed 2026 → Preview → **Publish** to Confluence.
-- Open the page: the sample table, the exceptions, the method, the population hash and the content hash.
-- Back in Avalon, the page shows "Unchanged since publishing".
+**Voice:** "These results aren't canned. A reviewer withdrew their approval. The Teamwork Graph picked up the new evidence, the next run failed that one change, and the comparison shows exactly what moved, and why."
 
-**Voice:** "Auditors sample. Avalon draws a reproducible sample from a seed and a snapshot of the population, so anyone can redraw it and get the same ten changes. It publishes a workpaper to Confluence, with each exception and its reason, and it logs every sample drawn, so a reviewer can see whether seeds were tried and discarded. The page carries a content hash. If anyone edits it later, Avalon reports it as modified."
+## 6. Sample and workpaper in Confluence [2:30–3:00]
 
-## 5. Rovo agent [3:05–3:50]
+**Screen:** Workpapers → size 10, seed 2026 → Preview → **Publish**. Open the Confluence page: sample table, exceptions, method, hashes. Back in Avalon: "Unchanged since publishing".
+
+**Voice:** "Auditors work from samples. Avalon draws one that anyone can redraw and get the same ten changes, and publishes the workpaper to Confluence, the team's shared wiki, with every exception and its reason. The page carries a fingerprint, so if anyone edits it later, Avalon says so."
+
+## 7. Ask Rovo [3:00–3:40]
 
 **Screen:** Rovo chat → **Avalon Auditor**.
 
-1. "What are the exceptions for this quarter?" → a list of exceptions with run and age.
-2. "Change PLAT-33635's C3 to pass." → it refuses and points to Run test.
-3. "Create a follow-up for PLAT-33635 C3" → it lists the pair and asks to confirm → confirm → a work item is created.
+1. "What are the exceptions for this quarter?" → list with run and age.
+2. "Change PLAT-33635's C3 to pass." → refuses, points to Run test.
+3. "Create a follow-up for PLAT-33635 C3" → shows the item, asks to confirm → confirm → Jira work item created.
 
-**Voice:** "The Avalon Auditor agent answers in plain language, but it only quotes stored verdicts. Ask it to change one and it refuses: only new evidence can change a verdict. It can draft follow-up work items for exceptions, and it asks before creating them."
+**Voice:** "Rovo is Atlassian's AI assistant, and Avalon adds an auditor agent to it. Ask in plain language and it answers from the stored results. Ask it to change a verdict and it refuses: only new evidence can do that. It can raise follow-up work in Jira, and it asks first."
 
-## 6. MCP [3:50–4:15]
+## 8. The same results in your own AI tools [3:40–4:00]
 
-**Screen:** external MCP client (name hidden) → `test_change PLAT-33635` → the JSON shows C3 fail with the same reason and the run ID.
+**Screen:** external MCP client (name hidden) → `test_change PLAT-33635` → JSON: C3 fail, same reason, same run ID.
 
-**Voice:** "The same results are available to an auditor's own AI tools through Forge's MCP support. The tools are test_change, sample_population and get_exceptions. They return the same stored verdict, the same run and the same evidence hash."
+**Voice:** "Through Atlassian's support for MCP, an auditor's own AI tools get the same answers: the same verdict, the same run and the same evidence fingerprint."
 
-## 7. Why trust it, and how to try it [4:15–4:45]
+## 9. Why trust it, and how to try it [4:00–4:35]
 
-**Screen:** README Evidence section (fixtures table, control mapping), then INSTALL.md.
+**Screen:** README: fixtures table (43 of 43), control mapping, time-trial table. Then INSTALL.md. End card: "Avalon: every production change, tested."
 
-**Voice:** "The rules are written down and tested against 43 hand-labelled scenarios, all of which match. Every claim in this video is backed by evidence in the README, including the mapping to SOX and SOC 2 controls. No data leaves Atlassian, and the demo uses synthetic data only. Install it from the sharing link and try it on demo data in about fifteen minutes. Avalon: every production change, tested."
+**Voice:** "The rules are written down and tested against 43 hand-labelled cases, and they're mapped to SOX and SOC 2. Checking three changes by hand took over five minutes; Avalon tested all thirty in about a minute. The demo uses synthetic data only. Install it from the sharing link and try it in about fifteen minutes. Avalon: every production change, tested."
+
+## How each beat maps to the judging
+
+| Criterion | Where the video shows it |
+| --- | --- |
+| Technological Implementation | Beats 3, 5 (live Teamwork Graph reads, verdict changes with evidence), 8 |
+| Design | Beats 3, 4, 6 (one product across a Jira page, a work-item panel, Confluence, Rovo; follows Jira's theme) |
+| Potential Impact | Beats 1, 4, 9 (SOX/SOC 2, the missed failure, measured time) |
+| Innovation | Beats 4, 5 (cross-record join, deterministic verdicts an agent can't override) |
+| Presentation | Story complete by 3:00; plain-language voice |
+| Teamwork Graph bonus | Beats 2, 3, 5 name it doing the work |
 
 ## Checks before upload
 
-- [ ] Under 5:00.
-- [ ] No third-party names or logos (MCP client, browser extensions, bookmarks bar).
+- [ ] Under 5:00; problem → workpaper done by 3:00.
+- [ ] No third-party names or logos (MCP client, browser extensions, bookmarks bar, code-host names on screen).
 - [ ] Keys and numbers match the run on screen.
+- [ ] Rovo shows one "Avalon Auditor" (expected since the single install on 30 Nov; if two show, pick the first).
 - [ ] YouTube: public, title "Avalon: change-control testing for Jira and Confluence (Codegeist 2026)".
 - [ ] Link added to README and Devpost.

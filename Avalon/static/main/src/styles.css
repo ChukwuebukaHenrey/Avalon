@@ -119,9 +119,9 @@ body {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.5);
 }
-.band-stat--pass .band-stat-label::before { background: #4bce97; }
-.band-stat--fail .band-stat-label::before { background: #f87168; }
-.band-stat--insufficient .band-stat-label::before { background: #8c9bab; }
+.band-stat--pass .band-stat-label::before { background: var(--ds-icon-success, #4bce97); }
+.band-stat--fail .band-stat-label::before { background: var(--ds-icon-danger, #f87168); }
+.band-stat--insufficient .band-stat-label::before { background: var(--ds-icon-subtle, #8c9bab); }
 .band-stat--brand { border-color: var(--avalon-yellow); }
 .band-stat--brand .band-stat-value { color: var(--avalon-yellow); }
 .band-stat--brand .band-stat-label::before { background: var(--avalon-yellow); }
