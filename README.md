@@ -66,7 +66,7 @@ Measured on 3 Dec 2026 on the judge site (avalon-judge), Q4 2026 demo population
 | By hand in Jira: change History, linked work item, Development panel (deployments, PRs, reviewers) | 3 (PLAT-25, PLAT-49, PLAT-13; drawn with seed 2026) | 5 min 35 s | about 1 min 50 s |
 | Avalon run | 30 (whole population) | 39 s to 1 min 2 s across four runs | about 2 s |
 
-The manual pass was done by an AI agent clicking through standard Jira pages at a steady pace, not by a human auditor, and was screen-recorded. A human working from the same pages would likely be slower. The manual verdicts matched Avalon on all three changes (PLAT-25 C1 fail, PLAT-49 C2 insufficient, PLAT-13 C1 fail). The manual pass also could not find an approval time in History for one change, which Avalon reports as evidence. Ten changes were planned; three were timed because of time limits.
+The manual pass was done by an AI agent clicking through standard Jira pages at a steady pace, not by a human auditor, and was screen-recorded. A human working from the same pages would likely be slower. The manual verdicts matched Avalon on all three changes (PLAT-25 C1 fail, PLAT-49 C2 insufficient, PLAT-13 C1 fail). Ten changes were planned; three were timed because of time limits.
 
 ## 4. Why per-change, not per-repository (P4)
 
