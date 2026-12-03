@@ -531,3 +531,8 @@ An independent audit was written to `docs/audit-2026-11-30.md`. Ebuka said: carr
 - **Verified live:** dev v6.20.0: tile 1 orphan, 32 checked; Exceptions shows PLAT-33641 svc-f39 deploy 1, production, Fail; MCP `get_exceptions` returns it (30 traced). Prod 2.3.0 on avalon-judge: tile shows 1.
 - Docs updated: README, Devpost, video script (beat 2), INSTALL §5, audit status.
 - **Uncommitted** at time of writing; next actions as in 8n (republish workpaper for P7, P3, video, README §3/§5/§7, push + submit).
+
+### 8p. 1 Dec, later
+- Republished the P7 workpaper on dev: https://one-atlas-cznl.atlassian.net/wiki/spaces/ITO/pages/6258690 (size 10, seed 2026; names shown; C4 orphan section). Do not edit it. Ebuka exports the PDF.
+- Scope line without "ORDER BY" deployed (dev, prod) and pushed as 481918c. Pushed history was redacted of a third-party email before the first push; local branch `backup/pre-redact-2026-12-01` still holds it: never push it, delete when happy.
+- Next: Ebuka does P3 and records the video; Claude fills README §3/§5/§7 and Devpost fields (Ebuka submits).
