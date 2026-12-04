@@ -12,7 +12,7 @@ Don't read the rest of the repo. Don't redeploy or touch the app.
 
 ## Tools
 
-- Remotion 4.0.541 and React 19.3.1. Copy the versions from `C:\Users\ADMIN\readback-video\package.json`. Build in `video/`.
+- Remotion 4.0.541 and React 19.3.1. Pin `remotion`, `@remotion/cli` 4.0.541 and `react`, `react-dom` 19.3.1. Build in `video/`.
 - ffmpeg isn't on PATH. Use `npx remotion ffmpeg ...` for `silencedetect` (`-af silencedetect=noise=-35dB:d=0.35`) and to read the audio length.
 - Render 1080p30 H.264 to `video/out/avalon-demo.mp4`.
 - Use Sonnet for the build. This is a well-specified job.
@@ -60,7 +60,7 @@ Don't read the rest of the repo. Don't redeploy or touch the app.
 **Intro (at most 12 s)**
 - Use kinetic type in three beats: "Every change." / "Four controls." / "Evidence, not opinions."
 - Behind the type, run a 6-frame-per-cut montage of S04, S06, S09, S12 and S20 at 30 % opacity.
-- End on the Avalon wordmark. Use `C:\Users\ADMIN\Avalon\src\assets\avalon-wordmark-yellow.png` if it exists; otherwise use the yellow band from S01.
+- End on the Avalon wordmark. Use `Avalon/static/main/src/assets/avalon-wordmark-yellow.png` (all paths in this brief are relative to the repo root).
 
 **Chapter tags**
 - Top-left, small caps, as in "01  THE PROBLEM".
