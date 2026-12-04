@@ -1,0 +1,10 @@
+﻿{
+    "changeKey":  "PLAT-33635",
+    "runId":  "run-1796335138305",
+    "period":  "Q4 2026",
+    "ageHours":  0,
+    "overall":  "fail",
+    "C3":  "fail",
+    "reason":  "C3.5 change approver [account ID redacted] is also the only independent reviewer of #F32-pr-1",
+    "evidenceHash":  "fed73dedc0871924435105d96697628528afddf1113e632fd6f138a61cf649ac"
+}
