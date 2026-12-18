@@ -15,10 +15,11 @@
 // except the visibility check, which also reads links as the app.
 import api, { route } from '@forge/api';
 import { call, jsonRequest } from './http.js';
+import { CHANGE_JQL, FIXED_SCOPE } from './demoScope.js';
 
 export const DEFAULT_CHANGE_SETTINGS = Object.freeze({
   // Which issues are change records. The demo seeder labels its changes.
-  changeJql: 'labels = avalon-demo-change',
+  changeJql: CHANGE_JQL,
   // Field used to place a change in a period.
   periodField: 'created',
   // Custom field id of the "Approved by" user field, e.g. "customfield_10050".
@@ -26,7 +27,7 @@ export const DEFAULT_CHANGE_SETTINGS = Object.freeze({
   // Status names that mean the change was declined (case-insensitive).
   declinedStatuses: ['Declined', 'Rejected', 'Canceled', 'Cancelled'],
   // Label that marks an emergency change (C1 retro-approval window).
-  emergencyLabel: 'emergency',
+  emergencyLabel: FIXED_SCOPE.emergencyLabel || 'emergency',
 });
 
 const PAGE_SIZE = 50;

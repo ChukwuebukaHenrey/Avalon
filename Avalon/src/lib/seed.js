@@ -11,9 +11,10 @@
 import api, { route } from '@forge/api';
 import { call, jsonRequest } from './http.js';
 
-/** Label and devinfo property that mark everything the seeder creates. */
-export const SEED_LABEL = 'avalon-demo';
-export const DEMO_BASE_URL = 'https://code.example.com/avalon-demo';
+import { RELEASE_CHECK, SEED_LABEL } from './demoScope.js';
+
+export { SEED_LABEL };
+export const DEMO_BASE_URL = `https://code.example.com/${SEED_LABEL}`;
 
 /**
  * Returns the key of `preferredKey` if it exists, otherwise the first software
@@ -22,6 +23,12 @@ export const DEMO_BASE_URL = 'https://code.example.com/avalon-demo';
 export async function resolveProject(preferredKey) {
   const r = await call('projects', api.asUser().requestJira(route`/rest/api/3/project/search?maxResults=100`));
   const projects = (r.body && r.body.values) || [];
+  if (RELEASE_CHECK) {
+    if (preferredKey !== 'PLAT' || !projects.some((p) => p.key === 'PLAT')) {
+      throw new Error('Release check needs access to PLAT. No other project will be used.');
+    }
+    return 'PLAT';
+  }
   const wanted = projects.find((p) => p.key === preferredKey);
   if (wanted) return wanted.key;
   const pick = projects.find((p) => p.projectTypeKey === 'software') || projects[0];
@@ -63,6 +70,10 @@ export async function pickIssueType(projectKey, preferredName = 'Task') {
 
 /** Creates one work item labelled for the seeder; `fields` adds extra fields. Returns { id, key }. */
 export async function createWorkItem({ projectKey, issueTypeId, summary, labels = [], fields = {} }) {
+  if (RELEASE_CHECK && (projectKey !== 'PLAT' || fields.project || fields.labels ||
+      labels.some((label) => !label.startsWith(SEED_LABEL + '-')))) {
+    throw new Error('Refusing to create an issue outside the release-check scope.');
+  }
   const created = await call(
     'create issue',
     api.asUser().requestJira(
@@ -102,7 +113,7 @@ export function pullRequestRecord({ id, issueKey, seq, title, status = 'MERGED',
 
 /** Builds a deployment record in the shape `POST /rest/deployments/0.1/bulk` accepts. */
 export function deploymentRecord({ issueKeys, seq, at, state = 'successful', environmentType = 'production', service, ordinal }) {
-  const envId = `avalon-demo-${environmentType}`;
+  const envId = `${SEED_LABEL}-${environmentType}`;
   return {
     deploymentSequenceNumber: seq,
     updateSequenceNumber: seq,
@@ -115,7 +126,7 @@ export function deploymentRecord({ issueKeys, seq, at, state = 'successful', env
     lastUpdated: at,
     label: `release-${seq}`,
     state,
-    pipeline: { id: `avalon-demo-${service}`, displayName: `${service} deploy`, url: `${DEMO_BASE_URL}/${service}/pipelines` },
+    pipeline: { id: `${SEED_LABEL}-${service}`, displayName: `${service} deploy`, url: `${DEMO_BASE_URL}/${service}/pipelines` },
     environment: { id: envId, displayName: environmentType[0].toUpperCase() + environmentType.slice(1), type: environmentType },
     schemaVersion: '1.0',
   };

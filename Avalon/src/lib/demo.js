@@ -15,6 +15,7 @@ import { call, jsonRequest } from './http.js';
 import { findFieldId, fetchChangelog, approvalFromChangelog } from './changes.js';
 import { resolveProject, pickIssueType, createWorkItem } from './seed.js';
 import { SETTINGS_DEFAULTS } from './settings.js';
+import { FIXED_SCOPE, RELEASE_CHECK } from './demoScope.js';
 
 const SETTINGS_KEY = 'settings';
 export const APPROVED_BY_NAME = 'Approved by';
@@ -22,13 +23,13 @@ export const APPROVED_BY_NAME = 'Approved by';
 /** Returns the saved settings merged over the defaults. */
 export async function getSettings() {
   const saved = (await kvs.get(SETTINGS_KEY)) || {};
-  return { ...SETTINGS_DEFAULTS, ...saved };
+  return { ...SETTINGS_DEFAULTS, ...saved, ...FIXED_SCOPE };
 }
 
 /** Merges `patch` into the saved settings and returns the result. */
 export async function saveSettings(patch) {
   const saved = (await kvs.get(SETTINGS_KEY)) || {};
-  const next = { ...saved, ...patch };
+  const next = { ...saved, ...patch, ...FIXED_SCOPE };
   await kvs.set(SETTINGS_KEY, next);
   return { ...SETTINGS_DEFAULTS, ...next };
 }
@@ -39,6 +40,13 @@ export async function saveSettings(patch) {
  */
 export async function ensureApprovedByField() {
   let fieldId = await findFieldId(APPROVED_BY_NAME);
+  if (RELEASE_CHECK) {
+    // The existing demo owns the field and its screen placement. The release
+    // test may set its value only on issues created by its own seeder.
+    if (!fieldId) throw new Error('Release check requires the existing "Approved by" field. Jira configuration was left unchanged.');
+    await saveSettings({ approvedByFieldId: fieldId });
+    return { fieldId, created: false, projectKey: 'PLAT', screens: { added: [], already: [] } };
+  }
   let created = false;
   if (!fieldId) {
     const { body } = await call(
@@ -77,6 +85,7 @@ export async function ensureApprovedByField() {
  * Returns `{ added: [screenId], already: [screenId] }`.
  */
 export async function addFieldToProjectScreens(projectKey, fieldId) {
+  if (RELEASE_CHECK) throw new Error('Screen changes are disabled in release-check.');
   const get = async (label, r) => (await call(label, api.asUser().requestJira(r))).body;
   const project = await get('project', route`/rest/api/3/project/${projectKey}`);
   const schemes = await get('issue type screen scheme', route`/rest/api/3/issuetypescreenscheme/project?projectId=${project.id}`);
@@ -128,6 +137,7 @@ export async function setApprovedBy(issueIdOrKey, fieldId, accountId) {
  * back from the changelog. `ok` is true when the time was found.
  */
 export async function probeApprovalEdit(accountId) {
+  if (RELEASE_CHECK) throw new Error('The standalone approval probe is disabled in release-check.');
   const settings = await getSettings();
   if (!settings.approvedByFieldId) throw new Error('Run setup first: the "Approved by" field id is not saved.');
   const projectKey = await resolveProject('PLAT');

@@ -3,6 +3,7 @@
 // unit-tested with Node. Storage (KVS) stays in demo.js getSettings/saveSettings.
 import { DEFAULT_CHANGE_SETTINGS } from './changes.js';
 import { DEFAULT_CONFIG } from '../engine/evaluate.js';
+import { DEPLOYMENT_JQL, FIXED_SCOPE } from './demoScope.js';
 
 // Every editable setting with its default. Engine rules default to the engine's
 // own DEFAULT_CONFIG so an untouched install behaves exactly like the fixtures.
@@ -16,11 +17,11 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   // [{ external, accountId }]: a code-host login, email or name → Atlassian account.
   identityMap: [],
   // Project for exception follow-up items; empty = the change record's project.
-  followUpProjectKey: '',
+  followUpProjectKey: FIXED_SCOPE.followUpProjectKey || '',
   // Work items whose production deployments must trace to a change record
   // (deployment-side C4, orphans.js). Usually the projects that ship to
   // production, e.g. "project in (PLAT, PAY)". The default matches demo data.
-  deploymentScopeJql: 'labels = avalon-demo',
+  deploymentScopeJql: DEPLOYMENT_JQL,
 });
 
 export const PERIOD_FIELDS = Object.freeze(['created', 'resolutiondate', 'updated']);
@@ -118,6 +119,9 @@ export function normalizeSettings(input) {
     const key = String(src.followUpProjectKey || '').trim().toUpperCase();
     if (key && !/^[A-Z][A-Z0-9_]{1,9}$/.test(key)) errors.followUpProjectKey = 'Enter a Jira project key like OPS, or leave it empty.';
     else patch.followUpProjectKey = key;
+  }
+  for (const [key, value] of Object.entries(FIXED_SCOPE)) {
+    if (has(key) && patch[key] !== value) errors[key] = 'This setting is locked for the release-check demo.';
   }
   return { patch, errors };
 }

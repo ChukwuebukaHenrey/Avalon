@@ -34,6 +34,12 @@ jobs:
           npm --prefix Avalon run lint
           npm --prefix Avalon/static/main ci --no-audit --no-fund
           npm --prefix Avalon/static/main run build
+      - name: Prepare and test the isolated Release Check build
+        working-directory: Avalon
+        run: |
+          node scripts/prepare-release.mjs
+          node --test scripts/isolated-release.test.mjs test/release-seed.test.mjs test/release-outputs.test.mjs
+          npm run lint
       - name: Install Forge CLI outside the project
         working-directory: Avalon
         run: |

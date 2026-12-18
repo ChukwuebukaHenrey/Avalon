@@ -6,6 +6,7 @@
 import { pullRequestRecord, deploymentRecord, DEMO_BASE_URL } from './seed.js';
 import { RELEASE_SEED_VERSION } from './releaseDemo.js';
 import { placeTime } from './scenario.js';
+import { RELEASE_CHECK } from './demoScope.js';
 
 /** Who a null role becomes: a name with no accountId, so devinfo has no identity. */
 export const UNMAPPED_PERSON = Object.freeze({ name: 'Unmapped person' });
@@ -31,7 +32,7 @@ export const serviceFor = (caseId) => `svc-${caseId.toLowerCase()}`;
 export function seedRecords(spec, ref, people, seedTag, seq) {
   const prs = (spec.pullRequests || []).map((p) =>
     pullRequestRecord({
-      id: `${spec.caseId}-pr-${p.suffix}`,
+      id: `${RELEASE_CHECK ? 'rc-' : ''}${spec.caseId}-pr-${p.suffix}`,
       issueKey: ref.workKey,
       seq,
       title: spec.title,

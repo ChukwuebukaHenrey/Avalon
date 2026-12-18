@@ -37,3 +37,11 @@ Use a separate development installation and a new demo project. Preserve the rec
 ## Outside this build
 
 A real integration needs an approval-time snapshot of the authorised final revision and a trusted deployment receipt from the delivery system. Confirm the repository, release, deployment identity, time and permissions independently. Record push history separately if the evidence supports an activity claim. This version has no live provider adapter and does not block releases.
+
+## Shared demo site
+
+Use **Avalon Release Check settings** and **Avalon Release Check** for this test. The existing Avalon settings page belongs to the recorded demo. The two builds share the PLAT project, so test issues remain visible in Jira. Their labels and provider IDs keep them out of the original demo's default queries.
+
+The feature workflow prepares an isolated build in its temporary checkout. It locks changes to `project = PLAT AND labels = avalon-release-check-change` and deployment candidates to `project = PLAT AND labels = avalon-release-check`. It reuses the existing approval field, leaves Jira screens alone and disables reset. No records are created by installation itself. Seeding and graph verification require an authenticated Jira user in the admin UI.
+
+The deployment script requires `Deploy-Forge: release-check` in the commit trailers. Installation also requires `Install-Forge: release-check`. It accepts only the designated shared demo site, installs Jira first, connects Confluence and checks that they share a single installation. An unrecognised installation state stops the workflow without attempting an upgrade or uninstall.

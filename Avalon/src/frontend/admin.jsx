@@ -37,6 +37,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { RELEASE_CHECK } from '../lib/demoScope';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -84,7 +85,7 @@ function Field({ id, label, value, onChange, helper, error, isTextArea }) {
   return (
     <Stack space="space.050">
       <Label labelFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+      <Input id={id} isDisabled={RELEASE_CHECK && ['changeJql', 'deploymentScopeJql', 'approvedByFieldId', 'emergencyLabel', 'followUpProjectKey'].includes(id)} value={value} onChange={(e) => onChange(e.target.value)} />
       {error ? <ErrorMessage>{error}</ErrorMessage> : helper ? <HelperMessage>{helper}</HelperMessage> : null}
     </Stack>
   );
@@ -429,18 +430,24 @@ const App = () => {
         <TabPanel>
           <Box paddingBlock="space.200">
             <Stack space="space.200">
-              <Text>Seeds synthetic change records, pull requests and deployments with planted control failures, so you can try Avalon safely. Everything is tagged; Reset removes only tagged data.</Text>
+              {RELEASE_CHECK ? (
+                <SectionMessage appearance="information" title="Avalon Release Check">
+                  <Text>This test adds synthetic records to PLAT under separate labels. It uses the existing approval field. Reset is disabled on this shared site.</Text>
+                </SectionMessage>
+              ) : (
+                <Text>Seeds synthetic change records, pull requests and deployments with planted control failures. Reset removes only tagged data.</Text>
+              )}
               {seed ? (
                 <SectionMessage appearance="information" title="Demo data present">
                   <Text>Seed tag {seed.seedTag} in project {seed.projectKey}: {seed.submitted} cases submitted. {seed.verified ? `${seed.matched} of ${seed.verified} verified cases match their expected verdicts.` : 'Not verified yet.'}</Text>
                 </SectionMessage>
               ) : (
-                <Text>No demo data on this site.</Text>
+                <Text>No demo data in this installation.</Text>
               )}
               <ButtonGroup>
                 <Button appearance="primary" onClick={run('demoSeed', (r) => r.phase === 'seeded')} isDisabled={!!busy}>Seed demo evidence</Button>
                 <Button onClick={run('demoVerify', (r) => r.finished)} isDisabled={!!busy || !seed}>Verify demo</Button>
-                <Button appearance="danger" onClick={() => setConfirmReset(true)} isDisabled={!!busy || !seed}>Reset demo</Button>
+                {!RELEASE_CHECK && (<Button appearance="danger" onClick={() => setConfirmReset(true)} isDisabled={!!busy || !seed}>Reset demo</Button>)}
               </ButtonGroup>
 
               {seed && (
@@ -461,8 +468,8 @@ const App = () => {
               <Heading as="h3">Developer tools</Heading>
               <Text>Used while building Avalon. Not needed for normal use.</Text>
               <ButtonGroup>
-                <Button onClick={run('demoSetup')} isDisabled={!!busy}>Set up demo field</Button>
-                <Button onClick={run('demoProbe')} isDisabled={!!busy}>Probe approval edit</Button>
+                <Button onClick={run('demoSetup')} isDisabled={!!busy}>{RELEASE_CHECK ? 'Find approval field' : 'Set up demo field'}</Button>
+                {!RELEASE_CHECK && (<Button onClick={run('demoProbe')} isDisabled={!!busy}>Probe approval edit</Button>)}
                 <Button onClick={run('demoVerify', (r) => r.finished, { restart: true })} isDisabled={!!busy}>Re-verify all</Button>
                 <Button onClick={run('demoVerify', (r) => r.finished, { restart: 'mismatches' })} isDisabled={!!busy}>Re-verify mismatches</Button>
                 <Button onClick={run('runList')} isDisabled={!!busy}>List runs</Button>

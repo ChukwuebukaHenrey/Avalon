@@ -9,6 +9,7 @@ import { seedStep, verifyStep, resetStep } from '../src/lib/demoseed.js';
 import { assembleChange } from '../src/lib/evidence.js';
 import { releaseSeedFor } from '../src/lib/releaseDemo.js';
 import { evaluateChange } from '../src/engine/evaluate.js';
+import { RELEASE_CHECK, SEED_PREFIX } from '../src/lib/demoScope.js';
 import { resultRow, tableRow } from '../src/lib/runs.js';
 
 const approved = '2026-10-05T09:00:00.250+0000';
@@ -19,7 +20,7 @@ const people = Object.fromEntries(ROLES.map((name) => [name, { name, accountId: 
 function harness(t) {
   const cases = Object.fromEntries(buildScenario().included.map((s) => [s.caseId, { skipped: 'outside the test' }]));
   cases.F02 = { changeKey: key, changeId: '31', workKey: 'PLAT-4', workId: '41', linked: true };
-  const store = { settings, seed: { people, cases, seedTag: 'avalon-seed-7' } };
+  const store = { settings, seed: { people, cases, projectKey: 'PLAT', seedTag: SEED_PREFIX + '7' } };
   const mock = { store, hide: false, failOnce: false, submissions: [], eventId: '77' };
   const links = [{ outwardIssue: { key: 'PLAT-4', id: '41' } }];
   t.mock.method(kvs, 'get', async (k) => structuredClone(store[k]));
@@ -92,8 +93,13 @@ test('F02 survives reverse graph order, verification, storage and a second run',
   mock.eventId = 'replacement';
   assert.equal(evaluateChange(await mock.read()).releaseIntegrity.status, 'unverified');
   assert.equal((await verifyStep('offline', { restart: true })).matched, 0);
-  assert.equal((await resetStep()).finished, true);
-  assert.equal(releaseSeedFor(mock.store.seed), null);
+  if (RELEASE_CHECK) {
+    await assert.rejects(resetStep());
+    assert.ok(releaseSeedFor(mock.store.seed));
+  } else {
+    assert.equal((await resetStep()).finished, true);
+    assert.equal(releaseSeedFor(mock.store.seed), null);
+  }
   assert.deepEqual(row.releaseIntegrity, release);
 });
 
@@ -118,7 +124,8 @@ test('hidden items, changed URLs and foreign seed tags cannot gain synthetic evi
   assert.equal(evaluateChange(await mock.read()).releaseIntegrity.status, 'unverified');
   mock.store.seed.seedTag = 'other-site';
   assert.equal((await mock.read()).releaseEvidence, undefined);
-  assert.equal((await verifyStep('offline')).matched, 0);
+  if (RELEASE_CHECK) await assert.rejects(verifyStep('offline'));
+  else assert.equal((await verifyStep('offline')).matched, 0);
 });
 
 test('legacy seeds remain readable and cannot be marked revision-verified', async (t) => {

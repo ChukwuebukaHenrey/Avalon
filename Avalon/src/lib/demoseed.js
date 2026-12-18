@@ -20,15 +20,19 @@ import { assembleChange } from './evidence.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
 import { getSettings, saveSettings, setApprovedBy, ensureApprovedByField, APPROVED_BY_NAME } from './demo.js';
 import { evaluateChange, evaluateDeployment } from '../engine/evaluate.js';
+import { CHANGE_LABEL, RELEASE_CHECK, SEED_LABEL, SEED_PREFIX, checkSeedState } from './demoScope.js';
 
 const SEED_KEY = 'seed';
 const BUDGET_MS = 15000;
 const VERIFY_BUDGET_MS = 8000;
-const CHANGE_LABEL = 'avalon-demo-change';
 const DEVINFO_CHUNK = 10;
 const DEPLOYMENT_CHUNK = 50;
 
-export const getSeedState = async () => (await kvs.get(SEED_KEY)) || null;
+export async function getSeedState() {
+  const state = (await kvs.get(SEED_KEY)) || null;
+  checkSeedState(state);
+  return state;
+}
 const saveSeedState = (st) => kvs.set(SEED_KEY, st);
 
 async function initSeed(accountId) {
@@ -44,12 +48,12 @@ async function initSeed(accountId) {
   // A fresh install has no "Approved by" field yet: find or create it here, so
   // installers don't need a separate setup step.
   const settings = await getSettings();
-  if (!settings.approvedByFieldId) await ensureApprovedByField();
+  if (RELEASE_CHECK || !settings.approvedByFieldId) await ensureApprovedByField();
   if (!(await getSettings()).approvedByFieldId) throw new Error('Could not set up the "Approved by" field. Check that you are a Jira admin.');
   const projectKey = await resolveProject('PLAT');
   const type = await pickIssueType(projectKey);
   const st = {
-    seedTag: `avalon-seed-${Date.now()}`,
+    seedTag: `${SEED_PREFIX}${Date.now()}`,
     startedAt: new Date().toISOString(),
     projectKey,
     issueTypeId: type.id,
@@ -123,7 +127,7 @@ async function seedCase(spec, st, settings) {
       projectKey: st.projectKey,
       issueTypeId: st.issueTypeId,
       summary: `${spec.caseId} ${spec.title}`,
-      labels: ['avalon-demo-deploy'],
+      labels: [`${SEED_LABEL}-deploy`],
     });
     Object.assign(rec, { workKey: w.key, workId: w.id, anchorMs: Date.now(), approvalDone: true });
     return save();
@@ -273,7 +277,9 @@ export async function reviewDemoState() {
 /** One page-driven seeding step. Call repeatedly until `phase` is 'seeded'. */
 export async function seedStep(accountId) {
   const started = Date.now();
-  const st = (await getSeedState()) || (await initSeed(accountId));
+  const existing = await getSeedState();
+  const st = existing || (await initSeed(accountId));
+  if (existing && RELEASE_CHECK) await ensureApprovedByField();
   const settings = await getSettings();
   const { included } = buildScenario();
 
@@ -370,6 +376,7 @@ export async function verifyStep(cloudId, { restart = false } = {}) {
 
 /** Reset: deletes seeded dev data and issues, then forgets the seed run. Resumable. */
 export async function resetStep() {
+  if (RELEASE_CHECK) throw new Error('Reset is disabled for release-check on the shared demo site.');
   const started = Date.now();
   const st = await getSeedState();
   if (!st) return { finished: true, deleted: 0 };
