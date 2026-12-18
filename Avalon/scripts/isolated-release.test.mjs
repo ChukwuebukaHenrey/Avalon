@@ -12,7 +12,7 @@ import { createWorkItem, resolveProject } from '../src/lib/seed.js';
 import { seedRecords } from '../src/lib/seedplan.js';
 import { buildScenario, ROLES } from '../src/lib/scenario.js';
 import { buildPopulationJql } from '../src/lib/changes.js';
-import { candidateJql } from '../src/lib/orphans.js';
+import { candidateJql, findCandidates } from '../src/lib/orphans.js';
 
 assert.equal(RELEASE_CHECK, true, 'The isolated profile is required for this installation.');
 
@@ -25,11 +25,43 @@ test('neither the new change query nor the deployment query admits original demo
   assert.equal(settings.changeJql, 'project = PLAT AND labels = avalon-release-check-change');
   assert.equal(settings.deploymentScopeJql, 'project = PLAT AND labels = avalon-release-check');
   assert.match(buildPopulationJql(settings), /avalon-release-check-change/);
-  assert.match(candidateJql(settings.deploymentScopeJql), /avalon-release-check\) AND deploymentEnvironmentType/);
+  assert.equal(candidateJql(settings.deploymentScopeJql), '(project = PLAT AND labels = avalon-release-check) ORDER BY key ASC');
+  assert.throws(() => candidateJql(old.deploymentScopeJql), /Unexpected/);
   assert.deepEqual(Object.keys(normalizeSettings(old).errors).sort(), ['changeJql', 'deploymentScopeJql']);
   await saveSettings(old);
   assert.equal(saved.changeJql, settings.changeJql);
   assert.equal(saved.deploymentScopeJql, settings.deploymentScopeJql);
+});
+
+test('scoped deployment search identifies submitted work only, even without a Jira deployment index', async (t) => {
+  const scope = 'project = PLAT AND labels = avalon-release-check';
+  const seed = { seedTag: SEED_PREFIX + '7', projectKey: 'PLAT', cases: {
+    F02: { changeKey: 'PLAT-1', changeId: '1', workKey: 'PLAT-2', workId: '2', submitted: 'yes' },
+    F06: { workKey: 'PLAT-3', workId: '3', skipped: 'no declined status' },
+    F39: { workKey: 'PLAT-4', workId: '4', submitted: 'yes' },
+    F40: { workKey: 'PLAT-5', workId: '5', submitted: 'yes' },
+    F01: { workKey: 'PLAT-6', workId: '6' },
+  } };
+  assert.ok(buildScenario().included.every((s) => s.deployments.length > 0));
+  const issues = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id: String(id), key: 'PLAT-' + id, fields: {} }));
+  issues[1].fields.issuelinks = [{ inwardIssue: { key: 'PLAT-1' } }];
+  t.mock.method(api, 'asUser', () => ({
+    requestJira: async ({ value }, options) => {
+      assert.equal(value, '/rest/api/3/search/jql');
+      const { jql, nextPageToken } = JSON.parse(options.body);
+      assert.equal(jql, candidateJql(scope));
+      return Response.json(nextPageToken ? { issues: issues.slice(3), isLast: true }
+        : { issues: issues.slice(0, 3), nextPageToken: 'page2' });
+    },
+  }));
+  const { candidates } = await findCandidates(scope, seed);
+  assert.deepEqual(candidates.map((r) => [r.key, r.links]), [['PLAT-2', ['PLAT-1']], ['PLAT-4', []], ['PLAT-5', []]]);
+  await assert.rejects(findCandidates(scope, null), /complete set/);
+  await assert.rejects(findCandidates(scope, { ...seed, seedTag: 'avalon-seed-7' }), /foreign/);
+  issues[3].id = '888';
+  await assert.rejects(findCandidates(scope, seed), /complete set/);
+  issues.splice(3, 1);
+  await assert.rejects(findCandidates(scope, seed), /complete set/);
 });
 
 test('new work items stay out of both original queries, including deployment-only cases', async (t) => {

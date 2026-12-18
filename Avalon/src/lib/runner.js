@@ -4,6 +4,7 @@
 // reads only work from UI resolvers. Results go to Forge SQL (store.js).
 import { searchChangeRecords, findFieldId } from './changes.js';
 import { getSeedState } from './demoseed.js';
+import { RELEASE_CHECK } from './demoScope.js';
 import { releaseSeedFor } from './releaseDemo.js';
 import { assembleChange } from './evidence.js';
 import { getSettings, saveSettings, APPROVED_BY_NAME } from './demo.js';
@@ -49,7 +50,7 @@ export async function startRun(accountId, period) {
   // search is recorded (shown as "not measured"), never treated as zero orphans.
   let deploy;
   try {
-    const found = await findCandidates(settings.deploymentScopeJql);
+    const found = await findCandidates(settings.deploymentScopeJql, RELEASE_CHECK ? await getSeedState() : null);
     deploy = { jql: found.jql.replace(/\s+ORDER BY.*$/i, ''), candidates: found.candidates.length };
     await store.createDeploymentCandidates(id, found.candidates, deploy);
   } catch (e) {
@@ -113,6 +114,7 @@ async function stepDeployments(cloudId, runId, run, settings, config, started) {
       }
       const ev = await workItemDeployments(cloudId, item.work_id);
       if (!ev.ok) throw new Error(`Teamwork Graph read failed: ${(ev.errors[0] && ev.errors[0].message) || 'unknown error'}`);
+      if (RELEASE_CHECK && !ev.deployments.length) throw new Error('The submitted deployment is not yet visible in Teamwork Graph.');
       await store.saveDeploymentCandidate(runId, item.work_key, { status: 'done', deployments: evaluateUntraced(ev.deployments, period, config) }, Date.now());
     } catch (e) {
       await store.saveDeploymentCandidate(runId, item.work_key, { status: 'error', error: e.message }, Date.now());

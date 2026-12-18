@@ -18,15 +18,35 @@ import api, { route } from '@forge/api';
 import { call, jsonRequest } from './http.js';
 import { fetchLinked, toEngineDeployment, workItemAri, DEPLOYMENT_SELECTION } from './twg.js';
 import { evaluateDeployment } from '../engine/evaluate.js';
+import { RELEASE_CHECK, DEPLOYMENT_JQL, checkSeedState } from './demoScope.js';
 
 export const MAX_CANDIDATES = 1000;
 const PAGE_SIZE = 100;
 
-/** Candidate JQL: work items in scope that have any deployment. Pure. */
+/** Jira can omit Forge deployments from its JQL index even when the graph
+ * already sees them. Only the isolated, fixed seed has a submission ledger. */
 export function candidateJql(scopeJql) {
   const scope = String(scopeJql || '').trim();
   if (!scope) throw new Error('The deployment scope JQL is not configured (Avalon settings → Scope).');
+  if (RELEASE_CHECK) {
+    if (scope !== DEPLOYMENT_JQL) throw new Error('Unexpected Release Check deployment scope.');
+    return `(${scope}) ORDER BY key ASC`;
+  }
   return `(${scope}) AND deploymentEnvironmentType IS NOT EMPTY ORDER BY key ASC`;
+}
+
+// Every submitted scenario includes a deployment. The ledger identifies
+// candidate work items only. Links and verdicts still come from live reads.
+function submittedWorkItems(seed, visible) {
+  checkSeedState(seed);
+  const submitted = Object.values(seed?.cases || {}).filter((r) => r.submitted && !r.skipped);
+  const byKey = new Map(submitted.map((r) => [r.workKey, r.workId]));
+  const rows = visible.filter((r) => byKey.has(r.key) && byKey.get(r.key) === r.id);
+  if (!submitted.length || rows.length !== submitted.length ||
+      new Set(rows.map((r) => r.id)).size !== submitted.length || byKey.size !== submitted.length) {
+    throw new Error('Cannot verify the complete set of submitted Release Check work items. Check demo setup, visibility and Jira indexing.');
+  }
+  return rows;
 }
 
 /** Keys of issues linked to `issue` (both directions), from its issuelinks field. Pure. */
@@ -70,7 +90,7 @@ export function summarizeDeployments(rows) {
 }
 
 /** Work items with any deployment in the deployment scope: [{ id, key, links: [keys] }]. */
-export async function findCandidates(scopeJql) {
+export async function findCandidates(scopeJql, seed = null) {
   const jql = candidateJql(scopeJql);
   const out = [];
   let token = null;
@@ -82,7 +102,7 @@ export async function findCandidates(scopeJql) {
     token = res.isLast ? null : res.nextPageToken || null;
   } while (token && out.length < MAX_CANDIDATES);
   if (token) throw new Error(`More than ${MAX_CANDIDATES} deployed work items in the deployment scope; narrow it in Avalon settings.`);
-  return { jql, candidates: out };
+  return { jql, candidates: RELEASE_CHECK ? submittedWorkItems(seed, out) : out };
 }
 
 /** Change records (by the change JQL) among `keys`, as the user. */
