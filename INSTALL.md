@@ -1,5 +1,9 @@
 # Install and try Avalon
 
+**[Install Avalon on Atlassian Cloud][avalon-install]**
+
+You’ll need to be a site admin. Install Avalon in Jira first, then use the same link to connect Confluence on the same site. For a fresh demo site, complete steps 1 and 2 below before installing.
+
 Avalon is a Forge app for Jira and Confluence. It tests every production change in a period against four change-management controls and publishes an auditor-ready workpaper to Confluence. The steps below install it from its sharing link and load synthetic demo data. It takes about 15 minutes.
 
 ## 1. What you need
@@ -18,7 +22,7 @@ The demo seeds 34 change scenarios with different people in each role, so the si
 
 ## 3. Install from the sharing link
 
-1. Open the Avalon installation link.
+1. Open the [Avalon installation link][avalon-install].
 2. Choose your site, choose **Jira**, review the permissions and select **Install**.
 3. Connect Avalon to **Confluence** on the same site: open the same link again, choose the same site and **Confluence**. Jira is Avalon's required app and Confluence is optional. Both share one installation and one data store, so workpapers and external agents see the runs made in Jira.
 
@@ -66,3 +70,5 @@ In **Avalon settings → Demo data**, select **Reset** and confirm. This deletes
 - Pull request merge times come from the graph's last-updated time.
 - People on pull requests from outside tools need an identity mapping (Avalon settings → People). Until they are mapped, C2 and C3 report "insufficient" for them.
 - Avalon uses no AI model to decide verdicts. The rules engine is deterministic, and all data in the demo is synthetic.
+
+[avalon-install]: https://developer.atlassian.com/console/install/605fcb48-331c-4525-94a3-744bdee82629?signature=AYABeJJSDt4rUnGeqdDopDZt8UcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBs5Iihsn2fbFvmO6fVkxwewAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJR8QqJZbxJDxTX%2BNwIBEIA7zBuQXRKOgnfWig%2FcDocWvDExrf0ldjLRVjW1KwH%2F1qaKq6NbxxSyGO8aT7lWKy2gDmYqHwyhfpKniDEAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHpNhmx2IFHNeqL1Wh5UINmAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMzNTdl4%2BB%2BtW56Q9yAgEQgDvNldf9VpmiGl4pA3AbzvhemBnF5U%2FfsBkrN53NdJALj4HESQ3OR%2BTQfvqIyxXpRBzvLWd8KU6sa94MvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAY6SKAH5D5MiLyHBjLiLe3kAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxFh9nWTDOd5mVfAQwCARCAOztHVH5mDW0cyX%2FI6ZijwZQRHl1tOdd40X6raVSD8gF3ylLPaZW7F9PVUYC6phJ%2F8Uoy6kkjoGoQrDaGAgAAAAAMAAAQAAAAAAAAAAAAAAAAAP068np9WhkM5GiRFH7Rop%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ2ljnvb1jnjS3dLfPFGzOZzjQaMBymMlBHNUdATSHZ4hw2uwmbXEsGgOVE17F8frw8wUCowQkdJEKEi16hBGEIqJs%3D&product=jira&product=confluence
