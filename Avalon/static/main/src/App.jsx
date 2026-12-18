@@ -29,7 +29,7 @@ const APP_UUID = '5fd1f336-e698-4ba0-a37f-37e30398389b';
 const TABS = ['Overview', 'Changes', 'Exceptions', 'Workpapers', 'Runs'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const samePeriod = (a, b) => Boolean(a && b && a.start === b.start && a.end === b.end);
-const EMPTY_FILTERS = { search: '', verdict: '', control: '', emergency: '' };
+const EMPTY_FILTERS = { search: '', verdict: '', control: '', emergency: '', integrity: '' };
 
 export default function App() {
   const [boot, setBoot] = useState({ loading: true });
@@ -334,6 +334,7 @@ export default function App() {
               busy={busy}
               onRun={startRun}
               onOpenControl={openControl}
+              onOpenMismatches={() => bandFilter({ integrity: 'mismatch' })}
               onOpenChange={openChange}
               onOpenExceptions={() => setTab(2)}
               onOpenSettings={openSettings}

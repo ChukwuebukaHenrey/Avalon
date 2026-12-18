@@ -1,6 +1,8 @@
 // Avalon control engine. Pure functions, no I/O, no LLM.
 // The rules are specified in engine/CONTROLS.md; rule numbers in reasons refer to it.
 
+import { evaluateReleaseIntegrity } from './releaseIntegrity.js';
+
 export const DEFAULT_CONFIG = Object.freeze({
   productionEnvironmentTypes: ['production'],
   countFailedDeployments: true,
@@ -163,6 +165,7 @@ function c4Change(cov, prodDeps) {
 export function evaluateChange(change, config) {
   const c = cfg(config);
   const prodDeps = productionDeployments(change, c);
+  const releaseIntegrity = evaluateReleaseIntegrity(change, c.productionEnvironmentTypes);
   const cov = coverage(change);
   if (!prodDeps.length) {
     // Population guard (CONTROLS.md v0.2): incomplete evidence never removes a
@@ -170,10 +173,10 @@ export function evaluateChange(change, config) {
     const why = coverageReason(cov, { includeCount: true });
     if (why) {
       const ins = (id) => verdict('insufficient', `${id} no production deployment found, but evidence is incomplete: ${why}`);
-      return { key: change.key, inPopulation: true, overall: 'insufficient', controls: { C1: ins('C1'), C2: ins('C2'), C3: ins('C3'), C4: ins('C4') } };
+      return { key: change.key, releaseIntegrity, inPopulation: true, overall: 'insufficient', controls: { C1: ins('C1'), C2: ins('C2'), C3: ins('C3'), C4: ins('C4') } };
     }
     const na = verdict('not_applicable', 'no production deployment: not in population');
-    return { key: change.key, inPopulation: false, overall: 'not_applicable', controls: { C1: na, C2: na, C3: na, C4: na } };
+    return { key: change.key, releaseIntegrity, inPopulation: false, overall: 'not_applicable', controls: { C1: na, C2: na, C3: na, C4: na } };
   }
   const controls = {
     C1: c1(change, c, prodDeps, cov),
@@ -183,7 +186,7 @@ export function evaluateChange(change, config) {
   };
   const vs = Object.values(controls).map((x) => x.verdict);
   const overall = vs.includes('fail') ? 'fail' : vs.includes('insufficient') ? 'insufficient' : 'pass';
-  return { key: change.key, inPopulation: true, firstProductionDeployAt: prodDeps[0].at, overall, controls };
+  return { key: change.key, releaseIntegrity, inPopulation: true, firstProductionDeployAt: prodDeps[0].at, overall, controls };
 }
 
 export function evaluateDeployment({ deployment, tracedChangeKeys }, config) {

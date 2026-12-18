@@ -5,6 +5,7 @@ import api, { route } from '@forge/api';
 import { call, jsonRequest } from './http.js';
 import { findFieldId } from './changes.js';
 import { getSettings, saveSettings, APPROVED_BY_NAME } from './demo.js';
+import { releaseSeedFor } from './releaseDemo.js';
 import { getSeedState } from './demoseed.js';
 import { SETTINGS_DEFAULTS, PERIOD_FIELDS, normalizeSettings } from './settings.js';
 import { identityIndex } from './identity.js';
@@ -23,6 +24,8 @@ export async function getAdminState() {
     seed: seed
       ? {
           seedTag: seed.seedTag,
+          releaseDemoKey: releaseSeedFor(seed)?.key || null,
+          releaseVerified: seed.cases?.F02?.verify?.release?.match ?? null,
           projectKey: seed.projectKey,
           submitted: cases.filter((c) => c.submitted).length,
           verified: cases.filter((c) => c.verify).length,

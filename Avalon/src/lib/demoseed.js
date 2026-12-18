@@ -10,11 +10,12 @@
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { call, jsonRequest } from './http.js';
-import { DEFAULT_CHANGE_SETTINGS, fetchChangelog, approvalFromChangelog, findFieldId } from './changes.js';
+import { DEFAULT_CHANGE_SETTINGS, fetchChangelog, approvalEvents, approvalFromChangelog, findFieldId } from './changes.js';
 import { resolveProject, pickIssueType, pickPeople, createWorkItem, withSeedTag } from './seed.js';
 import { buildScenario, readyAt, ROLES } from './scenario.js';
 import { seedRecords, verdictsOf, sameVerdicts, reviewDemoSpec } from './seedplan.js';
 import { submitDevInfo, submitDeployments, deleteSeededDevData } from './devinfo.js';
+import { RELEASE_SEED_VERSION, releaseSeedFor, releaseVerification } from './releaseDemo.js';
 import { assembleChange } from './evidence.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
 import { getSettings, saveSettings, setApprovedBy, ensureApprovedByField, APPROVED_BY_NAME } from './demo.js';
@@ -173,9 +174,20 @@ async function seedCase(spec, st, settings) {
   }
   if (mode === 'after-create') {
     await setApprovedBy(rec.changeKey, fieldId, approverId);
-    const approvedAt = approvalFromChangelog(await fetchChangelog(rec.changeKey), fieldId, approverId);
+    const histories = await fetchChangelog(rec.changeKey);
+    const approvedAt = approvalFromChangelog(histories, fieldId, approverId);
     if (!approvedAt) throw new Error(`${rec.changeKey}: approval time not found in the changelog`);
     rec.anchorMs = Date.parse(approvedAt);
+    if (spec.releaseDemo) {
+      // The approval moment comes from Jira. Only the version is synthetic.
+      const events = approvalEvents(histories, fieldId)
+        .filter((e) => e.approver === approverId && Date.parse(e.at) === rec.anchorMs);
+      if (events.length !== 1 || !events[0].eventId) throw new Error(`${rec.changeKey}: approval event is missing or ambiguous`);
+      rec.releaseApproval = {
+        kind: 'release', key: rec.changeKey, eventId: events[0].eventId,
+        at: approvedAt, approver: approverId, sha: spec.releaseDemo.approvedSha, ref: spec.releaseDemo.ref,
+      };
+    }
   } else if (mode === 'declined') {
     await setApprovedBy(rec.changeKey, fieldId, approverId);
     if (!(await transitionToDeclined(rec.changeKey, settings.declinedStatuses))) {
@@ -193,8 +205,17 @@ async function seedCase(spec, st, settings) {
 
 /** Phase B: submits PRs and deployments for the given cases. */
 async function submitRecords(st, specs) {
-  const seq = Date.now();
-  const built = specs.map((spec) => ({ spec, ...seedRecords(spec, st.cases[spec.caseId], st.people, st.seedTag, seq) }));
+  // Persist the original deployment sequence before any network call so a
+  // retry uses the same pipeline, environment, sequence and receipt URL.
+  for (const spec of specs) {
+    const rec = st.cases[spec.caseId];
+    if (rec.deploymentSeq == null) rec.deploymentSeq = Date.now();
+  }
+  await saveSeedState(st);
+  const built = specs.map((spec) => {
+    const rec = st.cases[spec.caseId];
+    return { spec, ...seedRecords(spec, rec, st.people, st.seedTag, rec.deploymentSeq) };
+  });
   const repos = built.filter((b) => b.repository).map((b) => b.repository);
   for (let i = 0; i < repos.length; i += DEVINFO_CHUNK) {
     await submitDevInfo(withSeedTag({ repositories: repos.slice(i, i + DEVINFO_CHUNK) }, st.seedTag));
@@ -204,7 +225,12 @@ async function submitRecords(st, specs) {
     await submitDeployments(withSeedTag({ deployments: deps.slice(i, i + DEPLOYMENT_CHUNK) }, st.seedTag));
   }
   const at = new Date().toISOString();
-  for (const b of built) st.cases[b.spec.caseId].submitted = at;
+  for (const b of built) {
+    const rec = st.cases[b.spec.caseId];
+    rec.submitted = at;
+    if (b.releaseDemo) rec.releaseDemo = b.releaseDemo;
+    delete rec.verify;
+  }
   await saveSeedState(st);
 }
 
@@ -283,6 +309,11 @@ export async function verifyStep(cloudId, { restart = false } = {}) {
   const config = { serviceAccounts: settings.serviceAccounts };
   const { included } = buildScenario();
   const seeded = included.filter((s) => (st.cases[s.caseId] || {}).submitted);
+  const releaseSeed = releaseSeedFor(st);
+  for (const s of seeded) {
+    const rec = st.cases[s.caseId];
+    if (s.releaseDemo && rec.releaseApproval && rec.verify?.release?.version !== RELEASE_SEED_VERSION) delete rec.verify;
+  }
   if (restart) {
     // restart: true = every case; 'mismatches' = only cases that did not match.
     seeded
@@ -297,14 +328,17 @@ export async function verifyStep(cloudId, { restart = false } = {}) {
     if (Date.now() - started > VERIFY_BUDGET_MS) break;
     let got;
     let detail;
+    let release = null;
     if (spec.kind === 'deployment') {
       const ev = await fetchWorkItemDevEvidence(cloudId, rec.workId);
       const d = ev.deployments[0];
       got = d ? verdictsOf(spec, evaluateDeployment({ deployment: d, tracedChangeKeys: [] }, config)) : { C4: 'insufficient' };
       detail = { deployments: ev.deployments.length, errors: ev.errors };
     } else {
-      const { change, meta } = await assembleChange(cloudId, rec.changeKey, settings);
-      got = verdictsOf(spec, evaluateChange(change, config));
+      const { change, meta } = await assembleChange(cloudId, rec.changeKey, settings, releaseSeed);
+      const result = evaluateChange(change, config);
+      got = verdictsOf(spec, result);
+      if (rec.releaseApproval || rec.releaseDemo) release = releaseVerification(spec, result);
       detail = {
         pullRequests: change.pullRequests.length,
         identity: change.pullRequests.map((p) => p.identitySource),
@@ -314,7 +348,7 @@ export async function verifyStep(cloudId, { restart = false } = {}) {
         errors: change.evidence.errors,
       };
     }
-    rec.verify = { at: new Date().toISOString(), expected: spec.expected, got, match: sameVerdicts(spec.expected, got), detail };
+    rec.verify = { at: new Date().toISOString(), expected: spec.expected, got, match: sameVerdicts(spec.expected, got) && (!release || release.match), ...(release ? { release } : {}), detail };
     await saveSeedState(st);
   }
 
@@ -324,6 +358,7 @@ export async function verifyStep(cloudId, { restart = false } = {}) {
   });
   const done = results.filter((r) => r.at);
   return {
+    releaseStatus: releaseSeed ? 'seeded' : 'not_seeded',
     fieldId: settings.approvedByFieldId,
     total: seeded.length,
     verified: done.length,

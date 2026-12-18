@@ -17,6 +17,7 @@ const appEngineDir = join(here, '..', 'src', 'engine');
 
 export const COPIES = [
   { source: join(engineDir, 'src', 'evaluate.js'), target: join(appEngineDir, 'evaluate.js'), from: 'engine/src/evaluate.js' },
+  { source: join(engineDir, 'src', 'releaseIntegrity.js'), target: join(appEngineDir, 'releaseIntegrity.js'), from: 'engine/src/releaseIntegrity.js' },
   { source: join(engineDir, 'fixtures', 'cases.mjs'), target: join(appEngineDir, 'cases.js'), from: 'engine/fixtures/cases.mjs' },
 ];
 

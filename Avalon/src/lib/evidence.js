@@ -9,6 +9,7 @@
 // Every read problem goes into `evidence.errors`, so the engine reports the
 // change as `insufficient` instead of guessing. This must run from a UI
 // resolver (TWG is asUser only); actions and MCP tools read stored results.
+import { matchDemoEvidence } from './releaseDemo.js';
 import { readChangeRecord } from './changes.js';
 import { fetchWorkItemDevEvidence } from './twg.js';
 import { getRepository } from './devinfo.js';
@@ -68,7 +69,7 @@ export function fillIdentities(pullRequests, repositories) {
  * Returns `{ change, meta }`: `change` is the engine input, `meta` holds
  * timings and the summary/status for display.
  */
-export async function assembleChange(cloudId, changeKey, settings) {
+export async function assembleChange(cloudId, changeKey, settings, releaseSeed = null) {
   const started = Date.now();
   const record = await readChangeRecord(changeKey, settings);
   if (record.ok === false && !record.workItems) {
@@ -85,6 +86,9 @@ export async function assembleChange(cloudId, changeKey, settings) {
     perItem.push({ key: w.key, ...ev });
   }
   const merged = mergeEvidence(record, perItem);
+  // A missing advisory must not prevent the four independent controls from running.
+  const release = matchDemoEvidence(releaseSeed, record, perItem);
+  if (release) merged.releaseEvidence = release;
 
   // The settings identity map resolves code-host people TWG returns without an
   // Atlassian account. Applied before and after the devinfo fill (both only fill nulls).

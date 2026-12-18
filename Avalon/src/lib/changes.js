@@ -69,6 +69,14 @@ export function approvalFromChangelog(histories, fieldId, approver) {
   return latest ? new Date(latest).toISOString() : null;
 }
 
+/** Keep each actual Jira history ID. A later approval must not rewrite a prior release. */
+export function approvalEvents(histories, fieldId) {
+  if (!fieldId) return [];
+  return (histories || []).flatMap((h) => (h.items || [])
+    .filter((item) => item.fieldId === fieldId || item.field === fieldId)
+    .map((item) => ({ eventId: h.id == null ? null : String(h.id), approver: item.to || null, at: h.created })));
+}
+
 /** The field's current value (accountId or null) from its latest changelog entry. */
 export function currentFromChangelog(histories, fieldId) {
   let latest = null;
@@ -159,6 +167,7 @@ export function parseChangeRecord(issue, histories, settings) {
     implementer: (f.assignee && f.assignee.accountId) || null,
     approval,
     approverSource,
+    approvalEvents: approvalEvents(histories, fieldId),
     emergency: (f.labels || []).includes(settings.emergencyLabel),
     workItems: linkedWorkItems(f.issuelinks, issue.key),
   };
@@ -242,7 +251,7 @@ export async function readChangeRecord(issueIdOrKey, settings) {
   if (settings.approvedByFieldId && !change.approverSource) {
     try {
       const appChange = parseChangeRecord(issue, await fetchChangelog(issue.id, 'app'), settings);
-      if (appChange.approverSource) change = { ...appChange, approverSource: `${appChange.approverSource}-app` };
+      if (appChange.approverSource) change = { ...appChange, approvalEvents: [], approverSource: `${appChange.approverSource}-app` };
     } catch (e) {
       errors.push({ source: 'jira', code: 'CHANGELOG_READ_APP', message: e.message });
     }

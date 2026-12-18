@@ -42,6 +42,22 @@ The demo seeds 34 change scenarios with different people in each role, so the si
 3. Expect about 30 change records: about 10 pass, 16 fail, 3 insufficient and 1 not in scope. The **Deployments with no change record** tile should show **1** (case F39); the Exceptions tab lists it.
 4. Select any change to see its evidence chain, the approval-vs-deployment timeline and the reason for each control.
 
+### Try release integrity on the feature build
+
+Use a fresh **test** installation of this branch. The shared installer above
+can still point to the earlier published build. Leave existing demo sites intact.
+
+1. In **Demo data**, select **Verify demo**. The release section identifies the
+   actual Jira key for CHG-102. A recorded mismatch is the expected test result.
+2. Run the quarter. In **Changes**, select **Release integrity → Mismatch**.
+   Open CHG-102. Confirm the first deployment matches, the push is recorded
+   and the second deployment differs. The original four controls still pass.
+3. Open the workpaper and find **Release integrity**. Look for C1 failures in
+   the same report. Ask Avalon Auditor about the specific Jira key from step 1.
+
+The commit and push records are synthetic. A previous seed created without
+them cannot reconstruct the approved SHA. No external provider is required.
+
 ## 6. Publish a workpaper
 
 1. Open the **Workpapers** tab, choose a sample size and seed, and select **Preview sample**. The same seed always gives the same sample.

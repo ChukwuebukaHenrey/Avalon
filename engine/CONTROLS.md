@@ -110,3 +110,33 @@ Per **change**, C4 records that its production deployments trace back to it:
 - PR approval timing is not tested: the graph exposes reviewer state, not when it was set. Branch protection covers timing.
 - Coverage depends on the tester's permissions. Hidden work items produce `insufficient`, never `pass`.
 - On the demo site, PR identities come from the dev info Avalon itself submitted. The Teamwork Graph returned `null` for PR people in the 18 Nov spike.
+
+## Optional advisory • Release integrity v1
+
+**Question.** Did each successful production deployment use the exact final
+release commit authorised for this repository and change? This comparison is
+separate from C1–C4. It never changes their counts or the overall verdict.
+C1 still tests timing, including failed attempts and emergency approval rules.
+
+- Bind a release approval to a Jira history event ID, approver, instant, change,
+  repository, release ref and full SHA. A PR approval or a branch name alone
+  cannot identify a final, potentially squashed or rebased release.
+- A receipt explicitly names its approval event. Join a successful production
+  deployment by stable ID, require the same repository, change and completion
+  instant, and compare full SHA values. An approval that supersedes an older
+  one cannot rewrite the result for a deployment that preceded it. A sole late
+  sign-off can identify a version but cannot repair C1.
+- Report **Match** or **Mismatch** per comparable deployment. Missing, hidden,
+  conflicting, ambiguous or incomplete evidence yields **Unverified**. A
+  confirmed mismatch takes precedence over incomplete coverage on other rows.
+  Without successful production deployments, use **Not applicable** if coverage
+  is complete. An old saved result without this field was **Not evaluated**.
+- Show pushes only when a separate recorded event for the approved ref and
+  repository falls between approval and a paired deployment. A differing SHA
+  alone cannot identify who pushed or when. A push then a reversal can coexist
+  with a matching deployment. No observed pushes does not prove a quiet branch.
+
+**Scope.** Only the synthetic F02 seed supplies commit evidence in this build.
+It pairs two distinct deployment records with one approval. Expected results
+are Match, then Mismatch, with one intervening push. Existing controls all pass.
+No real provider integration or live branch enforcement is implied.

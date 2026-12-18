@@ -16,7 +16,7 @@ Ebukalabs provides Avalon, an Atlassian Forge app for reviewing production chang
 
 Avalon reads information from Jira, Atlassian Teamwork Graph and, when connected, Confluence. It also uses settings and notes entered by users. To check a workpaper, Avalon reads the Confluence page and compares its version and content fingerprint with the publication record. A rules engine determines the verdicts.
 
-**Demo data.** The scenarios are simulated, but the demo setup can assign roles to real users on your site and store their account IDs and display names. Use a test site with appropriate accounts for demonstrations.
+**Demo data.** The scenarios are simulated, but the demo setup can assign roles to real users on your site and store their account IDs and display names. Use a test site with appropriate accounts for demonstrations. The release integrity demo pairs the Jira approval event ID, approver, time and change with synthetic commit IDs, deployment records and a push event. Forge stores the active demo record with its seed and saves a snapshot with the run. The demo does not read your repository’s commit history.
 
 ## Storage and access
 

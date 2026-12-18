@@ -76,6 +76,9 @@ export function specFromFixture(fx) {
     key: i.key,
     title: fx.title,
     expected: fx.expected,
+    ...(fx.releaseDemo ? { releaseDemo: {
+      ...fx.releaseDemo, pushOffsetMs: Date.parse(fx.releaseDemo.pushAt) - anchor,
+    } } : {}),
     emergency: Boolean(i.emergency),
     implementer: roleOf(i.implementer),
     approval: { mode: approvalMode(i.approval), approver: roleOf(i.approval.approver) },
@@ -89,6 +92,7 @@ export function specFromFixture(fx) {
       suffix: String(n + 1),
       environmentType: d.environmentType,
       state: d.state,
+      ...(fx.releaseDemo ? { releaseSha: fx.releaseDemo.deployed[d.id] } : {}),
       offsetMs: Date.parse(d.at) - anchor,
     })),
   };

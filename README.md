@@ -13,6 +13,25 @@ Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient
 
 **Try it:** [`INSTALL.md`](INSTALL.md) installs the app from its sharing link and seeds synthetic demo data in about 15 minutes. The steps were checked on a fresh site on Free plans on 30 Nov 2026: Seed and Verify matched 32 of 32 scenarios, and the run tested 29 changes (10 pass, 16 fail, 3 insufficient), the same as on the demo site.
 
+## Release integrity (feature branch)
+
+Did the approved version actually go live? In a fresh demo seed, open **CHG-102**
+after running the quarter. All four original controls pass. The first production
+deployment matches the approved commit. A recorded push separates it from the
+second deployment, which uses a different commit. The warning is advisory.
+
+**Synthetic demo data** supplies the release snapshot, commit IDs, deployment
+receipts and push. The seeder binds them to a Jira approval history event and
+the deployment URLs it submits. The reader matches those URLs against the
+returned graph nodes for the seeded work item. Real provider commits are not
+collected. Missing or ambiguous evidence is **Unverified**. Old runs without
+the advisory are **Not evaluated**.
+
+The stored finding appears in the change view, run comparisons, workpaper and
+`test_change`. When a mismatch is present, the workpaper also includes C1
+failures across the run without changing the random sample. See the
+[verification procedure](docs/release-integrity.md) before recording or deploying.
+
 ## How it works
 
 1. **Population.** Avalon finds every change record in the period whose linked work items reached a production environment.
@@ -43,7 +62,7 @@ The evidence here is meant to be checked, not taken on trust: each section links
 
 - Per-case table: [`engine/results/fixtures-results.md`](engine/results/fixtures-results.md); machine-readable: [`fixtures-results.json`](engine/results/fixtures-results.json).
 - The fixtures in [`engine/fixtures/cases.mjs`](engine/fixtures/cases.mjs) cover clean changes, late and missing approvals, emergency windows, self-approval, service-account approval, unmapped identities, hidden work items, rate limits and silent row loss.
-- To reproduce: `cd engine && npm test` gives 55/55 tests passing, and `node scripts/run-fixtures.mjs` regenerates the results table. The app's own suite (`cd Avalon && npm test`) passes 69/69.
+- To reproduce: `cd engine && npm test` runs 99 engine tests, including the original 43 labelled cases. The app suite (`cd Avalon && npm test`) runs 79 tests. Use `node scripts/run-fixtures.mjs` in the engine directory to regenerate the original fixture results table.
 - On a live site, the seeder plants the same scenarios, and **Verify demo** reads them back through Jira and the Teamwork Graph. A clean install on a second site matched **32/32** submitted cases ([`INSTALL.md`](INSTALL.md) §4).
 
 **P1: the failure a person would miss (F32).** The change approver is also the only person who approved the pull request. Each record looks fine on its own: the change is approved, and the PR has a non-author approval. Only the comparison shows that the four-eyes split has collapsed to two eyes. Avalon fails C3 with "change approver acct-dave is also the only independent reviewer of pr1". The `P1` test in [`engine/test/fixtures.test.mjs`](engine/test/fixtures.test.mjs) pins this case.

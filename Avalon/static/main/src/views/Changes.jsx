@@ -20,6 +20,8 @@ import {
   Warning,
 } from '@phosphor-icons/react';
 import Verdict from '../components/Verdict.jsx';
+import { ReleaseWarning } from '../components/ReleaseIntegrity.jsx';
+import { releaseLabel } from '../components/evidenceModel.js';
 import { CONTROLS, VERDICT, formatTime, personName } from '../format.js';
 import { splitTitle } from './ChangeDetail.jsx';
 
@@ -40,6 +42,7 @@ export function filterRows(rows, filters, names) {
   return rows.filter((r) => {
     if (filters.verdict && r.overall !== filters.verdict) return false;
     if (filters.control && !['fail', 'insufficient'].includes(r.controls[filters.control])) return false;
+    if (filters.integrity && filters.integrity !== r.releaseIntegrity?.status) return false;
     if (filters.emergency === 'yes' && !r.emergency) return false;
     if (filters.emergency === 'no' && r.emergency) return false;
     if (q) {
@@ -96,7 +99,7 @@ export default function Changes({ rows, names, filters, onFilters, onOpenChange 
   const pages = Math.max(1, Math.ceil(visible.length / size));
   const current = Math.min(page, pages);
   const shown = visible.slice((current - 1) * size, current * size);
-  const active = Boolean(filters.control || filters.emergency || filters.search);
+  const active = Boolean(filters.control || filters.emergency || filters.integrity || filters.search);
 
   const Th = ({ by, children, className }) => (
     <th className={className} aria-sort={sort.by === by ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
@@ -154,8 +157,19 @@ export default function Changes({ rows, names, filters, onFilters, onOpenChange 
             <option value="no">Standard only</option>
           </select>
         </label>
+        {(filters.integrity || rows.some((r) => r.releaseIntegrity)) && (
+          <label className={`chip-select ${filters.integrity ? 'is-on' : ''}`}>
+            <span className="sr-only">Release integrity</span>
+            <select value={filters.integrity || ''} onChange={(e) => set({ integrity: e.target.value })}>
+              <option value="">Release integrity</option>
+              {['mismatch', 'match', 'unverified', 'not_applicable'].map((status) => (
+                <option key={status} value={status}>{releaseLabel({ status })}</option>
+              ))}
+            </select>
+          </label>
+        )}
         {active && (
-          <button type="button" className="chip chip--clear" onClick={() => onFilters({ verdict: filters.verdict || '', search: '', control: '', emergency: '' })}>
+          <button type="button" className="chip chip--clear" onClick={() => onFilters({ verdict: filters.verdict || '', search: '', control: '', emergency: '', integrity: '' })}>
             Clear filters <X size={12} aria-hidden="true" />
           </button>
         )}
@@ -240,7 +254,14 @@ export default function Changes({ rows, names, filters, onFilters, onOpenChange 
                     </span>
                   </td>
                   <td>
-                    <Verdict value={done ? r.overall : r.status} />
+                    {done && r.releaseIntegrity?.status === 'mismatch' ? (
+                      <span className="stack-tight release-verdict">
+                        {r.overall === 'pass' ? <strong>4 controls passed</strong> : <Verdict value={r.overall} />}
+                        <ReleaseWarning />
+                      </span>
+                    ) : (
+                      <Verdict value={done ? r.overall : r.status} />
+                    )}
                   </td>
                   <td className="act">
                     <button

@@ -443,6 +443,14 @@ const App = () => {
                 <Button appearance="danger" onClick={() => setConfirmReset(true)} isDisabled={!!busy || !seed}>Reset demo</Button>
               </ButtonGroup>
 
+              {seed && (
+                <SectionMessage appearance={seed.releaseVerified === false ? 'warning' : 'information'} title="Release integrity · Synthetic demo data">
+                  <Text>{seed.releaseDemoKey
+                    ? `Open ${seed.releaseDemoKey} (CHG-102) after running the test. The first deployment matches the approved commit. The second differs. ${seed.releaseVerified === null ? 'Select Verify demo to check the stored evidence.' : seed.releaseVerified ? 'Both results and the push were verified.' : 'Release evidence did not match. Check the linked deployments and re-verify.'}`
+                    : 'This seed has no commit evidence. Use a fresh demo installation to try the release comparison. Existing results remain available.'}</Text>
+                </SectionMessage>
+              )}
+
               <Heading as="h3">Try changed evidence</Heading>
               <Text>Shows that verdicts come from live evidence. "Request changes" switches the reviewer of the clean demo change (case F01, all controls pass) from approved to changes requested, through the same development-info path a code host uses. Wait about a minute for the graph to update, then select Run test on the Avalon page: C2 fails, and Runs → Compare shows exactly that change. "Restore approval" puts it back. Verify reports F01 as a mismatch while it is switched.</Text>
               <ButtonGroup>

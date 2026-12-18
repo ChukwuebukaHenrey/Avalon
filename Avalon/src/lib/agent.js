@@ -52,6 +52,10 @@ export const testChange = guarded(async (payload) => {
   if (!r) return { changeKey: key, found: false, message: `Avalon has no stored result for ${key}. Run the test for its period on the Avalon page.` };
   const names = await displayNames([r.implementer, r.approver]);
   const states = (await store.listExceptionStates()).filter((s) => s.change_key === key);
+  // Keep this advisory separate from C1–C4. A missing result means the saved
+  // run did not evaluate the release, so chat must never infer a match.
+  const release = r.releaseIntegrity;
+  const releaseNote = release?.source === 'synthetic' ? ' Synthetic demo data supplied the revision evidence.' : '';
   return {
     changeKey: key,
     found: true,
@@ -63,6 +67,7 @@ export const testChange = guarded(async (payload) => {
     inPopulation: r.inPopulation,
     overall: r.overall,
     controls: verdicts(r),
+    ...(release ? { releaseIntegrity: release } : {}),
     implementer: names[r.implementer] || r.implementer,
     approver: names[r.approver] || r.approver,
     emergency: r.emergency,
@@ -71,7 +76,7 @@ export const testChange = guarded(async (payload) => {
     readErrors: r.readErrors,
     evidenceHash: r.inputHash,
     exceptionStates: states.map((s) => ({ control: s.control, status: s.status, followUpKey: s.followup_key, note: s.note })),
-    note: NOTE,
+    note: release ? `${NOTE} Release integrity is a separate advisory and does not change the four control verdicts.${releaseNote}` : NOTE,
   };
 });
 

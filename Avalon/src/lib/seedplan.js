@@ -4,6 +4,7 @@
 //
 // No network calls here; tested in test/seedplan.test.mjs.
 import { pullRequestRecord, deploymentRecord, DEMO_BASE_URL } from './seed.js';
+import { RELEASE_SEED_VERSION } from './releaseDemo.js';
 import { placeTime } from './scenario.js';
 
 /** Who a null role becomes: a name with no accountId, so devinfo has no identity. */
@@ -44,8 +45,9 @@ export function seedRecords(spec, ref, people, seedTag, seq) {
   const repository = prs.length
     ? { id: repoId, name: repoId, url: `${DEMO_BASE_URL}/${repoId}`, updateSequenceId: seq, pullRequests: prs }
     : null;
-  const deployments = (spec.deployments || []).map((d, n) =>
-    deploymentRecord({
+  const receipts = [];
+  const deployments = (spec.deployments || []).map((d, n) => {
+    const record = deploymentRecord({
       issueKeys: [ref.workKey],
       seq: seq + n,
       at: placeTime(d.offsetMs, ref.anchorMs),
@@ -53,9 +55,26 @@ export function seedRecords(spec, ref, people, seedTag, seq) {
       environmentType: d.environmentType,
       service: serviceFor(spec.caseId),
       ordinal: n + 1,
-    }),
-  );
-  return { repository, deployments };
+    });
+    if (spec.releaseDemo) {
+      receipts.push({
+        kind: 'production-success', source: 'synthetic', key: ref.changeKey,
+        repositoryId: repoId, url: record.url, at: record.lastUpdated,
+        approvalEventId: ref.releaseApproval?.eventId, sha: d.releaseSha,
+      });
+    }
+    return record;
+  });
+  if (!spec.releaseDemo || !ref.releaseApproval) return { repository, deployments };
+  const { pushOffsetMs, approvedSha, ref: branch } = spec.releaseDemo;
+  const pushAt = placeTime(pushOffsetMs, ref.anchorMs);
+  const after = spec.releaseDemo.pushAfter;
+  const releaseDemo = {
+    version: RELEASE_SEED_VERSION, seedTag, key: ref.changeKey, changeId: ref.changeId, workId: ref.workId,
+    repositoryId: repoId, approval: { ...ref.releaseApproval, repositoryId: repoId }, receipts,
+    pushes: [{ eventId: repoId + '-push-1', repositoryId: repoId, ref: branch, at: pushAt, before: approvedSha, after }],
+  };
+  return { repository, deployments, releaseDemo };
 }
 
 /** Verdicts in the fixture's `expected` shape, from a live engine result. */

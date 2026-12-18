@@ -7,6 +7,7 @@ import Select from '@atlaskit/select';
 import Lozenge from '@atlaskit/lozenge';
 import SectionMessage from '@atlaskit/section-message';
 import Verdict from '../components/Verdict.jsx';
+import { releaseLabel } from '../components/evidenceModel.js';
 import { call } from '../api.js';
 import { CONTROLS, RUN_STATUS, formatTime, formatDuration, periodLabel, personName } from '../format.js';
 
@@ -26,8 +27,14 @@ export function compareRuns(a, b) {
     }
     const controls = CONTROLS.filter((c) => x.controls[c.id] !== y.controls[c.id]).map((c) => c.id);
     const evidence = x.inputHash !== y.inputHash;
-    if (x.overall !== y.overall || controls.length || evidence) {
-      const what = [controls.length ? `${controls.join(', ')} changed` : null, evidence ? 'evidence changed' : null].filter(Boolean).join('; ');
+    const from = releaseLabel(x.releaseIntegrity);
+    const to = releaseLabel(y.releaseIntegrity);
+    if (x.overall !== y.overall || controls.length || evidence || from !== to) {
+      const what = [
+        controls.length ? `${controls.join(', ')} changed` : null,
+        from !== to ? `Release integrity: ${from} → ${to}` : null,
+        evidence ? 'evidence changed' : null,
+      ].filter(Boolean).join('; ');
       out.push({ key, before: x, after: y, what: what || 'verdict changed' });
     }
   }

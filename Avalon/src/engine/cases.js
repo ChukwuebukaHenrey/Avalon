@@ -67,6 +67,15 @@ export const cases = [
   {
     id: 'F02',
     title: 'Two production deployments, approval before the first',
+    // Values and expected outcomes are separate so the seeder never decides a verdict.
+    releaseDemo: {
+      approvedSha: 'a7f92bc135ea86c4bd5fc86b7e015d7319162046',
+      deployed: { d1: 'a7f92bc135ea86c4bd5fc86b7e015d7319162046', d2: 'e4b81daf25f18bc8c3d42a9186ccb21861b7e539' },
+      ref: 'refs/heads/release',
+      pushAt: T('05T17:00:00'),
+      pushAfter: 'e4b81daf25f18bc8c3d42a9186ccb21861b7e539',
+      expected: { status: 'mismatch', deployments: ['match', 'mismatch'], pushes: 1 },
+    },
     tags: ['baseline', 'multi-deploy'],
     input: change('CHG-102', { deployments: [dep('d1', T('05T11:00:00')), dep('d2', T('06T15:00:00'))] }),
     expected: ALL_PASS,

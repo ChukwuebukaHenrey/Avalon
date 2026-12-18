@@ -4,6 +4,7 @@ import React from 'react';
 import Button from '@atlaskit/button/new';
 import StatTile from '../components/StatTile.jsx';
 import Verdict from '../components/Verdict.jsx';
+import { ReleaseWarning } from '../components/ReleaseIntegrity.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Donut from '../components/Donut.jsx';
 // Phosphor icons: decorative only, one weight (duotone), coloured by tokens (brief I4).
@@ -132,6 +133,33 @@ function ExceptionsPreview({ rows, names, onOpenChange, onOpenExceptions }) {
   );
 }
 
+// This is independent of the four controls. Count only rows already filtered
+// for the viewer, without relying on the run-wide summary.
+function ReleaseSummary({ rows, onOpenChange, onOpenMismatches }) {
+  const tested = rows.filter((r) => r.inPopulation && r.status === 'done');
+  const affected = tested.filter((r) => r.releaseIntegrity?.status === 'mismatch');
+  if (!affected.length) return null;
+  const compared = tested.filter((r) => ['match', 'mismatch'].includes(r.releaseIntegrity?.status));
+  const one = affected.length === 1;
+  return (
+    <div className="row release-summary">
+      <ReleaseWarning />
+      <div className="grow stack-tight">
+        <strong>
+          {one ? affected[0].key + ' shipped a different commit from the one approved.' : affected.length + ' changes shipped a different commit from the one approved.'}
+        </strong>
+        <span className="muted">
+          {compared.length} of {tested.length} visible changes compared
+          {affected.every((r) => r.releaseIntegrity.source === 'synthetic') && ' · Synthetic demo data'}
+        </span>
+      </div>
+      <Button onClick={one ? () => onOpenChange(affected[0].key) : onOpenMismatches}>
+        {one ? 'Review ' + affected[0].key : 'View mismatches'}
+      </Button>
+    </div>
+  );
+}
+
 function LastRunPanel({ run, names }) {
   const duration = run.finishedAt ? run.finishedAt - run.startedAt : null;
   return (
@@ -190,7 +218,7 @@ function OrphanTile({ deployments }) {
   );
 }
 
-export default function Overview({ table, names, setup, busy, onRun, onOpenControl, onOpenChange, onOpenExceptions, onOpenSettings }) {
+export default function Overview({ table, names, setup, busy, onRun, onOpenControl, onOpenChange, onOpenMismatches, onOpenExceptions, onOpenSettings }) {
   if (!table) {
     return (
       <div className="card">
@@ -264,6 +292,8 @@ export default function Overview({ table, names, setup, busy, onRun, onOpenContr
         />
         <OrphanTile deployments={table.deployments} />
       </div>
+
+      <ReleaseSummary rows={rows} onOpenChange={onOpenChange} onOpenMismatches={onOpenMismatches} />
 
       <div className="grid-3">
         <ControlSummary rows={rows} onOpenControl={onOpenControl} />

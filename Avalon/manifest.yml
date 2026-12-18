@@ -54,7 +54,8 @@ modules:
       description: >
         Returns the latest stored Avalon verdict for one change record: the four
         control verdicts with reasons, the run it came from and how old it is,
-        and any exception follow-up state. Does not retest.
+        any exception follow-up state and the separate release integrity
+        result when available. Does not retest.
       inputs:
         changeKey:
           title: Change key
@@ -162,6 +163,11 @@ modules:
         returns them. Never add labels, nicknames, notes or commentary inside a
         list or table row, and never carry wording over from earlier answers.
         Put any explanation after the list, marked as your own summary.
+
+        8. When asked which commit went live, call test_change for the change
+        key and report the saved releaseIntegrity result separately from the
+        four controls. Identify synthetic evidence. If the field is missing,
+        say the run did not evaluate it. Never infer a push from a mismatch.
       conversationStarters:
         - What are the exceptions for this quarter?
         - Explain why PLAT-33513 got its verdict.

@@ -36,6 +36,7 @@ import {
 import Verdict from '../components/Verdict.jsx';
 import EvidenceChain from '../components/EvidenceChain.jsx';
 import Timeline from '../components/Timeline.jsx';
+import ReleaseIntegrity, { ReleaseWarning } from '../components/ReleaseIntegrity.jsx';
 import { call } from '../api.js';
 import { CONTROLS, VERDICT, formatAge, formatTime, personName, readableReason, reasonAccountIds } from '../format.js';
 import { isProd } from '../components/evidenceModel.js';
@@ -217,6 +218,8 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
   const { ref, text } = splitTitle(title);
   const overall = result && result.overall;
   const OverallIcon = V_ICON[overall] || Question;
+  const integrity = result?.releaseIntegrity;
+  const mismatch = integrity?.status === 'mismatch';
   const firstProd = prod.map((d) => d.at).filter(Boolean).sort()[0];
 
   return (
@@ -239,9 +242,10 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
               {overall && (
                 <span className={`verdict-pill verdict-pill--${overall}`}>
                   <OverallIcon size={18} weight="fill" aria-hidden="true" />
-                  {(VERDICT[overall] || { label: overall }).label}
+                  {mismatch && overall === 'pass' ? '4 controls passed' : (VERDICT[overall] || { label: overall }).label}
                 </span>
               )}
+              {mismatch && <ReleaseWarning />}
             </div>
           </div>
 
@@ -272,6 +276,7 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
           )}
         </div>
 
+        {result && <ReleaseIntegrity evidence={integrity} />}
         <div className="field-grid">
           <Field icon={User} label="Implementer" value={personName(names, input && input.implementer)} />
           <Field
@@ -308,7 +313,7 @@ export default function ChangeDetail({ runId, changeKey, names, requestNames, on
       <div className="card">
         <CardHead icon={ChartLineUp} title="Approval vs deployment timeline" />
         <div className="card-inset">
-          <Timeline input={input || {}} names={names} retroHours={(config && config.retroApprovalWindowHours) || undefined} />
+          <Timeline input={input || {}} releaseIntegrity={integrity} names={names} retroHours={(config && config.retroApprovalWindowHours) || undefined} />
         </div>
       </div>
 

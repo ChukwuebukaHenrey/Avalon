@@ -65,8 +65,8 @@ test('periodText names calendar quarters', () => {
   assert.equal(periodText({ start: '2026-10-01', end: '2026-11-15' }), '2026-10-01 to 2026-11-14');
 });
 
-const model = () => {
-  const frame = sampleFrame(ROWS);
+const model = (rows = ROWS) => {
+  const frame = sampleFrame(rows);
   const drawn = drawSample(frame, frame.length, 's1');
   return buildModel({
     run: {
@@ -74,7 +74,7 @@ const model = () => {
       snapshotHash: 'snap', summary: { population: 16, evaluated: 15, failedToRead: 1, tested: 14, notInScope: 1, pass: 12, fail: 1, insufficient: 1 },
     },
     config: { productionEnvironmentTypes: ['production'], retroApprovalWindowHours: 72, countFailedDeployments: true, changesRequestedBlocks: true, serviceAccounts: ['acc-bot'] },
-    rows: ROWS,
+    rows,
     states: [{ change_key: 'PLAT-200', control: 'C1', status: 'follow_up', followup_key: 'PLAT-999' }],
     sample: { seed: 's1', size: frame.length, frameSize: frame.length, frameHash: frameHash(frame), drawn },
     names: { 'acc-a': 'Alice', 'acc-b': 'Bob', 'acc-bot': 'Deploy Bot' },
@@ -99,6 +99,28 @@ test('model copies stored verdicts and exceptions; hash is stable and content-se
   const changed = model();
   changed.items[0].overall = 'fail';
   assert.notEqual(contentHash(changed), contentHash(m));
+});
+
+test('release counts cover tested changes only and the full deployment ID affects the content hash', () => {
+  const legacy = model();
+  assert.ok(!('releaseIntegrity' in legacy));
+  assert.match(renderStorage(legacy, 'hash'), /Not evaluated in this run/);
+  const rows = structuredClone(ROWS);
+  rows[0].releaseIntegrity = { status: 'match' };
+  rows[1].releaseIntegrity = { status: 'unverified' };
+  rows[2].releaseIntegrity = { status: 'not_applicable' };
+  rows[3].releaseIntegrity = {
+    status: 'mismatch', source: 'synthetic',
+    deployments: [{ id: 'd1', status: 'mismatch', approvedSha: 'a'.repeat(40), deployedSha: 'b'.repeat(40) }],
+  };
+  for (const r of rows.slice(-2)) r.releaseIntegrity = { status: 'mismatch', reason: 'excluded row' };
+  const m = model(rows);
+  assert.deepEqual(m.releaseIntegrity.counts, { match: 1, mismatch: 1, unverified: 1, not_applicable: 1, not_evaluated: 10 });
+  assert.deepEqual(m.exceptions, legacy.exceptions);
+  assert.deepEqual(m.summary, legacy.summary);
+  assert.doesNotMatch(renderStorage(m, 'hash'), /excluded row|Recorded push/);
+  rows[3].releaseIntegrity.deployments[0].deployedSha = 'b'.repeat(39) + 'c';
+  assert.notEqual(contentHash(model(rows)), contentHash(m));
 });
 
 test('storage output escapes text and carries hash, seed, links and sign-off', () => {
@@ -166,4 +188,20 @@ test('workpaper lists orphan deployments, or says when they were not measured', 
   assert.match(html, /3 deployed work items in the deployment scope were checked \(1 trace to a change record\)/);
   assert.match(html, /PLAT-9/);
   assert.match(html, /production deployment linked to no change record/);
+});
+
+test('one report includes both failures outside the independent sample', () => {
+  const rows = structuredClone(ROWS);
+  rows[0].releaseIntegrity = { status: 'mismatch', source: 'synthetic', deployments: [], reason: 'Wrong commit' };
+  const { run, config, period, summary } = model();
+  const result = buildModel({
+    run: { ...run, period, summary }, config, rows, names: {}, states: [],
+    sample: { seed: 'check', size: 1, frameSize: 14, drawn: [{ draw: 1, key: 'PLAT-101' }] },
+    generatedAt: 0, generatedBy: 'tester', baseUrl: '',
+  });
+  const report = renderStorage(result, 'hash');
+  assert.deepEqual(result.items.map((r) => r.key), ['PLAT-101']);
+  assert.deepEqual(result.exceptions, []);
+  assert.match(report, /Approval failures across the run[\s\S]+PLAT-200[\s\S]+deployed before approval/);
+  assert.match(report, /Release integrity[\s\S]+PLAT-100[\s\S]+Wrong commit/);
 });

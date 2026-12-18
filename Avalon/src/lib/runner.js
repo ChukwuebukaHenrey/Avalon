@@ -3,6 +3,8 @@
 // changes (up to BATCH, within BUDGET_MS) as the user, because Teamwork Graph
 // reads only work from UI resolvers. Results go to Forge SQL (store.js).
 import { searchChangeRecords, findFieldId } from './changes.js';
+import { getSeedState } from './demoseed.js';
+import { releaseSeedFor } from './releaseDemo.js';
 import { assembleChange } from './evidence.js';
 import { getSettings, saveSettings, APPROVED_BY_NAME } from './demo.js';
 import { evaluateChange } from '../engine/evaluate.js';
@@ -68,11 +70,14 @@ export async function runStep(cloudId, runId) {
   const config = settings.engine;
 
   const batch = await store.nextPending(runId, BATCH);
+  // Read the active installation's demo binding once per batch. A KVS outage
+  // only makes revision evidence unavailable, never a successful match.
+  const releaseSeed = batch.length ? await getSeedState().then(releaseSeedFor).catch(() => null) : null;
   for (const item of batch) {
     if (Date.now() - started > BUDGET_MS) break;
     const t0 = Date.now();
     try {
-      const { change, meta } = await assembleChange(cloudId, item.change_key, settings);
+      const { change, meta } = await assembleChange(cloudId, item.change_key, settings, releaseSeed);
       const result = evaluateChange(change, config);
       await store.saveResult(runId, item.change_key, resultRow(change, result, Date.now() - t0), Date.now(), meta);
     } catch (e) {

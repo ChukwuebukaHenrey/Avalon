@@ -9,12 +9,12 @@
 // Colours come from CSS classes (tl-*) using design tokens.
 import React from 'react';
 import { formatDuration } from '../format.js';
-import { isProd, toMs, firstProdMs, RETRO_HOURS } from './evidenceModel.js';
+import { isProd, toMs, firstProdMs, RETRO_HOURS, shortCommit, releaseLabel } from './evidenceModel.js';
 
-const KIND_ORDER = { approve: 0, pr: 1, dep: 2, failed: 2, bad: 2, late: 2, window: 3 };
+const KIND_ORDER = { approve: 0, pr: 1, push: 1, dep: 2, failed: 2, bad: 2, late: 2, window: 3 };
 
 /** Date and time to the second: demo events are often seconds apart. */
-function timeSec(ms) {
+export function timeSec(ms) {
   const d = new Date(Number(ms));
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -37,15 +37,18 @@ function relToApproval(t, approvedMs, kind) {
 }
 
 // `retroHours`: the run's emergency window; defaults to the CONTROLS.md value.
-export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }) {
+export default function Timeline({ input, releaseIntegrity, retroHours = RETRO_HOURS, names = {} }) {
   const approval = input.approval || {};
   const approvedMs = approval.status === 'approved' ? toMs(approval.approvedAt) : null;
   const prod = (input.deployments || []).filter(isProd);
   const merged = (input.pullRequests || []).filter((p) => p.status === 'MERGED');
 
+  const versions = new Map((releaseIntegrity?.deployments || []).filter((d) => d.id).map((d) => [d.id, d]));
   const deploys = prod.map((d) => ({ d, t: toMs(d.at) }));
   const prs = merged.map((p) => ({ p, t: toMs(p.updatedAt) }));
+  const pushes = (releaseIntegrity?.pushes || []).map((p) => ({ p, t: toMs(p.at) }));
   const unknown = [
+    ...pushes.filter((e) => e.t == null).map(() => 'recorded push'),
     ...(approval.status === 'approved' && approvedMs == null ? ['approval'] : []),
     ...deploys.filter((x) => x.t == null).map((x) => `deployment ${x.d.name || x.d.id}`),
     ...prs.filter((x) => x.t == null).map((x) => `merge of ${x.p.id}`),
@@ -64,6 +67,14 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
     ...prs
       .filter((e) => e.t != null)
       .map((e) => ({ t: e.t, kind: 'pr', label: 'PR merged', name: e.p.id, hint: 'last update' })),
+    ...pushes
+      .filter((e) => e.t != null)
+      .map(({ p, t }) => ({
+        t,
+        kind: 'push',
+        label: 'Code pushed',
+        name: shortCommit(p.before, releaseIntegrity) + ' → ' + shortCommit(p.after, releaseIntegrity),
+      })),
     ...deploys
       .filter((e) => e.t != null)
       .map((e) => ({
@@ -71,6 +82,7 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
         kind: early(e.t) ? (inWindow ? 'late' : 'bad') : e.d.state === 'failed' ? 'failed' : 'dep',
         label: e.d.state === 'failed' ? 'Deploy failed' : 'Deployed',
         name: e.d.name || e.d.id,
+        version: versions.get(e.d.graphId || e.d.id),
       })),
     ...(winEnd != null ? [{ t: winEnd, kind: 'window', label: 'Window closes', name: `${retroHours} h retro-approval` }] : []),
   ].sort((a, b) => a.t - b.t || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
@@ -98,6 +110,7 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
   return (
     <div className="tl">
       <p className={`tl-headline tl-headline--${tone}`}>{headline}</p>
+      {releaseIntegrity?.source === 'synthetic' && <p className="muted">Commit and push history · Synthetic demo data</p>}
       {stops.length > 0 ? (
         <ol className={`tl-seq ${stops.length > 6 ? 'tl-seq--many' : ''}`} style={{ '--n': stops.length }} aria-label={label}>
           {stops.map((s, i) => {
@@ -114,6 +127,11 @@ export default function Timeline({ input, retroHours = RETRO_HOURS, names = {} }
                     {timeSec(s.t)}
                     {s.hint ? ` (${s.hint})` : ''}
                   </span>
+                  {s.version?.deployedSha && (
+                    <span className={`release-badge release-badge--${s.version.status}`}>
+                      {shortCommit(s.version.deployedSha, releaseIntegrity)} · {releaseLabel(s.version)}
+                    </span>
+                  )}
                   {rel && <span className="tl-rel">{rel}</span>}
                 </span>
               </li>

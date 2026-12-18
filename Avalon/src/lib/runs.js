@@ -86,6 +86,7 @@ export function tableRow(row) {
     overall: row.overall || null,
     controls: { C1: row.c1 || null, C2: row.c2 || null, C3: row.c3 || null, C4: row.c4 || null },
     reasons,
+    ...(result.releaseIntegrity ? { releaseIntegrity: result.releaseIntegrity } : {}),
     inPopulation: Number(row.in_population) === 1,
     implementer: input.implementer || null,
     approver: approval.approver || null,
