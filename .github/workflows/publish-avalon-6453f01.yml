@@ -1,0 +1,112 @@
+name: Publish Avalon judge navigation fix
+on:
+  push:
+    branches: [feature/release-integrity]
+    paths: [.github/workflows/publish-avalon-6453f01.yml]
+permissions:
+  contents: read
+concurrency:
+  group: avalon-forge-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      github.repository == 'ChukwuebukaHenrey/Avalon' &&
+      github.ref == 'refs/heads/feature/release-integrity' &&
+      github.event.before == '6453f015f3b2d3e6fa5d9b36604a8c119ece7e88' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Use the existing branch-protected credential store. Only the final
+    # step gets credentials. This release has one fixed production target.
+    environment: forge-development
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 6453f015f3b2d3e6fa5d9b36604a8c119ece7e88
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test controls, check engine copies and build the Custom UI
+        run: |
+          npm --prefix engine test
+          npm --prefix Avalon ci --no-audit --no-fund
+          npm --prefix Avalon run sync-engine
+          git diff --exit-code -- Avalon/src/engine
+          npm --prefix Avalon test
+          npm --prefix Avalon run lint
+          npm --prefix Avalon/static/main ci --no-audit --no-fund
+          npm --prefix Avalon/static/main run build
+      - name: Confirm the normal Avalon profile and install the pinned CLI
+        working-directory: Avalon
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 6453f015f3b2d3e6fa5d9b36604a8c119ece7e88
+          git diff --exit-code -- .
+          grep -Fxq 'export const RELEASE_CHECK = false;' src/lib/demoScope.js
+          grep -Fxq '      name: Avalon Auditor' manifest.yml
+          grep -Fxq 'PROD_ID=605fcb48-331c-4525-94a3-744bdee82629' scripts/deploy-prod.sh
+          test -s static/main/build/index.html
+          npm install --prefix "$RUNNER_TEMP/forge" --no-fund --no-audit @forge/cli@16.2.0
+          "$RUNNER_TEMP/forge/node_modules/.bin/forge" settings set usage-analytics false
+      - name: Check the judge app, lint, deploy once and confirm the existing installation
+        working-directory: Avalon
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          pwd
+          export PATH="$RUNNER_TEMP/forge/node_modules/.bin:$PATH"
+          test -n "$FORGE_EMAIL" && test -n "$FORGE_API_TOKEN" || exit 1
+          tmp=$(mktemp -d "$RUNNER_TEMP/avalon.XXXXXX")
+          cp manifest.yml "$tmp/original"
+          trap 'cp "$tmp/original" manifest.yml; rm -rf -- "$tmp"' EXIT
+          app=605fcb48-331c-4525-94a3-744bdee82629
+          environment=34952f08-7580-4ccf-8ed8-99435becb7ac
+          # Keep public logs free of installation IDs, private URLs and account data.
+          run_cli() {
+            local step=$1 reason='Forge command failed. Check the deployment console.'
+            shift
+            if ! "$@" >"$tmp/out" 2>"$tmp/err"; then
+              if grep -Eiq 'MAJOR_VERSION_RULE|major version' "$tmp/out" "$tmp/err"; then
+                reason='Forge requires review for a major version. No automatic approval.'
+              elif grep -Eiq '401|403|not a contributor|unauthori[sz]ed|forbidden|permission' "$tmp/out" "$tmp/err"; then
+                reason='Check contributor and token access to the production app.'
+              elif grep -Eiq 'timed out|ETIMEDOUT|ECONNRESET' "$tmp/out" "$tmp/err"; then
+                reason='Forge timed out. Check existing deployments before retrying.'
+              elif grep -Eiq 'unknown option|unknown command' "$tmp/out" "$tmp/err"; then
+                reason='Forge CLI option not supported.'
+              fi
+              printf '::error::%s. %s\n' "$step" "$reason"
+              exit 1
+            fi
+            printf '%s succeeded.\n' "$step"
+          }
+          prod() {
+            local step=$1
+            shift
+            run_cli "$step" bash scripts/deploy-prod.sh "$@"
+            cmp "$tmp/original" manifest.yml
+          }
+          prod 'Read production environments' environments list --json
+          jq -e --arg id "$environment" '[.[] | select(.name=="production" and .type=="PRODUCTION" and .id==$id)] | length==1' "$tmp/out" >/dev/null
+          inventory() {
+            prod 'Read production installations' install list --json
+            jq -e '[.[] | select(.environment=="production")] | length==1 and .[0].site=="avalon-judge.atlassian.net" and .[0].product=="Jira (Required), Confluence" and .[0].status=="Up-to-date" and (.[0].id|length)>0' "$tmp/out" >/dev/null
+            jq -r '.[] | select(.environment=="production") | .id' "$tmp/out" > "$tmp/installation"
+          }
+          inventory
+          cp "$tmp/installation" "$tmp/before"
+          sed -i "s#app/5fd1f336-e698-4ba0-a37f-37e30398389b#app/$app#" manifest.yml
+          grep -Fxq "  id: ari:cloud:ecosystem::app/$app" manifest.yml
+          run_cli 'Production manifest lint' forge lint --environment production
+          cp "$tmp/original" manifest.yml
+          prod 'Publish the tested revision to production' deploy --environment production
+          grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' "$tmp/out" | tail -n 1 || true
+          inventory
+          cmp "$tmp/before" "$tmp/installation"
+          echo 'The existing Jira and Confluence installation is up to date. No install, seed or reset was run.'
