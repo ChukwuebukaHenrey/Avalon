@@ -1,6 +1,6 @@
 # Release integrity in Avalon
 
-**Local feature build, 18 December 2026.** This build exercises the comparison using synthetic release records. The live Forge installation and its shared installer still need separate verification.
+**19 December 2026.** [Production 2.7.0](https://github.com/ChukwuebukaHenrey/Avalon/actions/runs/50446627646) includes this comparison. The production job checked an existing installation. The end-to-end demonstration used a fresh synthetic seed on the separate release-check installation.
 
 ## What changed
 
@@ -24,15 +24,15 @@ The two IDs are display prefixes. The engine compares full commit IDs in the sam
 
 ## Verification on a fresh test site
 
-Use a separate development installation and a new demo project. Preserve the recorded demo. Follow [INSTALL.md](../INSTALL.md) for the required accounts, Jira project and Confluence setup. The public sharing link can still point to a different build.
+For the judge walkthrough, follow [INSTALL.md](../INSTALL.md). The checks below are a separate developer procedure for a fresh test installation.
 
 - [ ] Run authenticated Forge lint. Resolve any manifest issue against the target Forge environment. Keep the existing Rovo configuration intact.
 - [ ] Deploy the Custom UI build to the isolated development environment. Seed the project, wait for graph indexing, then run **Verify demo**. Record the actual Jira key for the summary beginning with CHG-102. A mismatch in the second deployment is the expected outcome here.
 - [ ] Run the quarter and reopen it. From Overview or **Changes → Release integrity → Mismatch**, confirm all four controls pass on CHG-102. Verify the IDs, event order and synthetic label against the table above. If evidence is unavailable, examine Jira history and the returned URLs, repository IDs and timestamps before filming.
-- [ ] Restore the F01 review if the toggle was used. Check the F03 checkout failure separately. Compare two unchanged runs. The release verdict should be stable.
+- [ ] Check CHG-131 separately. Compare two unchanged runs. The release verdict should be stable.
 - [ ] Compare the latest run ID and release result with the output of **Avalon Auditor** and MCP `test_change`. Repeat as a user without access and confirm the change is hidden.
 - [ ] Draw 10 changes with seed 2026. Open a new workpaper in a restricted test space. Verify the C1 failures and release mismatch across the run independently of the draw. Confirm the original sample remains unchanged. Check edit detection on a disposable test report.
-- [ ] Save the run ID, Jira keys, local time zone and captures. Record the real 20-second comparison and 16.14-second report inserts. Recheck any older shots displaying different keys, results or run IDs.
+- [ ] Record the run ID, local Jira keys, period and time zone. Match the results across Jira, the workpaper and the saved tool responses.
 
 ## Outside this build
 

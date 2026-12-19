@@ -1,6 +1,6 @@
 # Avalon
 
-**Avalon tests every production change in a period against four change-management controls, then publishes an auditor-ready workpaper to Confluence.** It is a Forge app for Jira and Confluence, with a Rovo agent and MCP tools. A rules engine decides the verdicts, with no AI model, so the same evidence always gives the same answer.
+**Avalon checks when a change was approved, who reviewed it and what reached production.** It reads Jira and Teamwork Graph evidence for the selected scope, evaluates four controls and can publish a workpaper in Confluence. The rules engine makes each decision. Rovo and MCP retrieve the saved results.
 
 | Control | Test |
 | --- | --- |
@@ -11,14 +11,16 @@
 
 Each control gets one of four verdicts per change: `pass`, `fail`, `insufficient` (the evidence is missing or hidden, and this is **never reported as pass**) or `not_applicable`. The full rules are in [`engine/CONTROLS.md`](engine/CONTROLS.md).
 
-**Try it:** [`INSTALL.md`](INSTALL.md) installs the app from its sharing link and seeds synthetic demo data in about 15 minutes. The steps were checked on a fresh site on Free plans on 30 Nov 2026: Seed and Verify matched 32 of 32 scenarios, and the run tested 29 changes (10 pass, 16 fail, 3 insufficient), the same as on the demo site.
+**[Install Avalon and try the two release examples](INSTALL.md)** on a fresh test site. Allow about 15 minutes once the site is ready. [Forge production 2.7.0](https://github.com/ChukwuebukaHenrey/Avalon/actions/runs/50446627646) includes the release check. The video also uses an isolated test installation, so Jira keys and agent names can differ.
 
-## Release integrity (feature branch)
+## Release integrity
 
 Did the approved version actually go live? In a fresh demo seed, open **CHG-102**
 after running the quarter. All four original controls pass. The first production
 deployment matches the approved commit. A recorded push separates it from the
 second deployment, which uses a different commit. The warning is advisory.
+
+Compare **CHG-131**. Its deployment preceded approval by 2 hours and 14 minutes, so C1 fails. There is no comparable commit evidence for this case. Its release status is **Unverified**.
 
 **Synthetic demo data** supplies the release snapshot, commit IDs, deployment
 receipts and push. The seeder binds them to a Jira approval history event and
@@ -30,7 +32,7 @@ the advisory are **Not evaluated**.
 The stored finding appears in the change view, run comparisons, workpaper and
 `test_change`. When a mismatch is present, the workpaper also includes C1
 failures across the run without changing the random sample. See the
-[verification procedure](docs/release-integrity.md) before recording or deploying.
+[verification procedure](docs/release-integrity.md) for the evidence and limitations.
 
 ## How it works
 
@@ -40,8 +42,7 @@ failures across the run without changing the random sample. See the
 4. **Sample and workpaper.** Avalon draws a reproducible sample (the seed plus a snapshot of the population) and publishes a Confluence workpaper with the exceptions and a content hash. If anyone edits the page later, Avalon reports it as modified.
 5. **Agent and MCP.** The *Avalon Auditor* Rovo agent and three MCP tools (`test_change`, `sample_population`, `get_exceptions`) read the stored results. They quote verdicts but can't change them.
 6. **Orphan deployments (C4).** Each run also finds the work items in the deployment scope (a JQL setting) that have deployments. A work item linked to a change record is traced. For the rest, Avalon reads the deployments through the Teamwork Graph, and each production deployment in the period fails C4 with "production deployment linked to no change record". On the demo, F39 is found live, and F40 (a staging deployment) is correctly not counted. They appear in the Overview tile, the Exceptions tab, the workpaper and `get_exceptions`.
-7. **Permissions.** Stored results are shown only for change records the caller can browse in Jira. The page, the issue panel, the agent and the MCP tools all check this as the caller, so a run made by an admin doesn't reveal restricted changes to other people. Only Jira admins can accept a risk, and the workpaper names who did.
-8. **Changed evidence.** In Avalon settings → Demo data, **Request changes on F01** resubmits the clean demo change's pull request with its reviewer switched to "changes requested". The next run fails C2 for that change only, and **Runs → Compare** shows that single change. **Restore approval** puts it back.
+7. **Permissions.** Jira browse permissions limit access to stored results. A sample can still include the key and draw position of a restricted change. Publishing requires access to all change records in the run. Choose a Confluence space whose readers may see the report.
 
 Repository layout:
 
@@ -54,7 +55,7 @@ Repository layout:
 
 # Evidence
 
-The evidence here is meant to be checked, not taken on trust: each section links to the raw output, and a claim appears in the demo video only if a section below backs it. Sections still marked **Pending** haven't been produced yet. They will be filled in, or removed, before submission.
+The sections below distinguish local tests, seeded runs and observations from earlier trials.
 
 ## 1. Fixtures & results (P1, P8)
 
@@ -62,7 +63,7 @@ The evidence here is meant to be checked, not taken on trust: each section links
 
 - Per-case table: [`engine/results/fixtures-results.md`](engine/results/fixtures-results.md); machine-readable: [`fixtures-results.json`](engine/results/fixtures-results.json).
 - The fixtures in [`engine/fixtures/cases.mjs`](engine/fixtures/cases.mjs) cover clean changes, late and missing approvals, emergency windows, self-approval, service-account approval, unmapped identities, hidden work items, rate limits and silent row loss.
-- To reproduce: `cd engine && npm test` runs 99 engine tests, including the original 43 labelled cases. The app suite (`cd Avalon && npm test`) runs 79 tests. Use `node scripts/run-fixtures.mjs` in the engine directory to regenerate the original fixture results table.
+- To reproduce: `cd engine && npm test` runs 99 engine tests, including the original 43 labelled cases. The app suite (`cd Avalon && npm test`) runs 82 tests. Use `node scripts/run-fixtures.mjs` in the engine directory to regenerate the original fixture results table.
 - On a live site, the seeder plants the same scenarios, and **Verify demo** reads them back through Jira and the Teamwork Graph. A clean install on a second site matched **32/32** submitted cases ([`INSTALL.md`](INSTALL.md) §4).
 
 **P1: the failure a person would miss (F32).** The change approver is also the only person who approved the pull request. Each record looks fine on its own: the change is approved, and the PR has a non-author approval. Only the comparison shows that the four-eyes split has collapsed to two eyes. Avalon fails C3 with "change approver acct-dave is also the only independent reviewer of pr1". The `P1` test in [`engine/test/fixtures.test.mjs`](engine/test/fixtures.test.mjs) pins this case.
@@ -107,7 +108,7 @@ Live calls on 30 Nov 2026, demo site, after the seeded run `run-1796037415056`:
 - `test_change("PLAT-33635")` returned the stored verdict for the planted segregation-of-duties failure ("CHG-118 Change approver is also the sole PR approver"): C1 `pass`, C2 `pass`, **C3 `fail`** with reason "C3.5 change approver … is also the only independent reviewer of #F32-pr-1", C4 `pass`, plus the run ID, the result's age and the evidence hash.
 - `sample_population("Q4 2026", 10, "2026")` returned the same 10 changes, in the same order, as the Confluence workpaper published from the app with seed 2026 (tested population 29, with the population hash and the ranking method).
 
-The tools return stored results only, so a fresh retest still needs **Run test** in the app. Avalon is one installation shared by Jira (required) and Confluence (optional), so the MCP endpoint reads the same stored runs as the app. A screen recording of the session will be linked here.
+The tools return stored results only, so a fresh retest still needs **Run test** in the app. Avalon is one installation shared by Jira (required) and Confluence (optional), so the MCP endpoint reads the same stored runs as the app. In a separate Kiro CLI test on 19 December 2026, two change lookups, one sample draw and one exception query returned the same audit run ID. The video visualizes selected fields from the saved Kiro output.
 
 ## 6. Real-data replay (P6)
 
@@ -128,7 +129,7 @@ The tools return stored results only, so a fresh retest still needs **Run test**
 
 ## 7. Practitioner review (P7)
 
-**Pending.** IT audit and GRC practitioners will review a generated workpaper and be asked: "Would you accept this as evidence? What's missing?" Their answers will be quoted only with permission, and any gaps they raise will be fed back into the build.
+Independent auditor acceptance of a generated workpaper has not been established.
 
 ## 8. Known limits: what the demo does not prove
 
