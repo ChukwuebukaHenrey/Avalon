@@ -2,7 +2,7 @@
 // stored verdict for this change record. It reads stored results only; a
 // fresh test is run from the Avalon page.
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Text, Spinner, Lozenge, Stack, Inline, Strong, Link, useProductContext } from '@forge/react';
+import ForgeReconciler, { Text, Spinner, Lozenge, Stack, Inline, Strong, Link } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 // Status colours (brief I4): pass green, fail red, insufficient grey.
@@ -17,11 +17,7 @@ const CONTROL_NAMES = {
 
 const Verdict = ({ v }) => <Lozenge appearance={APPEARANCE[v] || 'default'}>{LABEL[v] || v || 'Not tested'}</Lozenge>;
 
-// The global page lives at /jira/apps/<app id>/<environment id>.
-const APP_UUID = '5fd1f336-e698-4ba0-a37f-37e30398389b';
-
 const App = () => {
-  const context = useProductContext();
   const [state, setState] = useState(null);
   useEffect(() => {
     invoke('changeLatest').then(setState).catch((e) => setState({ ok: false, error: String(e) }));
@@ -50,7 +46,7 @@ const App = () => {
       <Text>
         Last tested {r.evaluatedAt ? new Date(r.evaluatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'unknown'} (run {r.runId})
       </Text>
-      {context && context.environmentId && <Link href={`/jira/apps/${APP_UUID}/${context.environmentId}`}>Open in Avalon</Link>}
+      {state.appPath && <Link href={state.appPath}>Open in Avalon</Link>}
     </Stack>
   );
 };

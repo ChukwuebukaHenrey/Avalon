@@ -13,7 +13,7 @@ import Button from '@atlaskit/button/new';
 import Spinner from '@atlaskit/spinner';
 import SectionMessage from '@atlaskit/section-message';
 import msgActions from './components/msgActions.jsx';
-import { router, view } from '@forge/bridge';
+import { router } from '@forge/bridge';
 import { call, fetchDisplayNames } from './api.js';
 import Band from './components/Band.jsx';
 import { RUN_STATUS, periodLabel, recentQuarters } from './format.js';
@@ -25,7 +25,6 @@ import Exceptions from './views/Exceptions.jsx';
 import Workpapers from './views/Workpapers.jsx';
 import Runs from './views/Runs.jsx';
 
-const APP_UUID = '5fd1f336-e698-4ba0-a37f-37e30398389b';
 const TABS = ['Overview', 'Changes', 'Exceptions', 'Workpapers', 'Runs'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const samePeriod = (a, b) => Boolean(a && b && a.start === b.start && a.end === b.end);
@@ -77,7 +76,7 @@ export default function App() {
         setRuns(list.runs || []);
         setTable(b.latest);
         setPeriod(b.latest ? b.latest.run.period : b.defaultPeriod);
-        setBoot({ setup: b.setup, accountId: b.accountId });
+        setBoot({ setup: b.setup, accountId: b.accountId, settingsPath: b.settingsPath });
       } catch (e) {
         setBoot({ error: e.message });
       }
@@ -174,8 +173,8 @@ export default function App() {
 
   const openSettings = async () => {
     try {
-      const ctx = await view.getContext();
-      router.navigate(`/jira/settings/apps/${APP_UUID}/${ctx.environmentId}`);
+      if (!boot.settingsPath) throw new Error('Open Jira settings → Apps → Avalon settings.');
+      await router.navigate(boot.settingsPath);
     } catch (e) {
       setError(e.message);
     }

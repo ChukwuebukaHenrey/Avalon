@@ -1,6 +1,8 @@
 // UI resolvers. These run as the signed-in user from the Avalon page, which is
 // the only place Teamwork Graph reads work (HANDOFF §5 #6).
 import Resolver from '@forge/resolver';
+import { getAppContext } from '@forge/api';
+import { jiraLinks } from '../lib/jiraLinks.js';
 import { DEFAULT_CONFIG, VERDICTS } from '../engine/evaluate';
 import { ensureApprovedByField, getSettings, probeApprovalEdit } from '../lib/demo';
 import { seedStep, verifyStep, resetStep, reviewDemo, reviewDemoState } from '../lib/demoseed';
@@ -81,6 +83,7 @@ resolver.define('bootstrap', safely(async ({ context }) => {
   const settings = await getSettings();
   return {
     accountId: context.accountId,
+    settingsPath: jiraLinks(getAppContext()).settings,
     defaultPeriod: quarterOf(),
     setup: { approvedByFieldId: settings.approvedByFieldId || null, serviceAccounts: settings.serviceAccounts || [] },
     latest: await visibleTable(await getLatestRunTable()),
@@ -97,7 +100,7 @@ resolver.define('changeLatest', safely(async ({ payload, context }) => {
   // The issue panel shows on an issue the user is already viewing; a key sent
   // by the page is checked.
   if (asked) await mustView(asked);
-  return { key, data: key ? await getLatestForChange(key) : null };
+  return { key, appPath: jiraLinks(getAppContext()).app, data: key ? await getLatestForChange(key) : null };
 }));
 
 // Exceptions tab: state, risk acceptance, Jira follow-ups (page loops on
