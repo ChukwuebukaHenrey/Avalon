@@ -15,6 +15,7 @@ modules:
         function: resolver
       render: native
       title: Avalon settings
+      icon: resource:main;avalon-icon.png
 
   # Per-change view on the work item: latest stored verdict (UI Kit).
   jira:issuePanel:
@@ -24,7 +25,7 @@ modules:
         function: resolver
       render: native
       title: Avalon
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:main;avalon-icon.png
 
   # Lets the demo seeder submit synthetic pull requests and deployments.
   devops:developmentInfoProvider:
@@ -130,6 +131,7 @@ modules:
   rovo:agent:
     - key: avalon-auditor
       name: Avalon Auditor
+      icon: resource:main;avalon-icon.png
       description: Explains Avalon's stored change-control verdicts, exceptions and samples, and drafts remediation follow-ups.
       prompt: >
         You are Avalon Auditor. You help control owners and auditors understand
